@@ -72,3 +72,48 @@ def test_summarizes_mapped_nested_call_mutation_to_var_parameter():
                and item["interprocedural"]
                and item["expression"] == "SalesHeader.Status::Released"
                for item in header["mutations"])
+
+
+def test_var_record_method_side_effects_are_exposed_only_as_static_candidates():
+    source = """OBJECT Codeunit 52000 Journal Mutations
+{
+  CODE
+  {
+    PROCEDURE ApplyChanges@1(VAR Header@2 : Record 36;Flag@3 : Boolean);
+    BEGIN
+      IF Flag THEN BEGIN
+        Header.VALIDATE("Posting Date",TODAY);
+        Header.MODIFY;
+      END;
+    END;
+  }
+}"""
+    result = analyze_var_parameter_mutations(source, "ApplyChanges", "source.txt")
+    header = result["var_parameters"][0]
+    assert header["parameter"] == "Header"
+    assert header["mutations"] == []
+    assert header["record_operation_count"] == 2
+    assert [x["operation"] for x in header["potential_record_operations"]] == [
+        "VALIDATE", "MODIFY"]
+    assert all(x["path"] == [{"if": "Flag", "outcome": True}]
+               and x["database_write_verified"] is False
+               and x["trigger_side_effects_verified"] is False
+               for x in header["potential_record_operations"])
+
+
+def test_unrelated_record_operations_do_not_become_var_parameter_effects():
+    source = """OBJECT Codeunit 52001 Non VAR Record
+{
+  CODE
+  {
+    PROCEDURE Process@1(VAR Header@2 : Record 36);
+    VAR
+      Journal@3 : Record 81;
+    BEGIN
+      Journal.INSERT;
+    END;
+  }
+}"""
+    result = analyze_var_parameter_mutations(source, "Process")
+    header = result["var_parameters"][0]
+    assert header["record_operation_count"] == 0

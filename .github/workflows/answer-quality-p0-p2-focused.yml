@@ -1,0 +1,657 @@
+name: Answer Quality P0-P2 Focused
+# Opt-in trigger-file commit or explicit workflow_dispatch; no ordinary push/PR/schedule.
+# Opt-in execution: only a deliberate commit to this dedicated trigger file.
+# Ordinary source pushes, PRs, and schedules do not run this workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      semantic_real_model:
+        description: "Opt-in real pinned multilingual model original-source smoke"
+        type: boolean
+        default: false
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - '.github/manual-triggers/aq-p0-focused.trigger'
+
+permissions:
+  contents: read
+jobs:
+  independent-baseline-ab:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[aq-baseline-ab]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Load immutable P9-P11 MCP baseline without branch modification
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 9fbb45f496c519745dfe8b221c3444cfaae250db
+          git worktree add --detach "$RUNNER_TEMP/aq-baseline" 9fbb45f496c519745dfe8b221c3444cfaae250db
+          test "$(git -C "$RUNNER_TEMP/aq-baseline" rev-parse HEAD)" = 9fbb45f496c519745dfe8b221c3444cfaae250db
+      - name: Install exact MCP + comparator dependencies
+        run: python -m pip install --disable-pip-version-check pytest cryptography 'mcp==2.3.0'
+      - name: Check same previously sealed deterministic oracle and candidate transport
+        env:
+          PYTHONPATH: 'src:.'
+        run: python -m pytest -q tests/test_aq_independent_synthetic_answer_benchmark.py
+      - name: Compare locked baseline source on SAME twelve questions
+        env:
+          PYTHONPATH: 'src:.'
+          AQ_MCP_PYTHONPATH: ${{ runner.temp }}/aq-baseline/src:.
+          AQ_MCP_REVISION: 9fbb45f496c519745dfe8b221c3444cfaae250db
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TEST_MODEL: gemini-3.5-flash-lite
+          AQ_BENCHMARK_COUNT: '12'
+          AQ_BENCHMARK_REPORT: aq-baseline-independent-synthetic.json
+        run: python scripts/workflows/aq_independent_synthetic_answer_benchmark.py
+      - name: Archive independently scored baseline without source
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: aq-independent-baseline-${{ github.run_id }}
+          path: aq-baseline-independent-synthetic.json
+          if-no-files-found: warn
+          retention-days: 30
+  gemini-runtime-focused:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[gemini-runtime]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile exact Gemini provider error recovery and independent scorer
+        run: python -m py_compile scripts/workflows/gemini_mcp_synthetic_smoke.py scripts/workflows/aq_independent_synthetic_answer_benchmark.py tests/test_gemini_api_runtime_recovery.py
+      - name: Focused regression for provider retries and semantic scorer invariants
+        env:
+          PYTHONPATH: 'src:.'
+        run: |
+          python -m pip install --disable-pip-version-check pytest
+          python -m pytest -q tests/test_gemini_api_runtime_recovery.py tests/test_gemini_mcp_synthetic_smoke.py tests/test_aq_independent_synthetic_answer_benchmark.py
+  source-claim-staging:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[source-claim-staging]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile exact source-claim staging smoke
+        run: python -m py_compile scripts/workflows/aq_verify_remote_source_claims.py scripts/workflows/aq_verify_remote_semantic.py
+      - name: Authenticated live original-source claim boundary
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: python scripts/workflows/aq_verify_remote_source_claims.py --url https://nav2015-agent-staging.up.railway.app/
+  real-nav-source-discovery:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[real-nav-probe]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate source-free real NAV bank and independent scoring gate
+        env:
+          PYTHONPATH: 'src:.'
+        run: |
+          python -m pip install --disable-pip-version-check pytest
+          python -m pytest -q tests/test_aq_real_question_bank_acceptance.py tests/test_independent_explanation_evaluation.py
+      - name: Audit original-source retrieval on 40 unknown-object natural language questions
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: |
+          python scripts/workflows/aq_probe_real_nav_questions.py \
+            --url https://nav2015-agent-staging.up.railway.app/ \
+            --output aq-real-nav-retrieval-diagnostic.json
+      - name: Store only aggregate source-free discovery receipts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: aq-real-nav-40-question-discovery-${{ github.run_id }}
+          path: aq-real-nav-retrieval-diagnostic.json
+          if-no-files-found: warn
+          retention-days: 30
+  universal-next-focused:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[universal-next]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile general C/AL source evidence and unchanged MCP contracts
+        run: python -m py_compile src/nav_ai/analysis/source_claim_verification.py src/nav_ai/analysis/static_guard_constraints.py src/nav_ai/mcp_server.py tests/test_aq_p0_p6_source_guard_nonregression.py tests/test_aq_p1_static_guard_constraints.py
+      - name: Run exact P0-P6 and previously verified critical reasoning tests
+        env:
+          PYTHONPATH: 'src:.'
+        run: |
+          python -m pip install --disable-pip-version-check pytest cryptography 'mcp==2.3.0'
+          python -m pytest -q tests/test_aq_p0_p6_source_guard_nonregression.py tests/test_aq_p1_static_guard_constraints.py tests/test_aq_real_question_bank_acceptance.py tests/test_aq_source_claim_verification.py tests/test_mcp_source_lineage_stdio.py tests/test_mcp_ai_tool_discoverability.py tests/test_assignment_flow.py tests/test_control_flow.py tests/test_interprocedural.py tests/test_aq_gemini_structured_answer.py tests/test_aq_p1_p2_mcp_guarded_stdio.py tests/test_source_lineage_original_archive.py
+      - name: Compare preserved source-claim evidence and timing against immutable staging image
+        env:
+          PYTHONPATH: 'src:.'
+        run: |
+          git fetch --no-tags --depth=1 origin c3785a7d1acce6b676da0efcd4823f17c3ebbca6
+          python scripts/workflows/aq_source_claim_baseline_parity.py
+  source-claim-focused:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[claim-proof]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile general original-source claim verifier and independent harness
+        run: python -m py_compile src/nav_ai/analysis/source_claim_verification.py src/nav_ai/mcp_server.py scripts/workflows/aq_independent_synthetic_answer_benchmark.py tests/test_aq_source_claim_verification.py tests/test_mcp_source_lineage_stdio.py
+      - name: Run exact source-claim, structured-response and previous semantic contracts
+        env:
+          PYTHONPATH: 'src:.'
+        run: |
+          python -m pip install --disable-pip-version-check pytest cryptography 'mcp==2.3.0'
+          python -m pytest -q tests/test_aq_source_claim_verification.py tests/test_aq_gemini_structured_answer.py tests/test_aq_independent_synthetic_answer_benchmark.py tests/test_gemini_api_runtime_recovery.py tests/test_mcp_source_lineage_stdio.py tests/test_mcp_ai_tool_discoverability.py
+  gemini-json-focused:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[gemini-json]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile Gemini structured final-answer and unchanged independent scoring
+        run: python -m py_compile scripts/workflows/gemini_mcp_synthetic_smoke.py scripts/workflows/aq_independent_synthetic_answer_benchmark.py tests/test_aq_gemini_structured_answer.py
+      - name: Run exact JSON format and no-regression tests
+        env:
+          PYTHONPATH: 'src:.'
+        run: |
+          python -m pip install --disable-pip-version-check pytest
+          python -m pytest -q tests/test_aq_gemini_structured_answer.py tests/test_aq_independent_synthetic_answer_benchmark.py tests/test_gemini_api_runtime_recovery.py tests/test_gemini_mcp_synthetic_smoke.py
+  independent-answer-v3:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[aq-independent-v3]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 29
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Pin prior deployed MCP reference
+        run: |
+          git fetch --no-tags --depth=1 origin c3785a7d1acce6b676da0efcd4823f17c3ebbca6
+          git worktree add --detach "$RUNNER_TEMP/aq-deployed-baseline" c3785a7d1acce6b676da0efcd4823f17c3ebbca6
+          test "$(git -C "$RUNNER_TEMP/aq-deployed-baseline" rev-parse HEAD)" = c3785a7d1acce6b676da0efcd4823f17c3ebbca6
+      - name: Install exact model and MCP environment, validate frozen source and independent oracle
+        env:
+          PYTHONPATH: 'src:.'
+        run: |
+          python -m pip install --disable-pip-version-check pytest cryptography 'mcp==2.3.0'
+          python -m py_compile scripts/workflows/aq_sealed_source_holdout_v3.py scripts/workflows/aq_independent_synthetic_answer_benchmark.py
+          python -m pytest -q tests/test_aq_source_claim_verification.py tests/test_aq_real_question_bank_acceptance.py tests/test_independent_explanation_evaluation.py tests/test_aq_gemini_structured_answer.py
+      - name: Evaluate twelve never-before-used independent synthetic NAV source questions
+        env:
+          PYTHONPATH: 'src:.'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TEST_MODEL: gemini-3.5-flash-lite
+          AQ_BENCHMARK_SCENARIO_SET: sealed_holdout_v3
+          AQ_BENCHMARK_COUNT: '12'
+          AQ_BENCHMARK_REPORT: aq-unseen-v3-current.json
+        run: python scripts/workflows/aq_independent_synthetic_answer_benchmark.py
+      - name: Evaluate SAME locked new questions against previously deployed MCP source
+        env:
+          PYTHONPATH: 'src:.'
+          AQ_MCP_PYTHONPATH: ${{ runner.temp }}/aq-deployed-baseline/src:.
+          AQ_MCP_REVISION: c3785a7d1acce6b676da0efcd4823f17c3ebbca6
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TEST_MODEL: gemini-3.5-flash-lite
+          AQ_BENCHMARK_SCENARIO_SET: sealed_holdout_v3
+          AQ_BENCHMARK_COUNT: '12'
+          AQ_BENCHMARK_REPORT: aq-unseen-v3-baseline.json
+        run: python scripts/workflows/aq_independent_synthetic_answer_benchmark.py
+      - name: Archive independent answer outcomes, never original private NAV source
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: aq-v3-independent-source-answers-${{ github.run_id }}
+          path: |
+            aq-unseen-v3-current.json
+            aq-unseen-v3-baseline.json
+          if-no-files-found: warn
+          retention-days: 30
+  independent-sealed-holdout:
+    if: ${{ github.event_name == 'push' && (contains(github.event.head_commit.message, '[aq-holdout]') || contains(github.event.head_commit.message, '[aq-holdout-v2]')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install focused source verifier, Gemini, and actual MCP dependencies
+        run: python -m pip install --disable-pip-version-check pytest cryptography 'mcp==2.3.0'
+      - name: Validate frozen holdout source and independent gold boundaries
+        env:
+          PYTHONPATH: 'src:.'
+        run: python -m pytest -q tests/test_aq_source_claim_verification.py tests/test_aq_independent_synthetic_answer_benchmark.py
+      - name: Evaluate sealed never-before-used synthetic source questions exactly once
+        env:
+          PYTHONPATH: 'src:.'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TEST_MODEL: gemini-3.5-flash-lite
+          AQ_BENCHMARK_SCENARIO_SET: ${{ contains(github.event.head_commit.message, '[aq-holdout-v2]') && 'sealed_holdout_v2' || 'sealed_holdout_v1' }}
+          AQ_BENCHMARK_COUNT: '12'
+          AQ_BENCHMARK_REPORT: aq-sealed-holdout-v1.json
+        run: python scripts/workflows/aq_independent_synthetic_answer_benchmark.py
+      - name: Archive read-only independent source-oracle holdout receipt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: aq-untouched-synthetic-holdout-${{ github.run_id }}
+          path: aq-sealed-holdout-v1.json
+          if-no-files-found: warn
+          retention-days: 30
+  independent-new-answer-eval:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[aq-independent]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install exact independent source oracle and MCP runtime dependencies
+        run: python -m pip install --disable-pip-version-check pytest cryptography 'mcp==2.3.0'
+      - name: Test independent sealed gold and objective semantic scoring
+        env:
+          PYTHONPATH: 'src:.'
+        run: python -m pytest -q tests/test_aq_independent_synthetic_answer_benchmark.py tests/test_independent_explanation_evaluation.py
+      - name: Evaluate fresh multi-domain questions with Gemini and actual local MCP
+        env:
+          PYTHONPATH: 'src:.'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TEST_MODEL: gemini-3.5-flash-lite
+          AQ_BENCHMARK_COUNT: '12'
+          AQ_BENCHMARK_REPORT: aq-independent-synthetic.json
+        run: python scripts/workflows/aq_independent_synthetic_answer_benchmark.py
+      - name: Archive only synthetic answer-quality score receipts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: aq-independent-new-synthetic-${{ github.run_id }}
+          path: aq-independent-synthetic.json
+          if-no-files-found: warn
+          retention-days: 30
+  p0-p6-remote:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[p0-p6-remote]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Syntax-check source-neutral remote dispatch diagnostic
+        run: python -m py_compile scripts/workflows/aq_probe_remote_dynamic_dispatch.py scripts/workflows/aq_dynamic_dispatch_probe.py
+      - name: Test generic dynamic RUN discovery before remote calls
+        run: |
+          python -m pip install --disable-pip-version-check pytest
+          PYTHONPATH=src python -m pytest -q tests/test_aq_dynamic_dispatch_probe.py
+      - name: Diagnose source-bound dynamic RUN and Record origin against staging
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: |
+          python scripts/workflows/aq_probe_remote_dynamic_dispatch.py \
+            --url https://nav2015-agent-staging.up.railway.app/ \
+            --report aq-dynamic-dispatch-diagnostics.json
+      - name: Archive strictly source-free diagnostic counters
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: aq-p0-p6-dynamic-dispatch-${{ github.run_id }}
+          path: aq-dynamic-dispatch-diagnostics.json
+          if-no-files-found: warn
+          retention-days: 14
+  gemini-explain:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[gemini-explain]') && !contains(github.event.head_commit.message, '[p0-p6-remote]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install exact Gemini MCP stdio test dependencies
+        run: python -m pip install pytest cryptography 'mcp==2.3.0'
+      - name: Focused synthetic privacy and MCP integration regression
+        env:
+          PYTHONPATH: 'src:.'
+        run: python -m pytest -q tests/test_gemini_mcp_explanation_e2e.py tests/test_mcp_source_lineage_stdio.py
+      - name: Gemini autonomous multi-procedure explanation via real MCP stdio
+        env:
+          PYTHONPATH: 'src:.'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TEST_MODEL: gemini-3.5-flash-lite
+          GEMINI_EXPLANATION_REPORT: gemini-mcp-explanation-e2e.json
+        run: python scripts/workflows/gemini_mcp_explanation_e2e.py
+      - name: Archive development explanation evidence (synthetic only)
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-explanation-development-${{ github.run_id }}
+          path: gemini-mcp-explanation-e2e.json
+          if-no-files-found: warn
+          retention-days: 14
+  gemini-live:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[gemini-live]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Check exact Gemini real staging probe source
+        run: python -m py_compile scripts/workflows/gemini_mcp_synthetic_smoke.py scripts/workflows/gemini_real_mcp_sanitized_probe.py scripts/workflows/gemini_real_mcp_evidence_diagnostics.py tests/test_gemini_real_mcp_sanitized_probe.py tests/test_gemini_real_mcp_evidence_diagnostics.py
+      - name: Test outbound privacy boundary and bounded live MCP adapter
+        run: |
+          python -m pip install pytest
+          PYTHONPATH=src python -m pytest -q tests/test_gemini_real_mcp_sanitized_probe.py tests/test_gemini_mcp_synthetic_smoke.py tests/test_gemini_real_mcp_evidence_diagnostics.py
+      - name: Gemini read-only investigation through actual staging MCP (sanitized metadata only)
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+          GEMINI_TEST_MODEL: gemini-3.5-flash-lite
+          PYTHONPATH: src
+          GEMINI_REAL_MCP_REPORT: gemini-real-mcp-probe.json
+        run: python scripts/workflows/gemini_real_mcp_sanitized_probe.py
+      - name: Audit real source evidence locally without sending to Gemini
+        env:
+          PYTHONPATH: src
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+          MCP_COVERAGE_REPORT: mcp-source-coverage-diagnostics.json
+        run: python scripts/workflows/gemini_real_mcp_evidence_diagnostics.py
+      - name: Archive only sanitized investigation receipts
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-live-mcp-sanitized-${{ github.run_id }}
+          path: |
+            gemini-real-mcp-probe.json
+            mcp-source-coverage-diagnostics.json
+          if-no-files-found: warn
+          retention-days: 14
+  focused:
+    if: ${{ !contains(github.event.head_commit.message, '[gemini-live]') && !contains(github.event.head_commit.message, '[gemini-explain]') && !contains(github.event.head_commit.message, '[p0-p6-remote]') && !contains(github.event.head_commit.message, '[aq-independent]') && !contains(github.event.head_commit.message, '[aq-baseline-ab]') && !contains(github.event.head_commit.message, '[gemini-runtime]') && !contains(github.event.head_commit.message, '[gemini-json]') && !contains(github.event.head_commit.message, '[claim-proof]') && !contains(github.event.head_commit.message, '[aq-holdout]') && !contains(github.event.head_commit.message, '[aq-holdout-v2]') && !contains(github.event.head_commit.message, '[source-claim-staging]') && !contains(github.event.head_commit.message, '[universal-next]') && !contains(github.event.head_commit.message, '[real-nav-probe]') && !contains(github.event.head_commit.message, '[aq-independent-v3]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Identify exact requested commit
+        run: |
+          echo "P0 focused validation sha=${GITHUB_SHA} event=${GITHUB_EVENT_NAME}"
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install scoped test dependencies
+        run: python -m pip install pytest cryptography 'mcp==2.3.0'
+      - name: Compile Gemini synthetic tool-calling adapter
+        if: ${{ contains(github.event.head_commit.message, '[gemini-smoke]') }}
+        run: python -m py_compile scripts/workflows/gemini_mcp_synthetic_smoke.py tests/test_gemini_mcp_synthetic_smoke.py
+      - name: Test synthetic Gemini tool adapter deterministically
+        if: ${{ contains(github.event.head_commit.message, '[gemini-smoke]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_gemini_mcp_synthetic_smoke.py
+      - name: Diagnose Gemini model API authentication and availability (no source)
+        if: ${{ contains(github.event.head_commit.message, '[gemini-smoke]') }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TEST_MODEL: gemini-3.5-flash-lite
+        run: python scripts/workflows/gemini_mcp_synthetic_smoke.py --diagnose
+      - name: Validate Gemini API secret and autonomous function calling with synthetic NAV only
+        if: ${{ contains(github.event.head_commit.message, '[gemini-smoke]') }}
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TEST_MODEL: gemini-3.5-flash-lite
+          GEMINI_SMOKE_REPORT: gemini-smoke-report.json
+        run: python scripts/workflows/gemini_mcp_synthetic_smoke.py
+      - name: Upload Gemini synthetic smoke evidence
+        if: ${{ always() && contains(github.event.head_commit.message, '[gemini-smoke]') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: gemini-synthetic-smoke-${{ github.run_id }}
+          path: gemini-smoke-report.json
+          if-no-files-found: warn
+          retention-days: 14
+      - name: Compile P0-P6 generic recovery, lineage, reviewer and locked baseline contracts
+        if: ${{ contains(github.event.head_commit.message, '[p0-p6]') }}
+        run: python -m py_compile scripts/workflows/aq_dynamic_dispatch_probe.py scripts/workflows/aq_verify_bucket_staging.py src/nav_ai/source_lineage_explanation.py src/nav_ai/mcp_recursive.py src/nav_ai/analysis/dynamic_dispatch.py src/nav_ai/independent_explanation_evaluation.py tests/test_aq_dynamic_dispatch_probe.py tests/test_aq_p0_record_field_origin.py tests/test_aq_p3_dispatch_response_compaction.py tests/test_aq_p0_p6_nonregression.py tests/test_aq_p4_question_quality.py
+      - name: Run P0-P6 scoped regression plus previously passing P9-P11 source/MCP contracts
+        if: ${{ contains(github.event.head_commit.message, '[p0-p6]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_aq_dynamic_dispatch_probe.py tests/test_aq_p0_record_field_origin.py tests/test_aq_p3_dispatch_response_compaction.py tests/test_aq_p0_p6_nonregression.py tests/test_aq_p4_question_quality.py tests/test_source_lineage_explanation.py tests/test_independent_explanation_evaluation.py tests/test_investigation_policy.py tests/test_dynamic_dispatch.py tests/test_mcp_recursive.py tests/test_assignment_flow.py tests/test_interprocedural.py tests/test_evidence_sufficiency.py tests/test_mcp_source_lineage_stdio.py tests/test_source_lineage_original_archive.py tests/test_mcp_ai_tool_discoverability.py
+      - name: Lock P9-P11 immutable deployed-baseline source explanation output
+        if: ${{ contains(github.event.head_commit.message, '[p0-p6]') }}
+        env:
+          PYTHONPATH: src
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 9fbb45f496c519745dfe8b221c3444cfaae250db
+          python scripts/workflows/compare_p0_p6_lineage_baseline.py
+      - name: Compile P9-P11 source explanation and reviewed evaluation
+        if: ${{ contains(github.event.head_commit.message, '[p9-p11]') }}
+        run: python -m py_compile src/nav_ai/investigation_policy.py src/nav_ai/source_lineage_explanation.py src/nav_ai/independent_explanation_evaluation.py src/nav_ai/mcp_server.py scripts/workflows/gemini_real_mcp_sanitized_probe.py tests/test_source_lineage_explanation.py tests/test_independent_explanation_evaluation.py tests/test_investigation_policy.py
+      - name: Test exact P9-P11 explanation/source/independent scorer contracts
+        if: ${{ contains(github.event.head_commit.message, '[p9-p11]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_source_lineage_explanation.py tests/test_independent_explanation_evaluation.py tests/test_investigation_policy.py tests/test_mcp_tool_description_contract.py tests/test_mcp_model_owned_tool_contract.py tests/test_assignment_flow.py tests/test_interprocedural.py tests/test_static_causal_evidence.py
+
+      - name: Verify actual MCP stdio opt-in P10 lineage and non-invasive default
+        if: ${{ contains(github.event.head_commit.message, '[p9-p11]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_mcp_source_lineage_stdio.py
+
+      - name: Verify P10 original NAV source lineage on dynamically discovered objects
+        if: ${{ contains(github.event.head_commit.message, '[p9-p11]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_source_lineage_original_archive.py
+
+      - name: Syntax-check exact P5-P8 interoperability and source verifier
+        if: ${{ contains(github.event.head_commit.message, '[p5-p8]') }}
+        run: python -m py_compile src/nav_ai/evidence_metadata.py src/nav_ai/evidence_sufficiency.py src/nav_ai/analysis/interprocedural.py src/nav_ai/mcp_server.py tests/test_evidence_metadata.py tests/test_evidence_sufficiency.py tests/test_transitive_var_candidate_lineage.py tests/test_mcp_recursive_var_lineage.py
+      - name: Test exact P5-P8 source handoff CFG guards verification and recovery
+        if: ${{ contains(github.event.head_commit.message, '[p5-p8]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_evidence_metadata.py tests/test_evidence_sufficiency.py tests/test_transitive_var_candidate_lineage.py tests/test_mcp_recursive_var_lineage.py tests/test_mcp_model_owned_tool_contract.py tests/test_mcp_tool_description_contract.py
+
+      - name: Syntax-check only P1 symbol VAR record effects and CFG contracts
+        if: ${{ contains(github.event.head_commit.message, '[p1-reasoning]') }}
+        run: python -m py_compile src/nav_ai/mcp_recursive.py src/nav_ai/mcp_server.py src/nav_ai/agent_contract.py scripts/workflows/verify_private_mcp_runtime.py tests/test_verify_private_mcp_runtime_contract.py src/nav_ai/analysis/dynamic_dispatch.py src/nav_ai/analysis/interprocedural.py src/nav_ai/analysis/assignment_flow.py src/nav_ai/analysis/static_causal_evidence.py src/nav_ai/analysis/record_trigger_lineage.py src/nav_ai/analysis/var_mutation.py src/nav_ai/analysis/semantic_conditions.py src/nav_ai/agent.py tests/test_agent_condition_symbol_scope.py tests/test_verify_private_mcp_runtime_contract.py tests/test_dynamic_dispatch.py tests/test_transitive_var_candidate_lineage.py tests/test_mcp_recursive_var_lineage.py tests/test_static_causal_evidence.py tests/test_record_trigger_lineage.py tests/test_mcp_recursive.py tests/test_semantic_conditions.py tests/test_interprocedural.py tests/test_interprocedural_assignment_flow.py tests/test_interprocedural_conditional_effects.py tests/test_assignment_flow.py tests/test_var_mutation.py tests/test_control_flow.py
+      - name: Test P1 exact symbolic lineage mutations and ambiguity contracts
+        if: ${{ contains(github.event.head_commit.message, '[p1-reasoning]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_interprocedural.py tests/test_interprocedural_assignment_flow.py tests/test_interprocedural_conditional_effects.py tests/test_assignment_flow.py tests/test_var_mutation.py tests/test_control_flow.py tests/test_semantic_conditions.py tests/test_agent_condition_symbol_scope.py tests/test_verify_private_mcp_runtime_contract.py tests/test_dynamic_dispatch.py tests/test_transitive_var_candidate_lineage.py tests/test_mcp_recursive_var_lineage.py tests/test_static_causal_evidence.py tests/test_record_trigger_lineage.py tests/test_mcp_recursive.py
+
+      - name: Syntax-check selected P0 P1 P2 retrieval CFG and evidence contracts
+        if: ${{ contains(github.event.head_commit.message, '[aq-reasoning]') }}
+        run: python -m py_compile src/nav_ai/hybrid_retrieval_recovery.py src/nav_ai/source_body_index.py src/nav_ai/analysis/control_flow.py tests/test_hybrid_retrieval_recovery.py tests/test_source_body_index.py tests/test_control_flow.py
+      - name: Test exact P0 P1 P2 changes and directly affected regressions
+        if: ${{ contains(github.event.head_commit.message, '[aq-reasoning]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_hybrid_retrieval_recovery.py tests/test_source_body_index.py tests/test_control_flow.py tests/test_source_body_retrieval.py tests/test_assignment_flow.py tests/test_answer_quality_p0_p2.py
+      - name: Syntax-check only P0 P1 changed modules and relevant test
+        if: ${{ !contains(github.event.head_commit.message, '[catalog-search]') && !contains(github.event.head_commit.message, '[blind-holdout]') && !contains(github.event.head_commit.message, '[source-handoff]') && !contains(github.event.head_commit.message, '[semantic-prebuilt]') && !contains(github.event.head_commit.message, '[public-mcp]') && !contains(github.event.head_commit.message, '[volume-only]') && !contains(github.event.head_commit.message, '[bucket-only]') && !contains(github.event.head_commit.message, '[aq-reasoning]') && !contains(github.event.head_commit.message, '[p1-reasoning]') && !contains(github.event.head_commit.message, '[p5-p8]') && !contains(github.event.head_commit.message, '[gemini-smoke]') && !contains(github.event.head_commit.message, '[p9-p11]') && !contains(github.event.head_commit.message, '[p0-p6]') }}
+        run: python -m py_compile src/nav_ai/analysis/assignment_flow.py tests/test_assignment_flow.py src/nav_ai/answer_quality_var_bindings.py tests/test_answer_quality_var_bindings.py src/nav_ai/answer_quality_interprocedural.py src/nav_ai/source_body_index.py src/nav_ai/source_semantic_index.py tests/test_source_semantic_index.py src/nav_ai/source_body_retrieval.py src/nav_ai/mcp_server.py src/nav_ai/statement_locality.py src/nav_ai/direct_guarded_effects.py tests/test_direct_guarded_effects.py tests/test_statement_locality.py src/nav_ai/aq_holdout_gate.py tests/test_aq_holdout_gate.py src/nav_ai/answer_quality_evaluation.py src/nav_ai/answer_quality_private_source_audit.py scripts/workflows/run_aq_holdout_evaluation.py tests/test_aq_sealed_runner.py tests/test_answer_quality_p0_p2.py tests/test_answer_quality_p6_p9_holdout_v7.py tests/test_source_body_index.py src/nav_ai/source_body_retrieval.py tests/test_source_body_retrieval.py src/nav_ai/hybrid_retrieval_recovery.py tests/test_hybrid_retrieval_recovery.py src/nav_ai/business_discovery.py tests/test_discovery_relevance_calibration.py src/nav_ai/semantic_relationships.py src/nav_ai/object_resolver.py src/nav_ai/source_audit.py src/nav_ai/agent.py src/nav_ai/mcp_outcome.py src/nav_ai/agent_contract.py src/nav_ai/recursive_dispatch.py src/nav_ai/evidence_metadata.py src/nav_ai/evidence_sufficiency.py src/nav_ai/mcp_server.py src/nav_ai/datascrip_context.py tests/test_semantic_relationships.py tests/test_evidence_metadata.py tests/test_knowledge_snapshot_trace.py tests/test_evidence_sufficiency.py tests/test_object_resolver.py tests/test_source_audit.py tests/test_recursive_dispatch.py tests/test_mcp_recursive.py
+      - name: Test P0 P1 original-source attestation and MCP contracts
+        if: ${{ !contains(github.event.head_commit.message, '[catalog-search]') && !contains(github.event.head_commit.message, '[blind-holdout]') && !contains(github.event.head_commit.message, '[source-handoff]') && !contains(github.event.head_commit.message, '[semantic-prebuilt]') && !contains(github.event.head_commit.message, '[public-mcp]') && !contains(github.event.head_commit.message, '[volume-only]') && !contains(github.event.head_commit.message, '[bucket-only]') && !contains(github.event.head_commit.message, '[aq-reasoning]') && !contains(github.event.head_commit.message, '[p1-reasoning]') && !contains(github.event.head_commit.message, '[p5-p8]') && !contains(github.event.head_commit.message, '[gemini-smoke]') && !contains(github.event.head_commit.message, '[p9-p11]') && !contains(github.event.head_commit.message, '[p0-p6]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_assignment_flow.py tests/test_answer_quality_var_bindings.py tests/test_direct_guarded_effects.py tests/test_statement_locality.py tests/test_aq_holdout_gate.py tests/test_source_body_index.py tests/test_source_semantic_index.py tests/test_source_body_retrieval.py tests/test_hybrid_retrieval_recovery.py tests/test_discovery_relevance_calibration.py tests/test_semantic_relationships.py tests/test_evidence_metadata.py tests/test_evidence_sufficiency.py tests/test_mcp_outcome.py tests/test_mcp_model_owned_tool_contract.py tests/test_mcp_tool_description_contract.py tests/test_mcp_ai_tool_discoverability.py tests/test_mcp_public_tool_names.py tests/test_mcp_bpr_tool_visibility.py tests/test_mcp_server.py::test_mcp_stdio_discovers_and_invokes_nav_tools tests/test_answer_quality_p0_p2.py tests/test_answer_quality_p6_p9_holdout_v7.py tests/test_aq_sealed_runner.py
+
+      - name: Syntax-check native catalog search and original-source interoperability
+        if: ${{ contains(github.event.head_commit.message, '[catalog-search]') }}
+        run: python -m py_compile src/nav_ai/native_candidate_catalog.py src/nav_ai/native_candidate_archive.py src/nav_ai/mcp_outcome.py src/nav_ai/evidence_sufficiency.py src/nav_ai/mcp_server.py tests/test_evidence_sufficiency.py tests/test_native_catalog_search_chain.py tests/test_native_sealed_archive.py
+      - name: Test only native-catalog matching, sealed storage and MCP tool interface
+        if: ${{ contains(github.event.head_commit.message, '[catalog-search]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_evidence_sufficiency.py tests/test_native_catalog_search_chain.py tests/test_native_sealed_archive.py tests/test_mcp_outcome.py tests/test_mcp_tool_description_contract.py tests/test_mcp_ai_tool_discoverability.py tests/test_mcp_server.py::test_mcp_stdio_discovers_and_invokes_nav_tools
+
+
+      - name: Compile exact private-image verifier, catalog and storage contracts
+        if: ${{ contains(github.event.head_commit.message, '[private-image]') }}
+        run: python -m py_compile scripts/workflows/verify_private_mcp_runtime.py scripts/workflows/verify_prebuilt_semantic.py src/nav_ai/native_candidate_catalog.py src/nav_ai/native_candidate_archive.py tests/test_verify_private_mcp_runtime_contract.py tests/test_native_catalog_search_chain.py tests/test_native_sealed_archive.py tests/test_prebuilt_semantic_promotion.py
+      - name: Test exact private-image MCP stdio, native SQLite and semantic provenance
+        if: ${{ contains(github.event.head_commit.message, '[private-image]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_verify_private_mcp_runtime_contract.py tests/test_native_catalog_search_chain.py tests/test_native_sealed_archive.py tests/test_prebuilt_semantic_promotion.py
+
+      - name: Syntax-check untouched holdout seal and evaluator
+        if: ${{ contains(github.event.head_commit.message, '[blind-holdout]') }}
+        run: python -m py_compile scripts/workflows/run_aq_holdout_evaluation.py src/nav_ai/aq_holdout_gate.py src/nav_ai/answer_quality_evaluation.py tests/test_aq_sealed_runner.py tests/test_aq_holdout_gate.py
+      - name: Test only blind holdout seal, provenance and acceptance gate
+        if: ${{ contains(github.event.head_commit.message, '[blind-holdout]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_aq_sealed_runner.py tests/test_aq_holdout_gate.py
+
+
+      - name: Syntax-check source body next tool arguments and model descriptions
+        if: ${{ contains(github.event.head_commit.message, '[source-handoff]') }}
+        run: python -m py_compile src/nav_ai/source_body_index.py src/nav_ai/source_body_retrieval.py src/nav_ai/mcp_server.py tests/test_source_body_index.py tests/test_source_body_retrieval.py
+      - name: Syntax-check exact prebuilt semantic promotion without embedding
+        if: ${{ contains(github.event.head_commit.message, '[semantic-prebuilt]') }}
+        run: python -m py_compile scripts/workflows/knowledge_generation.py scripts/workflows/verify_private_mcp_runtime.py scripts/workflows/verify_prebuilt_semantic.py scripts/workflows/aq_verify_remote_semantic.py tests/test_prebuilt_semantic_promotion.py
+      - name: Test immutable downloaded artifact provenance and private deployment contract
+        if: ${{ contains(github.event.head_commit.message, '[semantic-prebuilt]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_prebuilt_semantic_promotion.py
+
+      - name: Test source-backed identity handoff and original source interoperability
+        if: ${{ contains(github.event.head_commit.message, '[source-handoff]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_source_body_index.py tests/test_source_body_retrieval.py tests/test_mcp_tool_description_contract.py tests/test_mcp_ai_tool_discoverability.py
+
+
+      - name: Syntax-check source-free public MCP and private volume contracts
+        if: ${{ contains(github.event.head_commit.message, '[public-mcp]') }}
+        run: python -m py_compile scripts/workflows/prepare_public_mcp_context.py scripts/workflows/start_public_mcp.py scripts/workflows/install_private_nav_evidence.py scripts/workflows/build_public_onnx_encoder.py src/nav_ai/onnx_encoder.py tests/test_public_onnx_encoder.py tests/test_public_mcp_source_free.py tests/test_private_nav_evidence_volume.py
+      - name: Test only source-free public context and private evidence contracts
+        if: ${{ contains(github.event.head_commit.message, '[public-mcp]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_public_mcp_source_free.py tests/test_public_onnx_encoder.py tests/test_private_nav_evidence_volume.py tests/test_prebuilt_semantic_promotion.py
+
+
+      - name: Syntax-check Railway private Bucket and source-free MCP adapter
+        if: ${{ contains(github.event.head_commit.message, '[bucket-only]') }}
+        run: python -m py_compile scripts/workflows/load_bucket_evidence.py scripts/workflows/publish_bucket_evidence.py scripts/workflows/start_public_mcp.py scripts/workflows/prepare_public_mcp_context.py tests/test_bucket_private_evidence.py
+      - name: Test only Railway Bucket fail-closed private evidence adapter
+        if: ${{ contains(github.event.head_commit.message, '[bucket-only]') }}
+        env:
+          PYTHONPATH: src
+        run: python -m pytest -q tests/test_bucket_private_evidence.py
+
+      - name: Syntax-check staging volume contract test
+        if: ${{ contains(github.event.head_commit.message, '[volume-only]') }}
+        run: python -m py_compile tests/test_staging_private_volume_contract.py
+      - name: Test exact staging private volume upload safety contract
+        if: ${{ contains(github.event.head_commit.message, '[volume-only]') }}
+        run: python -m pytest -q tests/test_staging_private_volume_contract.py
+
+
+  semantic_real_model:
+    # Opt-in only; ordinary trigger commits never download or run this model.
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.semantic_real_model == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[semantic-real]')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - name: Verify exact source commit
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -s data/input/datascrip/datascrip.zip
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install pinned CPU inference dependencies for opt-in smoke
+        run: |
+          python -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu 'torch==2.6.0+cpu'
+          python -m pip install --disable-pip-version-check -e '.[semantic]'
+      - name: Download exact audited model revision
+        run: |
+          python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2',revision='e8f8c211226b894fcb81acc59f3b34ba3efd5f42')"
+      - name: Real model on bounded original-source NAV subset
+        env:
+          PYTHONPATH: src
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+          HF_HUB_DISABLE_TELEMETRY: '1'
+          AQ_SEMANTIC_SMOKE_REPORT: /tmp/nav-semantic-real-smoke.json
+        run: python scripts/workflows/aq_semantic_real_model_smoke.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: nav-aq-semantic-real-smoke-${{ github.sha }}
+          path: /tmp/nav-semantic-real-smoke.json
+          if-no-files-found: ignore
+          retention-days: 7

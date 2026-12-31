@@ -11,10 +11,164 @@ from typing import Any
 
 
 _ASSIGNMENT = re.compile(
-    r'^\s*(?P<target>[A-Za-z_][A-Za-z0-9_@]*(?:\s*\.\s*(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*))?)\s*:=\s*(?P<value>.*?)\s*;?\s*$',
+    r'^\s*(?P<target>(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_@]*'
+    r'(?:\s*\.\s*(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*))?))'
+    r'\s*(?P<operator>:=|\+=|-=|\*=|/=)\s*(?P<value>.*?)\s*;?\s*$',
     re.S,
 )
 _CALL = re.compile(r'\b[A-Za-z_][A-Za-z0-9_@]*\s*\(', re.I)
+
+# C/AL numeric language functions, not business procedures. No user-defined
+# function is presumed safe and no numeric result is computed.
+_PURE_NUMERIC_FUNCTIONS = frozenset({"ROUND", "ABS", "POWER", "SQRT"})
+
+# Recognize a complete statement only. This is a static effect candidate;
+# neither receiver type, trigger execution nor a committed write is proven.
+_RECORD_MUTATION = re.compile(
+    r'^\s*(?P<receiver>"(?:""|[^"])*"|[A-Za-z_][A-Za-z0-9_@]*)\s*\.\s*'
+    r'(?P<operation>INSERT|MODIFY|DELETE|MODIFYALL|DELETEALL|RENAME|VALIDATE|TRANSFERFIELDS)'
+    r'\s*(?:\((?P<arguments>[\s\S]*)\))?\s*;\s*$', re.I,
+)
+_RECORD_PERSISTENCE = frozenset({"INSERT", "MODIFY", "DELETE", "MODIFYALL", "DELETEALL", "RENAME"})
+
+
+def _split_record_args(raw: str) -> list[str] | None:
+    """Split C/AL arguments without treating quoted commas as separators."""
+    if not raw.strip():
+        return []
+    args, current, depth, quote = [], [], 0, None
+    i = 0
+    while i < len(raw):
+        char = raw[i]
+        if quote is not None:
+            current.append(char)
+            if char == quote:
+                if i + 1 < len(raw) and raw[i + 1] == quote:
+                    current.append(raw[i + 1])
+                    i += 1
+                else:
+                    quote = None
+        elif char in {"'", '"'}:
+            quote = char
+            current.append(char)
+        elif char == "(":
+            depth += 1
+            current.append(char)
+        elif char == ")":
+            if depth == 0:
+                return None
+            depth -= 1
+            current.append(char)
+        elif char == "," and depth == 0:
+            args.append("".join(current).strip())
+            current = []
+        else:
+            current.append(char)
+        i += 1
+    if quote is not None or depth:
+        return None
+    args.append("".join(current).strip())
+    return args if all(args) else None
+
+
+# C/AL Record operations whose last optional parameter requests table triggers.
+# RENAME has distinct semantics and is intentionally left unresolved here.
+_RUN_TRIGGER_POS = {
+    "INSERT": (0, 0), "MODIFY": (0, 0), "DELETE": (0, 0),
+    "DELETEALL": (0, 0), "MODIFYALL": (2, 2),
+}
+
+
+def _record_trigger_policy(operation: str, raw_arguments: str) -> dict[str, Any]:
+    if operation == "VALIDATE":
+        return {
+            "trigger": "OnValidate", "trigger_request": "field_validation",
+            "trigger_may_run": True, "trigger_request_source": "CAL_VALIDATE",
+            "trigger_code_execution_verified": False,
+        }
+    if operation not in _RUN_TRIGGER_POS:
+        return {
+            "trigger": None, "trigger_request": "unresolved_operation",
+            "trigger_may_run": None, "trigger_request_source": "unknown",
+            "trigger_code_execution_verified": False,
+        }
+    first, position = _RUN_TRIGGER_POS[operation]
+    args = _split_record_args(raw_arguments)
+    if args is None or len(args) not in {first, position + 1}:
+        return {
+            "trigger": "On" + ("Modify" if operation == "MODIFYALL"
+                               else "Delete" if operation == "DELETEALL"
+                               else operation.title()),
+            "trigger_request": "unresolved_arguments",
+            "trigger_may_run": None, "trigger_request_source": "unknown",
+            "trigger_code_execution_verified": False,
+        }
+    run_trigger = (args[position] if len(args) > position else "FALSE")
+    known = run_trigger.upper()
+    trigger_name = "On" + ("Modify" if operation == "MODIFYALL"
+                           else "Delete" if operation == "DELETEALL"
+                           else operation.title())
+    return {
+        "trigger": trigger_name,
+        "trigger_request": (
+            "explicit_true" if known == "TRUE" else
+            "explicit_false" if len(args) > position and known == "FALSE" else
+            "default_false" if len(args) == first else
+            "unresolved_boolean_expression"
+        ),
+        "trigger_may_run": (True if known == "TRUE" else
+                            False if known == "FALSE" else None),
+        "trigger_request_source": (
+            "RunTrigger_parameter" if len(args) > position else "NAV_default_false"),
+        "trigger_code_execution_verified": False,
+    }
+
+
+def _record_mutation(source: str, line: int, source_file: str) -> dict[str, Any] | None:
+    match = _RECORD_MUTATION.fullmatch(source)
+    if match is None:
+        return None
+    operation = match.group("operation").upper()
+    arguments = (match.group("arguments") or "").strip()
+    trigger = _record_trigger_policy(operation, arguments)
+    return {
+        **trigger,
+        "kind": "record_mutation_candidate",
+        "operation": operation,
+        "receiver": match.group("receiver"),
+        "arguments": arguments,
+        "line": line,
+        "source_file": source_file,
+        "scope": ("possible_persistent_record_operation"
+                  if operation in _RECORD_PERSISTENCE else
+                  "possible_record_field_or_buffer_mutation"),
+        "receiver_record_type_verified": False,
+        "database_write_verified": False,
+        "trigger_side_effects_verified": False,
+        "runtime_executed": False,
+    }
+
+def _contains_possible_mutating_call(expression: str) -> bool:
+    """Preserve old values only for exclusively known numeric intrinsics."""
+    masked = re.sub(r"'(?:''|[^'])*'", "''", expression)
+    for call in _CALL.finditer(masked):
+        name = masked[call.start():call.end()].split("(", 1)[0].strip()
+        prefix = masked[:call.start()].rstrip()
+        if prefix.endswith(".") or name.upper() not in _PURE_NUMERIC_FUNCTIONS:
+            return True
+    return False
+
+_TERMINATOR = re.compile(
+    r"^\s*(?:EXIT|ERROR|FIELDERROR|[A-Za-z_]\w*\s*\.\s*FIELDERROR)"
+    r"\s*(?:\(|;|$)", re.I)
+
+
+def _is_terminal_statement(source: str) -> bool:
+    """Only explicit whole-statement terminal operations stop static paths."""
+    # C/AL strings may contain terminal keywords but are never executable.
+    stripped = re.sub(r"'(?:''|[^'])*'", "''", source.strip())
+    return bool(_TERMINATOR.match(stripped))
+
 _IDENTIFIER = re.compile(r'(?<![.])\b[A-Za-z_][A-Za-z0-9_@]*(?:\s*\.\s*(?:"(?:[^"]|"")*"|[A-Za-z_][A-Za-z0-9_ ]*))?', re.I)
 
 
@@ -86,6 +240,19 @@ def _dependency_chain(assignment: dict[str, Any], values: dict[str, dict[str, An
     seen.add(key)
     chain = []
     for reference in assignment.get("expression_references", []):
+        if (_key(reference) == key and assignment.get("reads_previous_target")):
+            prior = assignment.get("previous_target_assignment")
+            if prior is None:
+                chain.append({"state": "unresolved_previous_value",
+                              "reference": reference})
+            else:
+                chain.append({
+                    "state": "resolved_previous_value",
+                    "reference": reference,
+                    "assignment": prior,
+                    "upstream": assignment.get("previous_target_dependency_chain", []),
+                })
+            continue
         dependency = values.get(_key(reference))
         if dependency is None:
             chain.append({"state": "unresolved", "reference": reference})
@@ -112,15 +279,29 @@ def _assignment(source: str, line: int, source_file: str) -> dict[str, Any] | No
     value = match.group("value").strip().rstrip(";").strip()
     if not target or not value:
         return None
+    operator = match.group("operator")
+    # NAV's compound operators always read the current target value before
+    # updating it. Preserve that dependency instead of treating the RHS as a
+    # replacement assignment (and never infer a runtime numeric result).
+    expanded = value if operator == ":=" else f"({target}) {operator[0]} ({value})"
+    references = _expression_references(expanded)
+    # Bare quoted NAV field names are valid assignment targets. They are
+    # intentionally masked in generic expression parsing, so add the source
+    # target explicitly for compound updates that read the previous value.
+    if operator != ":=" and _key(target) not in {_key(ref) for ref in references}:
+        references.insert(0, target)
     return {
         "target": target,
         "target_key": _key(target),
-        "expression": value,
+        "expression": expanded,
+        "rhs_expression": value,
+        "assignment_operator": operator,
+        "reads_previous_target": operator != ":=",
         "line": line,
         "source_file": source_file,
         "kind": "explicit_assignment",
         "evaluated": False,
-        "expression_references": _expression_references(value),
+        "expression_references": references,
     }
 
 
@@ -139,6 +320,7 @@ def analyze_assignment_flow(
     if max_path_states < 1:
         raise ValueError("max_path_states must be at least 1")
     events: list[dict[str, Any]] = []
+    terminated_path_count = 0
     max_observed_states = 1
     compaction_count = 0
     compacted_path_count = 0
@@ -184,6 +366,7 @@ def analyze_assignment_flow(
         return {**state, "values": dict(state["values"]), "path": list(state["path"])}
 
     def walk(node: Any, states: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        nonlocal terminated_path_count
         if node is None:
             return states
         if isinstance(node, list):
@@ -196,9 +379,76 @@ def analyze_assignment_flow(
         kind = node.get("type")
         if kind == "block":
             return walk(node.get("children", []), states)
+        if kind == "loop":
+            # A single static walk identifies *possible* assignments and errors
+            # inside the body. Do not promote that pass to a post-loop value:
+            # zero/multiple iterations, condition changes and VAR side effects
+            # cannot be established from syntax alone. Existing assignments
+            # are conservatively invalidated across this unknown boundary.
+            tagged = []
+            for state in states:
+                branch = fork(state)
+                branch["path"].append({
+                    "loop": node.get("loop_kind"),
+                    "condition": node.get("condition", ""),
+                    "iteration_count_verified": False,
+                })
+                tagged.append(branch)
+            walk(node.get("body"), compact(tagged))
+            for state in states:
+                invalidated = sorted(state["values"])
+                state["values"].clear()
+                events.append({
+                    "kind": "loop_iteration_invalidation",
+                    "line": node.get("line_start", 1),
+                    "source_file": source_file,
+                    "loop_kind": node.get("loop_kind"),
+                    "condition": node.get("condition", ""),
+                    "invalidated": invalidated,
+                    "path": list(state["path"]),
+                    "iteration_count_verified": False,
+                    "runtime_executed": False,
+                })
+            return states
         if kind == "statement":
             statement_line = int(node.get("line_start", 1))
             statement_source = str(node.get("source", ""))
+            record_effect = _record_mutation(statement_source, statement_line, source_file)
+            if record_effect is not None:
+                for state in states:
+                    events.append({**record_effect, "path": list(state["path"])})
+                    # VALIDATE may execute field triggers; INSERT/MODIFY/DELETE
+                    # may execute database triggers and mutate VAR/global state.
+                    # Without a resolved trigger CFG, prior tracked values are
+                    # not safe to assert after such an operation.
+                    invalidated = sorted(state["values"])
+                    state["values"].clear()
+                    if invalidated:
+                        events.append({
+                            "kind": "record_trigger_invalidation",
+                            "operation": record_effect["operation"],
+                            "line": statement_line,
+                            "source_file": source_file,
+                            "invalidated": invalidated,
+                            "path": list(state["path"]),
+                            "trigger_side_effects_verified": False,
+                        })
+                return states
+            if _is_terminal_statement(statement_source):
+                terminated_path_count += sum(state.get("path_count", 1)
+                                             for state in states)
+                events.extend({
+                    "kind": "terminal_statement",
+                    "operation": "EXIT" if statement_source.lstrip().upper().startswith("EXIT")
+                                 else "ERROR_OR_FIELDERROR",
+                    "line": statement_line, "source_file": source_file,
+                    "path": list(state["path"]), "runtime_executed": False,
+                } for state in states)
+                # No successor can inherit assignment values on a path that
+                # unconditionally exits/errors. The IF false/ELSE path survives
+                # independently in the enclosing branch walker.
+                return []
+
             mapped_effects = (call_effects or {}).get(statement_line, [])
             has_call = bool(_CALL.search(statement_source))
             explicit_assignment = _assignment(statement_source, statement_line, source_file)
@@ -245,9 +495,9 @@ def analyze_assignment_flow(
                             "path": list(state["path"]),
                         })
                     continue
-                assignment = explicit_assignment
+                assignment = dict(explicit_assignment) if explicit_assignment else None
                 if assignment:
-                    if _CALL.search(assignment["expression"]):
+                    if _contains_possible_mutating_call(assignment["expression"]):
                         invalidated = list(state["values"])
                         state["values"].clear()
                         if invalidated:
@@ -259,6 +509,22 @@ def analyze_assignment_flow(
                                 "path": list(state["path"]),
                                 "source_file": source_file,
                             })
+                    if assignment["reads_previous_target"]:
+                        previous = state["values"].get(assignment["target_key"])
+                        assignment["previous_target_assignment"] = (
+                            {k: v for k, v in previous.items()
+                             if k not in {"expression_references", "previous_target_assignment"}}
+                            if previous else None)
+                        assignment["previous_target_dependency_chain"] = (
+                            _dependency_chain(previous, state["values"])
+                            if previous else [])
+                        assignment["value_change"] = {
+                            "operator": assignment["assignment_operator"],
+                            "operand": assignment["rhs_expression"],
+                            "previous_value_required": True,
+                            "operand_value_known": False,
+                            "runtime_result_verified": False,
+                        }
                     state["values"][assignment["target_key"]] = assignment
                     events.append({**assignment, "path": list(state["path"])})
                 elif has_call:
@@ -339,17 +605,31 @@ def analyze_assignment_flow(
         "runtime_evaluated": False,
         "events": events,
         "final_path_count": sum(state.get("path_count", 1) for state in final_states),
+        "terminated_path_count": terminated_path_count,
         "retained_path_state_count": len(final_states),
         "max_path_states": max_path_states,
         "max_observed_path_states": max_observed_states,
         "path_compaction_count": compaction_count,
         "compacted_path_count": compacted_path_count,
+        "record_mutation_candidate_count": sum(
+            event.get("kind") == "record_mutation_candidate"
+            for event in events),
+        "record_database_effects_verified": False,
+        "loop_unknown_iteration_count": sum(
+            event.get("kind") == "loop_iteration_invalidation"
+            for event in events),
+        "loop_postcondition_verified": not any(
+            event.get("kind") == "loop_iteration_invalidation"
+            for event in events),
         "limitations": [
-            "Only simple explicit := statements in parsed statement nodes are tracked.",
+            "Simple explicit := and compound +=, -=, *=, /= assignments are tracked symbolically; no numeric result is inferred.",
             "Assignment expressions are preserved symbolically and are never evaluated.",
             "Unknown procedure calls invalidate all tracked values because VAR mutation cannot be ruled out; recognized calls restore only explicitly mapped VAR effects.",
+            "Only built-in numeric functions are treated as nonmutating inside assignments; user-defined or unresolved functions still invalidate tracked prior values.",
             "Interprocedural parameter/return flow, WITH scope, implicit database changes and trigger side effects are not modeled.",
             "A static path is a syntactic possibility, not proof that NAV executed it.",
+            "REPEAT, WHILE and FOR loops are inspected for possible effects; unknown iteration counts invalidate post-loop assignments, never proving final values.",
+            "Unconditional EXIT/ERROR/FIELDERROR terminate only their syntactically reached static path; runtime predicate values remain unknown.",
             "When path counts exceed max_path_states, groups of paths are merged and only assignments common to every path in a group are retained.",
         ],
     }

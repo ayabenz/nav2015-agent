@@ -102,7 +102,7 @@ def run_turn(
     # directly readable; legacy tool calls are still accepted for compatibility.
     candidate_tools = [
         item for item in list_tools()
-        if item["name"] in {"list_candidate_results", "get_candidate_result"}
+        if item["name"] in {"list_candidate_analysis_reports", "read_candidate_analysis_report"}
     ]
     catalog = list_agent_tools() + candidate_tools
 
@@ -184,7 +184,7 @@ def run_turn(
             else:
                 seen_call_ids.add(item.id)
                 try:
-                    if item.name in {"run_code_intelligence", "investigate_nav_issue"}:
+                    if item.name in {"delegate_nav_source_analysis", "delegate_nav_issue_diagnosis"}:
                         envelope = execute_agent_tool(item.name, item.arguments)
                     else:
                         envelope = call_tool(item.name, item.arguments)

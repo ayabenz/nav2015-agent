@@ -1,0 +1,219 @@
+name: AQ Build Verified Private MCP Evidence Image (Manual)
+
+# Entirely manual. Only the explicit dedicated trigger can start a push event.
+# This does not rebuild vectors or publish NAV source to a public registry.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - '.github/manual-triggers/aq-semantic-promote.trigger'
+
+permissions:
+  contents: read
+  actions: read
+  packages: write
+
+concurrency:
+  group: aq-semantic-private-staging-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  SOURCE_ARTIFACT_RUN: '52636543083'
+  SOURCE_PRODUCER_COMMIT: ad366d97db5012bc1914fd0bf3490f55ed21c8bd
+  GHCR_IMAGE: ghcr.io/ayabenz/nav2015-agent-mcp-private
+  MODEL_REVISION: e8f8c211226b894fcb81acc59f3b34ba3efd5f42
+
+jobs:
+  private-image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    environment: staging
+    outputs:
+      image: ${{ steps.build.outputs.imageid }}
+      digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Verify exact source snapshot and immutable producer identity without rebuilding
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -s data/input/datascrip/datascrip.zip
+          git cat-file -e "$SOURCE_PRODUCER_COMMIT^{commit}"
+          # The producer manifest and both SQLite metadata are independently
+          # checked against original-source SHA-256 in verify_prebuilt_semantic.py.
+          # Changes to the consumer parser alone do not invalidate exact source bytes.
+          test -z "$(git diff --name-only "$SOURCE_PRODUCER_COMMIT" HEAD -- data/input/datascrip/datascrip.zip)"
+          echo "IMMUTABLE_NAV_SOURCE_UNCHANGED; SEMANTIC_PROVENANCE_VERIFIED_IN_NEXT_STEP"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ayabenz
+          password: ${{ secrets.GHCR_PRIVATE_PUSH_TOKEN }}
+      - name: Bootstrap metadata-only package and verify PRIVATE visibility before NAV artifact download
+        env:
+          GH_TOKEN: ${{ secrets.GHCR_PRIVATE_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$GH_TOKEN" || { echo "::error::Missing GHCR_PRIVATE_PUSH_TOKEN"; exit 1; }
+          visibility="$(gh api /user/packages/container/nav2015-agent-mcp-private 2>/dev/null | python -c 'import json,sys; x=json.load(sys.stdin); print(x.get("visibility",""))' 2>/dev/null || true)"
+          if [ -z "$visibility" ]; then
+            mkdir -p "$RUNNER_TEMP/empty-private-bootstrap"
+            cat > "$RUNNER_TEMP/empty-private-bootstrap/Dockerfile" <<'EOF'
+          FROM scratch
+          LABEL org.opencontainers.image.description="Metadata-only private package bootstrap; no NAV source or artifacts"
+          EOF
+            docker buildx build --push --tag "$GHCR_IMAGE:bootstrap-${{ github.run_id }}" "$RUNNER_TEMP/empty-private-bootstrap"
+          fi
+          visibility="$(gh api /user/packages/container/nav2015-agent-mcp-private 2>/dev/null | python -c 'import json,sys; x=json.load(sys.stdin); print(x.get("visibility",""))' 2>/dev/null || true)"
+          echo "GHCR_PACKAGE_VISIBILITY=${visibility:-unavailable}"
+          test "$visibility" = private || { echo "::error::GHCR package must be PRIVATE before any NAV source or model artifact is downloaded"; exit 1; }
+          echo "PRIVATE_GHCR_PACKAGE_VERIFIED_BEFORE_SOURCE_TRANSFER"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate MCP SDK subprocess environment contract before expensive Docker build
+        run: |
+          python -m pip install --disable-pip-version-check 'mcp==2.3.0' pytest
+          python -m pytest -q tests/test_verify_private_mcp_runtime_contract.py
+      - name: Download EXACT successful source index artifact without regenerating vectors
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ env.SOURCE_ARTIFACT_RUN }}
+          name: aq-datascrip-full-semantic-${{ env.SOURCE_PRODUCER_COMMIT }}
+          github-token: ${{ github.token }}
+          path: data/search/datascrip
+      - name: Verify source archive + FTS + vectors + producer receipt
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/workflows/verify_prebuilt_semantic.py
+          python scripts/workflows/verify_prebuilt_semantic.py --producer-commit "$SOURCE_PRODUCER_COMMIT"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Railway CLI for PRIVATE sealed evidence retrieval
+        run: npm install -g @railway/cli
+      - uses: webfactory/ssh-agent@v0.9.1
+        with:
+          ssh-private-key: ${{ secrets.RAILWAY_VOLUME_SSH_PRIVATE_KEY }}
+      - name: Retrieve and verify sealed native SQLite + graph + source evidence
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+          PROJECT_ID: aef54bff-13b8-4e79-a3f2-71d13557010c
+          VOLUME_ID: 66ff344a-9223-413b-b1c0-392fb7b44add
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN"
+          railway status --json > "$RUNNER_TEMP/railway-context.json"
+          python - <<'PY'
+          import json,os,pathlib
+          data=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'railway-context.json').read_text())
+          assert data.get('id')==os.environ['PROJECT_ID'], 'Wrong Railway project'
+          print('EXACT_RAILWAY_STAGING_PROJECT_VERIFIED')
+          PY
+          railway volume files --volume "$VOLUME_ID" download /sealed-active.json "$RUNNER_TEMP/sealed-active.json"
+          railway volume files --volume "$VOLUME_ID" download /sealed-active.zip "$RUNNER_TEMP/sealed-active.zip"
+          python scripts/workflows/restore_sealed_private_evidence.py --repository . --archive "$RUNNER_TEMP/sealed-active.zip" --metadata "$RUNNER_TEMP/sealed-active.json"
+          echo "PRIVATE_NAV_SOURCE_GRAPH_AND_NATIVE_SQLITE_VERIFIED"
+      - name: Cache exact offline multilingual model in private build context
+        env:
+          HF_HOME: ${{ github.workspace }}/.cache/huggingface
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check 'huggingface-hub==0.36.0'
+          python - <<'PY'
+          import os
+          from huggingface_hub import snapshot_download
+          snapshot = snapshot_download(
+              repo_id='sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2',
+              revision=os.environ['MODEL_REVISION'])
+          print('PINNED_ENCODER_CACHED', bool(snapshot))
+          PY
+      - name: Build private MCP image by COPYING verified SQLite artifact
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.semantic.prebuilt
+          push: true
+          tags: ${{ env.GHCR_IMAGE }}:aq-semantic-${{ github.sha }}
+          build-args: |
+            SEMANTIC_PRODUCER_COMMIT=${{ env.SOURCE_PRODUCER_COMMIT }}
+          provenance: true
+          sbom: true
+          cache-from: type=gha,scope=aq-prebuilt-semantic-private
+          cache-to: type=gha,mode=max,scope=aq-prebuilt-semantic-private
+      - name: Fail closed if package no longer private
+        env:
+          GH_TOKEN: ${{ secrets.GHCR_PRIVATE_PUSH_TOKEN }}
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          test "$(gh api /user/packages/container/nav2015-agent-mcp-private --jq .visibility)" = private
+          [[ "$IMAGE_DIGEST" =~ ^sha256:[0-9a-f]{64}$ ]]
+          echo "PRIVATE_IMAGE_IMMUTABLE_DIGEST_VERIFIED"
+      - name: Upload image handoff receipt (no proprietary bytes)
+        env:
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: |
+          python - <<'PY'
+          import json,os,pathlib
+          producer=json.loads(pathlib.Path("data/search/datascrip/source_semantic_manifest.json").read_text())
+          receipt={"status":"PRIVATE_IMAGE_BUILT","image":"ghcr.io/ayabenz/nav2015-agent-mcp-private@"+os.environ["IMAGE_DIGEST"],"producer_run":int(os.environ["SOURCE_ARTIFACT_RUN"]),"producer_commit":os.environ["SOURCE_PRODUCER_COMMIT"],"consumer_commit":os.environ["GITHUB_SHA"],"source_sha256":producer["original_source_zip_sha256"],"body_sha256":producer["source_body_index_sha256"],"semantic_sha256":producer["semantic_index_sha256"],"units":producer["units_in_semantic_index"],"vectors":producer["vectors"],"private_registry_verified":True,"production_deployed":False}
+          pathlib.Path("semantic-private-image-receipt.json").write_text(json.dumps(receipt,indent=2,sort_keys=True)+"\n")
+          print("IMAGE_HANDOFF_READY",receipt["image"])
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aq-semantic-private-image-receipt-${{ github.run_id }}
+          path: semantic-private-image-receipt.json
+          retention-days: 90
+
+  staging:
+    # Until staging is explicitly switched from repository source to this GHCR
+    # digest, live endpoint verification would test the OLD deployment. Keep
+    # the build proof separate from the deployment acceptance gate.
+    if: ${{ false }}
+    needs: private-image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install -g @railway/cli
+      - name: Require scoped staging Railway credentials
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN" || { echo "::error::RAILWAY_STAGING_TOKEN missing, private image remains built but not deployed"; exit 1; }
+          railway status --json > "$RUNNER_TEMP/railway-context.json"
+          python - <<'PY'
+          import json,os
+          from pathlib import Path
+          value=json.loads((Path(os.environ["RUNNER_TEMP"])/"railway-context.json").read_text())
+          assert value.get("id")=="aef54bff-13b8-4e79-a3f2-71d13557010c", "Wrong Railway project"
+          print("STAGING_SCOPED_PROJECT_VERIFIED")
+          PY
+      - name: Explain manual staging-only private image activation
+        run: |
+          set -euo pipefail
+          echo "::notice title=Manual staging-only configuration::The Railway CLI source-connect mutation previously changed PRODUCTION. It is disabled. To activate this private image, configure Railway staging service Settings > Source with the digest built above, and registry GHCR credentials with read:packages. Apply staging changes only; this workflow does not mutate service sources."
+          echo "STAGING_SOURCE_MUTATION_DISABLED_IN_CI"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify authenticated staging actually uses full semantic index
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/aq_verify_remote_semantic.py --url https://nav2015-agent-staging.up.railway.app/ --expected-units 39788 --retries 15

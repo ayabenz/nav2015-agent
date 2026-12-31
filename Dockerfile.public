@@ -1,0 +1,21 @@
+# Public APPLICATION ONLY: no original NAV source, candidate SQLite or reports.
+# Docker build context is constructed from an explicit allowlist, not from the repo.
+FROM python:3.11-slim
+RUN apt-get update && apt-get install -y --no-install-recommends git ca-certificates && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    HF_HOME=/root/.cache/huggingface \
+    HF_HUB_DISABLE_TELEMETRY=1 TOKENIZERS_PARALLELISM=false
+COPY pyproject.toml ./
+COPY src/ ./src/
+RUN python -m pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu "torch==2.6.0+cpu"
+RUN python -m pip install --no-cache-dir -e ".[mcp,semantic]" uvicorn httpx
+# Public pretrained encoder only; source/CAL embeddings are never baked in.
+RUN python -c "from huggingface_hub import snapshot_download; snapshot_download(repo_id='sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2',revision='e8f8c211226b894fcb81acc59f3b34ba3efd5f42')"
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1
+COPY scripts/workflows/start_public_mcp.py scripts/workflows/verify_prebuilt_semantic.py ./scripts/workflows/
+COPY public-context-manifest.json ./
+LABEL org.opencontainers.image.title="NAV2015 MCP - Source Free"
+LABEL org.opencontainers.image.description="Public application only. Original Datascrip source, SQLite, BPR, and private evidence must be mounted separately."
+LABEL org.opencontainers.image.source="https://github.com/ayabenz/nav2015-agent"
+CMD ["python", "/app/scripts/workflows/start_public_mcp.py"]

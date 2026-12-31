@@ -443,13 +443,13 @@ def test_recursive_checkpoint_rejects_valid_digest_but_invalid_dependency(tmp_pa
 def test_real_datascrip_recursive_source_and_checkpoint(target, tmp_path):
     """Stage 8: exercise committed NAV source ZIP and graph, not synthetic fixtures."""
     from pathlib import Path
-    from nav_ai.mcp_recursive import search_object_source, trace_process_recursive, get_trace_status
+    from nav_ai.mcp_recursive import search_nav_object_source_previews, trace_nav_recursive_call_graph, inspect_nav_call_graph_checkpoint
     data_dir = Path(__file__).resolve().parents[1] / "data"
     source_zip = data_dir / "input" / "datascrip" / "datascrip.zip"
     graph = data_dir / "depgraph" / "datascrip" / "depgraph.db"
     if not source_zip.is_file() or not graph.is_file():
         pytest.skip("Committed Datascrip source ZIP or graph unavailable")
-    source = search_object_source("datascrip", target, data_dir)
+    source = search_nav_object_source_previews("datascrip", target, data_dir)
     assert source["total"] == 1
     match = source["matches"][0]
     assert len(match["source_sha256"]) == 64
@@ -462,7 +462,7 @@ def test_real_datascrip_recursive_source_and_checkpoint(target, tmp_path):
     (isolated / "input" / "datascrip" / "datascrip.zip").symlink_to(source_zip)
     (isolated / "depgraph" / "datascrip" / "depgraph.db").symlink_to(graph)
     def run(depth, nodes):
-        return trace_process_recursive("datascrip", target, isolated,
+        return trace_nav_recursive_call_graph("datascrip", target, isolated,
             max_depth=depth, max_nodes=nodes, include_source=True)
     with sqlite3.connect(graph) as conn:
         root_count = conn.execute("SELECT COUNT(*) FROM procedures WHERE object_node=? COLLATE NOCASE", (target,)).fetchone()[0]
@@ -482,7 +482,7 @@ def test_real_datascrip_recursive_source_and_checkpoint(target, tmp_path):
     assert repeated["recursive_traversal_zero_work"] is True
     assert repeated["recursive_newly_expanded_nodes"] == 0
     assert repeated["visited_count"] == extended["visited_count"]
-    status = get_trace_status("datascrip", target, isolated)
+    status = inspect_nav_call_graph_checkpoint("datascrip", target, isolated)
     assert status["available"] is True
     assert status["visited_count"] == extended["visited_count"]
 
@@ -573,3 +573,79 @@ def test_exact_result_cache_parity_and_corruption(tmp_path, monkeypatch):
     third = run()
     assert len(calls) == 2
     assert third == second
+
+
+def test_recursive_trace_accepts_synthetic_onrun_root_and_reaches_same_object_procedure(tmp_path):
+    from nav_ai.mcp_recursive import trace_nav_recursive_call_graph
+    from test_agent import _indexes
+    data_dir = _indexes(tmp_path)
+    source = data_dir / "input" / "demo" / "Codeunit_80.txt"
+    source.write_text(
+        "OBJECT Codeunit 80 Demo\\n{\\n PROPERTIES\\n {\\n"
+        "  OnRun=BEGIN\\n    PostItemJnlLine();\\n  END;\\n }\\n"
+        " CODE\\n {\\n PROCEDURE PostItemJnlLine();\\n BEGIN\\n END;\\n }\\n}\\n",
+        encoding="utf-8")
+    result = trace_nav_recursive_call_graph(
+        "demo", "Codeunit80.@OnRun", data_dir,
+        max_depth=2, max_nodes=10, reuse_checkpoint=False)
+    assert result["target"] == "Codeunit 80.@OnRun"
+    assert result["visited_count"] >= 2
+    assert any(edge["src"] == "Codeunit 80.@OnRun"
+               and edge["dst"] == "Codeunit 80.PostItemJnlLine"
+               for edge in result["call_edges"])
+    assert result["runtime_executed"] is False
+
+
+def test_page_action_to_report_run_traces_action_codeunit_and_report_triggers(tmp_path):
+    import sqlite3
+    from nav_ai.mcp_recursive import trace_nav_recursive_call_graph
+    from test_agent import _indexes
+    data_dir = _indexes(tmp_path)
+    graph_path = data_dir / "depgraph" / "demo" / "depgraph.db"
+    with sqlite3.connect(graph_path) as db:
+        db.execute("INSERT INTO objects VALUES(?,?,?,?,?,?,?,?,?,?)",
+                   ("Page 42", "Page", 42, "Demo Page", "CUSTOM", 1, 1, 0, 0, 0))
+        db.execute("INSERT INTO objects VALUES(?,?,?,?,?,?,?,?,?,?)",
+                   ("Report 50000", "Report", 50000, "Demo Report", "CUSTOM", 1, 1, 1, 0, 0))
+        db.execute("INSERT INTO procedures VALUES(?,?,?,?,?,?)",
+                   ("Report 50000.DoReport", "Report 50000", "DoReport", 20, 0, "CUSTOM"))
+    input_dir = data_dir / "input" / "demo"
+    (input_dir / "Codeunit_80.txt").write_text(
+        "OBJECT Codeunit 80 Sales-Post\n{ PROPERTIES { OnRun=BEGIN PostItemJnlLine(); END; }\n"
+        "CODE { PROCEDURE PostItemJnlLine(); BEGIN REPORT.RUN(50000); END; } }\n",
+        encoding="utf-8")
+    (input_dir / "Page_42.txt").write_text(
+        "OBJECT Page 42 Demo Page\n{ ACTIONS { { 7 ; ;Action; Name=RunReport; "
+        "OnAction=BEGIN CODEUNIT.RUN(80); END; } } }\n", encoding="utf-8")
+    (input_dir / "Report_50000.txt").write_text(
+        "OBJECT Report 50000 Demo Report\n{ CODE { OnPreReport() BEGIN DoReport(); END; "
+        "PROCEDURE DoReport(); BEGIN END; } }\n", encoding="utf-8")
+    result = trace_nav_recursive_call_graph(
+        "demo", "Page42.@Action:7", data_dir,
+        max_depth=5, max_nodes=30, reuse_checkpoint=False)
+    edges = {(edge["src"], edge["dst"]) for edge in result["call_edges"]}
+    assert ("Page 42.@Action:7", "Codeunit 80.@OnRun") in edges
+    assert ("Codeunit 80.@OnRun", "Codeunit 80.PostItemJnlLine") in edges
+    assert ("Codeunit 80.PostItemJnlLine", "Report 50000.@OnPreReport") in edges
+    assert ("Report 50000.@OnPreReport", "Report 50000.DoReport") in edges
+    assert result["runtime_executed"] is False
+
+
+def test_explicit_run_targets_resolves_page_report_and_xmlport_targets(tmp_path):
+    import sqlite3
+    from nav_ai.recursive_dispatch import explicit_run_targets
+    graph_path = tmp_path / "depgraph.db"
+    with sqlite3.connect(graph_path) as db:
+        db.executescript("""
+            CREATE TABLE objects(node TEXT PRIMARY KEY,type TEXT,id INT,name TEXT,
+                origin TEXT,in_original INT,semantic_change INT,procedures INT,out_edges INT,in_edges INT);
+            INSERT INTO objects VALUES
+                ('Codeunit 80','Codeunit',80,'Sales-Post','CUSTOM',1,0,0,0,0),
+                ('Page 42','Page',42,'Demo Page','CUSTOM',1,0,0,0,0),
+                ('Report 50000','Report',50000,'Demo Report','CUSTOM',1,0,0,0,0),
+                ('XMLport 50001','XMLport',50001,'Demo XMLport','CUSTOM',1,0,0,0,0);
+        """)
+        result = explicit_run_targets(
+            "CODEUNIT.RUN(80); PAGE.RUN(42); REPORT.RUN(50000); XMLPORT.RUN(50001);", db)
+    assert {row["target"] for row in result} == {
+        "Codeunit 80", "Page 42", "Report 50000", "XMLport 50001"}

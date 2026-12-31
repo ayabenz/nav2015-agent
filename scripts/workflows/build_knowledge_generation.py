@@ -51,25 +51,38 @@ def verify_local_generation(folder):
                 'protocolVersion':'2025-03-26','capabilities':{},'clientInfo':{'name':'knowledge-verifier','version':'1'}}})
             response.raise_for_status()
             if 'error' in response.json():raise ValueError('MCP initialization failed')
+            # Verify *public* source/index contracts only. Hidden BPR readers
+            # and the private composite retain separate backend regressions;
+            # requiring them through tools/call would violate tools/list policy.
             evidence=[]
-            for number,(name,args) in enumerate([
-                ('get_datascrip_context',{}),
-                ('get_reconstruction_artifact',{'artifact_id':'datascrip:bpr:sales_order','max_chars':3000}),
-                ('search_symbols',{'company':'datascrip','query':'Sales Header'}),
-                ('orchestrate_business_process',{'company':'datascrip','query':'jelaskan alur posting order di datascrip','inspect_source':True,'max_steps':12,'max_source_reads':8}),
-            ],2):
+            public_calls = [
+                ('describe_datascrip_source_inventory', {}),
+                ('search_nav_source_symbols', {'company': 'datascrip', 'query': 'Sales Header'}),
+                ('discover_nav_entrypoint_candidates', {
+                    'company': 'datascrip', 'query': 'sales order posting'}),
+                ('analyze_nav_entrypoint_call_graph', {
+                    'company': 'datascrip', 'query': 'sales order posting',
+                    'max_depth': 1, 'max_nodes': 15, 'limit': 2}),
+            ]
+            for number,(name,args) in enumerate(public_calls,2):
                 r=client.post('/',headers=headers,json={'jsonrpc':'2.0','id':number,'method':'tools/call','params':{'name':name,'arguments':args}})
                 r.raise_for_status();value=r.json().get('result',{})
                 if value.get('isError') or not value:raise ValueError('MCP evidence call failed: '+name)
                 item=value.get('structuredContent') or json.loads(value['content'][0]['text'])
-                if item.get('knowledge_generation')!=folder.name:raise ValueError('mixed MCP response generation')
-                if name=='get_reconstruction_artifact' and (item.get('status')!='success' or not item.get('content')):
-                    raise ValueError('MCP report not consumed')
-                if name=='get_datascrip_context' and not item['readiness']['discovery']:
+                if item.get('knowledge_generation')!=folder.name:
+                    # Never dump private source or tool payload to CI logs.
+                    raise ValueError('mixed MCP response generation tool=' + name
+                        + ' status=' + str(item.get('status'))
+                        + ' isError=' + str(value.get('isError'))
+                        + ' keys=' + repr(sorted(item.keys())))
+                if name == 'describe_datascrip_source_inventory' and not item['readiness']['discovery']:
                     raise ValueError('MCP index not available')
-                if name=='orchestrate_business_process':
-                    from probe_remote_rbp import evaluate
-                    evaluate(r.json())
+                if name in ('discover_nav_entrypoint_candidates', 'analyze_nav_entrypoint_call_graph'):
+                    # Public static search/graph tools may legitimately report
+                    # partial or insufficient source evidence; error envelopes
+                    # are a contract failure, not proof of process absence.
+                    if item.get('status') == 'error':
+                        raise ValueError('MCP source investigation failed: ' + name)
                 evidence.append({'tool':name,'response_sha256':digest(r.content)})
             return {'status':'passed','authenticated_mcp':True,'integrity':True,
                     'generation':folder.name,'snapshot':observed['knowledge_snapshot'],

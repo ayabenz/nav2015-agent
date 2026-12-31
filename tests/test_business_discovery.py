@@ -1,7 +1,7 @@
 """Focused source/graph business discovery tests."""
 import sqlite3
 
-from nav_ai.business_discovery import discover_business_process
+from nav_ai.business_discovery import discover_nav_entrypoint_candidates
 
 
 def test_source_graph_evidence(tmp_path):
@@ -20,7 +20,7 @@ def test_source_graph_evidence(tmp_path):
         db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
         db.execute("INSERT INTO edges VALUES ('Codeunit 60010.PostShipment','Codeunit 80.Post','CALL',1)")
         db.execute("INSERT INTO table_usage VALUES ('Codeunit 60010.PostShipment','Codeunit 60010','Table 36','WRITE',2)")
-    result = discover_business_process("datascrip", "PostShipment", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "PostShipment", str(tmp_path))
     assert result["status"] == "found"
     entry = result["candidates"][0]
     assert entry["identity"] == "Codeunit 60010.PostShipment"
@@ -36,14 +36,14 @@ def test_graph_missing_is_explicit(tmp_path):
     with sqlite3.connect(folder / "search.db") as db:
         db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
         db.execute("INSERT INTO symbols VALUES ('object','DSCustom','Codeunit',60011,'DSCustom','codeunit/Codeunit60011.txt',1)")
-    result = discover_business_process("datascrip", "DSCustom", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "DSCustom", str(tmp_path))
     assert result["status"] == "found"
     assert result["graph_status"] == "missing"
     assert result["candidates"][0]["source_evidence"]["file"].endswith("Codeunit60011.txt")
 
 
 def test_unknown_process_fails_closed(tmp_path):
-    assert discover_business_process("datascrip", "unknown", str(tmp_path))["status"] == "index_missing"
+    assert discover_nav_entrypoint_candidates("datascrip", "unknown", str(tmp_path))["status"] == "index_missing"
 
 
 def test_opaque_custom_procedure_found_by_write_behavior(tmp_path):
@@ -59,7 +59,7 @@ def test_opaque_custom_procedure_found_by_write_behavior(tmp_path):
         db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
         db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
         db.execute("INSERT INTO table_usage VALUES ('Codeunit 60123.XQ7','Codeunit 60123','Table 36','WRITE',1)")
-    result = discover_business_process("datascrip", "write", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "write", str(tmp_path))
     assert result["status"] == "found"
     entry = result["candidates"][0]
     assert entry["identity"] == "Codeunit 60123.XQ7"
@@ -76,7 +76,7 @@ def test_opaque_behavior_requires_indexed_source(tmp_path):
         db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
         db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
         db.execute("INSERT INTO table_usage VALUES ('Codeunit 99999.X','Codeunit 99999','Table 36','WRITE',1)")
-    result = discover_business_process("datascrip", "insert", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "insert", str(tmp_path))
     assert result["status"] == "index_missing"
     assert not result["candidates"]
 
@@ -118,9 +118,9 @@ def test_generic_write_does_not_claim_specific_mutation(tmp_path):
         db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
         db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
         db.execute("INSERT INTO table_usage VALUES ('Codeunit 60123.XQ7','Codeunit 60123','Table 36','WRITE',1)")
-    assert discover_business_process("datascrip", "write", str(tmp_path))["status"] == "found"
+    assert discover_nav_entrypoint_candidates("datascrip", "write", str(tmp_path))["status"] == "found"
     for term in ("insert", "modify", "validation"):
-        result = discover_business_process("datascrip", term, str(tmp_path))
+        result = discover_nav_entrypoint_candidates("datascrip", term, str(tmp_path))
         assert not any(c["identity"] == "Codeunit 60123.XQ7" for c in result["candidates"])
 
 
@@ -143,8 +143,8 @@ def test_explicit_indexed_insert_and_modify_are_distinct(tmp_path):
             ("Codeunit 60123.X1", "Codeunit 60123", "Table 36", "INSERT", 1),
             ("Codeunit 60123.X2", "Codeunit 60123", "Table 36", "MODIFY", 1),
         ])
-    inserted = discover_business_process("datascrip", "insert", str(tmp_path))
-    modified = discover_business_process("datascrip", "modify", str(tmp_path))
+    inserted = discover_nav_entrypoint_candidates("datascrip", "insert", str(tmp_path))
+    modified = discover_nav_entrypoint_candidates("datascrip", "modify", str(tmp_path))
     assert [c["identity"] for c in inserted["candidates"]] == ["Codeunit 60123.X1"]
     assert [c["identity"] for c in modified["candidates"]] == ["Codeunit 60123.X2"]
     for result in (inserted, modified):
@@ -197,7 +197,7 @@ def test_depgraph_scanner_emits_precise_cal_mutation_and_legacy_write():
 
 def test_behavior_first_explicit_validate_delete_rename(tmp_path):
     """Behavior lookup must accept explicit verbs even with opaque names."""
-    from nav_ai.business_discovery import discover_business_process
+    from nav_ai.business_discovery import discover_nav_entrypoint_candidates
     search = tmp_path / "search" / "datascrip"
     search.mkdir(parents=True)
     with sqlite3.connect(search / "search.db") as db:
@@ -212,7 +212,7 @@ def test_behavior_first_explicit_validate_delete_rename(tmp_path):
                        [("VALIDATE",), ("DELETE",), ("RENAME",)])
     for query, expected in [("validate", "VALIDATE"), ("validation", "VALIDATE"),
                             ("delete", "DELETE"), ("rename", "RENAME")]:
-        result = discover_business_process("datascrip", query, str(tmp_path))
+        result = discover_nav_entrypoint_candidates("datascrip", query, str(tmp_path))
         assert result["status"] == "found"
         assert result["candidates"][0]["behavior_evidence"]["operation"] == expected
         assert result["candidates"][0]["behavior_evidence"]["operation_specificity"] == "explicit"
@@ -234,7 +234,7 @@ def test_explicit_operation_evidence_ranks_above_generic_name_match(tmp_path):
         db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
         db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
         db.execute("INSERT INTO table_usage VALUES ('Codeunit 60002.XQ7','Codeunit 60002','Table 36','INSERT',1)")
-    result = discover_business_process("datascrip", "insert", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "insert", str(tmp_path))
     assert result["candidates"][0]["identity"] == "Codeunit 60002.XQ7"
     assert result["candidates"][0]["behavior_evidence"]["operation_specificity"] == "explicit"
 
@@ -252,7 +252,7 @@ def test_name_and_graph_evidence_are_fused(tmp_path):
         db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
         db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
         db.execute("INSERT INTO table_usage VALUES ('Codeunit 60001.Insert','Codeunit 60001','Table 36','INSERT',1)")
-    result = discover_business_process("datascrip", "insert", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "insert", str(tmp_path))
     assert result["candidates"][0]["behavior_evidence"]["operation"] == "INSERT"
     assert result["candidates"][0]["confidence_basis"]["graph_evidence"] is True
 
@@ -278,7 +278,7 @@ def test_cross_object_call_expansion_requires_source_provenance(tmp_path):
             ("Codeunit 60123.XQ7", "Codeunit 99999.Missing", "CALL", 1),
             ("Codeunit 60123.XQ7", "Codeunit 60124.Post", "READ", 1),
         ])
-    result = discover_business_process("datascrip", "XQ7", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "XQ7", str(tmp_path))
     assert result["status"] == "found"
     candidate = next(c for c in result["candidates"] if c["identity"] == "Codeunit 60123.XQ7")
     assert len(candidate["related_objects"]) == 1
@@ -317,7 +317,7 @@ def test_master_stage4_confidence_is_evidence_quality_not_execution(tmp_path):
     with sqlite3.connect(search / "search.db") as db:
         db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
         db.execute("INSERT INTO symbols VALUES ('procedure','Post','Codeunit',60010,'Opaque','codeunit/Codeunit60010.txt',21)")
-    result = discover_business_process("datascrip", "Post", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "Post", str(tmp_path))
     assert result["status"] == "found"
     item = result["candidates"][0]
     assert item["confidence"] != "high"
@@ -350,7 +350,7 @@ def test_master_stage4_document_and_event_call_behavior(tmp_path):
         ])
     for query, expected in [("document", "Codeunit 60123.XQ7"),
                             ("event", "Codeunit 60124.YQ8")]:
-        result = discover_business_process("datascrip", query, str(tmp_path))
+        result = discover_nav_entrypoint_candidates("datascrip", query, str(tmp_path))
         assert result["status"] == "found"
         candidate = next(c for c in result["candidates"] if c["identity"] == expected)
         assert candidate["behavior_evidence"]["relation"] == "CALL"
@@ -371,7 +371,7 @@ def test_stage9_wms_query_does_not_misidentify_generic_posting_call(tmp_path):
         db.execute("CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT,count INT)")
         db.execute("CREATE TABLE table_usage(src TEXT,src_object TEXT,table_node TEXT,usage TEXT,count INT)")
         db.execute("INSERT INTO edges VALUES ('Codeunit 11.RunCheck','Codeunit 80.Post','CALL',1)")
-    result = discover_business_process("datascrip", "posting order gudang WMS", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "posting order gudang WMS", str(tmp_path))
     assert result["status"] == "insufficient_evidence"
     assert result["candidates"] == []
     assert "Generic posting" in result["limitations"]

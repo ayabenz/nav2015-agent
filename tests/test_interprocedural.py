@@ -362,3 +362,232 @@ def test_direct_call_binds_qualified_no_argument_procedure_without_parentheses()
     assert len(result["call_sites"]) == 1
     assert result["call_sites"][0]["receiver"] == "DimMgt"
     assert result["call_sites"][0]["arguments"] == []
+
+
+def test_wrong_call_arity_is_explicitly_unresolved_for_var_propagation():
+    caller = """OBJECT Codeunit 52010 Caller
+{
+  CODE
+  {
+    VAR
+      Mutator@1 : Codeunit 52011;
+      Header@2 : Record 36;
+    PROCEDURE Invoke@3();
+    BEGIN
+      Mutator.Update(Header, TRUE, FALSE);
+    END;
+  }
+}"""
+    callee = """OBJECT Codeunit 52011 Callee
+{
+  CODE
+  {
+    PROCEDURE Update@1(VAR Header@2 : Record 36;Flag@3 : Boolean);
+    BEGIN
+      IF Flag THEN
+        Header.Status := Header.Status::Released;
+    END;
+  }
+}"""
+    result = analyze_direct_call_bindings(caller, callee, "Update")
+    assert len(result["call_sites"]) == 1
+    assert result["call_sites"][0]["argument_count_valid"] is False
+    from nav_ai.analysis.interprocedural import build_caller_var_effect_map
+    result["call_sites"][0]["var_parameter_effects"] = [{
+        "parameter": "Header", "caller_argument": "Header",
+        "mutations": [{"target": "Header.Status", "expression": "Status::Released",
+                       "path": []}]
+    }]
+    assert build_caller_var_effect_map(result) == {}
+
+
+def test_exact_record_var_signature_preserves_binding_not_runtime_certainty():
+    caller = """OBJECT Codeunit 52012 Caller
+{
+  CODE
+  {
+    VAR
+      Mutator@1 : Codeunit 52013;
+      Header@2 : Record 36;
+    PROCEDURE Invoke@3();
+    BEGIN
+      Mutator.Update(Header);
+    END;
+  }
+}"""
+    callee = """OBJECT Codeunit 52013 Callee
+{
+  CODE
+  {
+    PROCEDURE Update@1(VAR Header@2 : Record 36);
+    BEGIN
+      Header.Status := Header.Status::Released;
+    END;
+  }
+}"""
+    result = analyze_direct_call_bindings(caller, callee, "Update")
+    sites = result["call_sites"]
+    assert len(sites) == 1
+    assert sites[0]["argument_count_valid"] is True
+    assert sites[0]["arguments"][0]["type_match"] is True
+    assert sites[0]["runtime_evaluated"] is False
+
+
+def test_graph_join_exposes_source_bound_var_lineage_and_possible_record_writes():
+    import sqlite3
+    from nav_ai.analysis.interprocedural import discover_direct_call_bindings_from_graph
+
+    caller = """OBJECT Codeunit 52020 Caller
+{
+  CODE
+  {
+    VAR
+      Worker@1 : Codeunit 52021;
+      Journal@2 : Record 81;
+    PROCEDURE Invoke@3();
+    BEGIN
+      Worker.Apply(Journal);
+    END;
+  }
+}"""
+    callee = """OBJECT Codeunit 52021 Worker
+{
+  CODE
+  {
+    PROCEDURE Apply@1(VAR Journal@2 : Record 81);
+    BEGIN
+      Journal."Document No." := 'Next';
+      Journal.MODIFY;
+    END;
+  }
+}"""
+    graph = sqlite3.connect(":memory:")
+    graph.executescript("""
+        CREATE TABLE procedures(node TEXT,object_node TEXT);
+        CREATE TABLE edges(src TEXT,dst TEXT,kind TEXT);
+        INSERT INTO procedures VALUES
+          ('Codeunit 52020.Invoke','Codeunit 52020'),
+          ('Codeunit 52021.Apply','Codeunit 52021');
+        INSERT INTO edges VALUES
+          ('Codeunit 52020.Invoke','Codeunit 52021.Apply','CALL');
+    """)
+    catalog = {
+        ("codeunit", 52020): [{"raw_block": caller, "source_path": "caller.txt"}],
+        ("codeunit", 52021): [{"raw_block": callee, "source_path": "callee.txt"}],
+    }
+    answer = discover_direct_call_bindings_from_graph(
+        graph, catalog, "Codeunit 52020.Invoke", max_depth=1)
+    assert answer["resolved_call_edge_count"] == 1
+    joined = answer["call_edges"][0]["source_bound_var_effects"]
+    assert joined["status"] == "static_candidates"
+    assert joined["causal_claim_verified"] is False
+    candidates = [v for values in joined["mapped_effects"].values() for v in values]
+    assert len(candidates) == 1
+    assert candidates[0]["target"] == 'Journal."Document No."'
+    assert candidates[0]["runtime_evaluated"] is False
+    writes = joined["potential_record_operations"]
+    assert len(writes) == 1
+    assert writes[0]["operation"] == "MODIFY"
+    assert writes[0]["caller_argument"] == "Journal"
+    assert writes[0]["database_write_verified"] is False
+    assert writes[0]["runtime_executed"] is False
+
+
+def test_call_binding_uses_active_procedure_codeunit_scope_not_other_local():
+    caller = """OBJECT Codeunit 61000 Caller
+{
+  CODE
+  {
+    VAR
+      Worker@1 : Codeunit 61001;
+      Header@2 : Record 81;
+    PROCEDURE First@3();
+    BEGIN
+      Worker.Apply(Header);
+    END;
+    PROCEDURE Second@4();
+    VAR
+      Worker@5 : Codeunit 61002;
+    BEGIN
+      Worker.Apply(Header);
+    END;
+  }
+}"""
+    callee = """OBJECT Codeunit 61001 Worker
+{
+  CODE
+  {
+    PROCEDURE Apply@1(VAR Header@2 : Record 81);
+    BEGIN
+      Header."Posting Date" := TODAY;
+    END;
+  }
+}"""
+    result = analyze_direct_call_bindings(caller, callee, "Apply")
+    assert len(result["call_sites"]) == 1
+    assert result["call_sites"][0]["arguments"][0]["type_match"] is True
+
+
+def test_call_binding_never_borrows_formal_record_type_from_other_procedure():
+    caller = """OBJECT Codeunit 61000 Caller
+{
+  CODE
+  {
+    VAR
+      Worker@1 : Codeunit 61001;
+    PROCEDURE First@2(Header@3 : Record 81);
+    BEGIN
+      Worker.Apply(Header);
+    END;
+    PROCEDURE Second@4(Header@5 : Record 36);
+    BEGIN
+      Worker.Apply(Header);
+    END;
+  }
+}"""
+    callee = """OBJECT Codeunit 61001 Worker
+{
+  CODE
+  {
+    PROCEDURE Apply@1(VAR Journal@2 : Record 81);
+    BEGIN
+      Journal."Posting Date" := TODAY;
+    END;
+  }
+}"""
+    result = analyze_direct_call_bindings(caller, callee, "Apply")
+    assert len(result["call_sites"]) == 2
+    sites = sorted(result["call_sites"], key=lambda site: site["line"])
+    assert sites[0]["arguments"][0]["type_match"] is True
+    assert sites[1]["arguments"][0]["argument_record_type"] == "Table 36"
+    assert sites[1]["arguments"][0]["type_match"] is False
+
+
+def test_nonrecord_local_shadows_global_record_in_call_arguments():
+    caller = """OBJECT Codeunit 61000 Caller
+{
+  CODE
+  {
+    VAR
+      Worker@1 : Codeunit 61001;
+      Header@2 : Record 81;
+    PROCEDURE First@3();
+    VAR
+      Header@4 : Boolean;
+    BEGIN
+      Worker.Apply(Header);
+    END;
+  }
+}"""
+    callee = """OBJECT Codeunit 61001 Worker
+{
+  CODE
+  {
+    PROCEDURE Apply@1(VAR Journal@2 : Record 81);
+    BEGIN
+    END;
+  }
+}"""
+    site = analyze_direct_call_bindings(caller, callee, "Apply")["call_sites"][0]
+    assert site["arguments"][0]["argument_record_type"] is None
+    assert site["arguments"][0]["type_match"] != True

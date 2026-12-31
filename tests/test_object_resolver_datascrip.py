@@ -42,10 +42,10 @@ def test_datascrip_source_evidence(tmp_path):
 
 def test_discovery_real_source_provenance(tmp_path):
     test_datascrip_source_evidence(tmp_path)
-    from nav_ai.business_discovery import discover_business_process
+    from nav_ai.business_discovery import discover_nav_entrypoint_candidates
     with sqlite3.connect(tmp_path / "search" / "datascrip" / "search.db") as db:
         typ, number, name, file = db.execute("SELECT object_type,object_id,name,source_file FROM symbols LIMIT 1").fetchone()
-    result = discover_business_process("datascrip", f"{typ} {number}", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", f"{typ} {number}", str(tmp_path))
     assert result["status"] == "found"
     assert result["candidates"][0]["source_evidence"]["file"] == file
     assert result["graph_status"] == "missing"
@@ -53,7 +53,7 @@ def test_discovery_real_source_provenance(tmp_path):
 
 def test_real_datascrip_custom_object_discovery(tmp_path):
     """Find a custom object from real ZIP headers, without hardcoding its name."""
-    from nav_ai.business_discovery import discover_business_process
+    from nav_ai.business_discovery import discover_nav_entrypoint_candidates
     assert SOURCE.is_file()
     custom = None
     with zipfile.ZipFile(SOURCE) as archive:
@@ -75,7 +75,7 @@ def test_real_datascrip_custom_object_discovery(tmp_path):
         db.execute("CREATE TABLE symbols(kind TEXT,name TEXT,object_type TEXT,object_id INT,object_name TEXT,source_file TEXT,line INT)")
         db.execute("INSERT INTO symbols VALUES ('object',?,?,?,?,?,1)",
                    (name.strip(), typ, int(oid), name.strip(), filename))
-    result = discover_business_process("datascrip", name.strip(), str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", name.strip(), str(tmp_path))
     assert result["status"] == "found"
     assert result["candidates"][0]["object_identity"] == f"{typ} {int(oid)}"
     assert result["candidates"][0]["source_evidence"]["file"] == filename

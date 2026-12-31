@@ -227,3 +227,14 @@ def test_stage2a_warehouse_shipment_alias_source_backed(tmp_path):
     assert result["candidates"][0]["identity"] == "Page 7335"
     assert result["candidates"][0]["source_file"] == "page/Page7335.txt"
     assert resolve_unique("datascrip", "Whse. Shipment", str(tmp_path)) == "Page 7335"
+
+
+def test_canonical_nav_identity_accepts_source_entrypoint_targets():
+    from nav_ai.object_resolver import canonical_nav_identity
+    assert canonical_nav_identity("Codeunit80.@OnRun") == "Codeunit 80.@OnRun"
+    assert canonical_nav_identity("Page42.@OnOpenPage") == "Page 42.@OnOpenPage"
+
+
+def test_canonical_nav_identity_accepts_page_action_entrypoint_target():
+    from nav_ai.object_resolver import canonical_nav_identity
+    assert canonical_nav_identity("Page42.@Action:7") == "Page 42.@Action:7"

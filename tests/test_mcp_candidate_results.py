@@ -68,7 +68,7 @@ def test_mcp_candidate_result_tools_read_persisted_artifacts(tmp_path):
             async with ClientSession(read_stream, write_stream) as session:
                 await session.initialize()
                 listed = await session.call_tool(
-                    "list_candidate_results", {
+                    "list_candidate_analysis_reports", {
                         "results_dir": str(results_dir), "limit": 10,
                         "analysis_kind": "call_graph", "domain": "sales",
                     }
@@ -79,7 +79,7 @@ def test_mcp_candidate_result_tools_read_persisted_artifacts(tmp_path):
                 assert listed.structured_content["result"]["candidates"][0]["evidence_class"] == "source_dependency_evidence"
 
                 detail = await session.call_tool(
-                    "get_candidate_result",
+                    "read_candidate_analysis_report",
                     {"candidate_id": "Codeunit 80", "results_dir": str(results_dir)},
                 )
                 assert not detail.is_error
@@ -121,7 +121,7 @@ def test_mcp_stdio_reads_production_candidate_registry_and_reports():
             async with ClientSession(read_stream, write_stream) as session:
                 await session.initialize()
                 listed = await session.call_tool(
-                    "list_candidate_results",
+                    "list_candidate_analysis_reports",
                     {"results_dir": str(results_dir), "limit": 1000},
                 )
                 assert not listed.is_error
@@ -133,7 +133,7 @@ def test_mcp_stdio_reads_production_candidate_registry_and_reports():
                 assert all(item["report_available"] for item in payload["candidates"])
 
                 detail = await session.call_tool(
-                    "get_candidate_result",
+                    "read_candidate_analysis_report",
                     {"candidate_id": candidate_id, "results_dir": str(results_dir)},
                 )
                 assert not detail.is_error
@@ -145,7 +145,7 @@ def test_mcp_stdio_reads_production_candidate_registry_and_reports():
                 assert result["source_sha"] == manifest["source_sha"]
 
                 filtered = await session.call_tool(
-                    "list_candidate_results",
+                    "list_candidate_analysis_reports",
                     {
                         "results_dir": str(results_dir),
                         "limit": 1000,

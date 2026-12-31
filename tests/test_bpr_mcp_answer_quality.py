@@ -71,7 +71,7 @@ class BprMcpAnswerQualityTests(unittest.TestCase):
         self.assertEqual(result["matches"][0]["excerpt"],
                          "validated static condition")
         self.assertEqual(result["matches"][0]["evidence_sha256"], "d" * 64)
-        self.assertEqual(result["next_tool"], "get_native_candidate_evidence")
+        self.assertEqual(result["next_tool"], "read_native_candidate_evidence_by_ordinal")
         self.assertFalse(result["runtime_verified"])
         search.assert_called()
         evidence.assert_called_once()

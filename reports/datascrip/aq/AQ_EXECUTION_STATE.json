@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "workstream": "NAV2015 universal AQ P0-P4",
+  "branch": "aq-universal-p0-p2-20261221",
+  "status": "PARTIAL_NOT_ACCEPTED",
+  "evaluation_date": "2026-12-29",
+  "latest_functional_commit": "12c91aecfa44d21750088816266b3d885b8ea485",
+  "latest_focused_ci": {
+    "id": 52454637372,
+    "result": "success",
+    "passed": 166
+  },
+  "latest_authenticated_e2e": {
+    "id": 52454815197,
+    "result": "success",
+    "commit": "0059cf30b2f013b3cb1d0a4b840ba0aae3d2657b"
+  },
+  "latest_staging": {
+    "deployment_id": "8cd74989-7b6d-4639-85ac-deb8a2bfd5c7",
+    "status": "SUCCESS",
+    "commit": "12c91aecfa44d21750088816266b3d885b8ea485"
+  },
+  "diagnostics": {
+    "spent_regression_recall_at_20": "3/3",
+    "new_source_derived_recall_at_20": "3/4",
+    "untouched_semantic_accuracy": null,
+    "independent_gold_scored": 0
+  },
+  "acceptance": {
+    "unseen_semantic_90_percent": false,
+    "independent_gold": false,
+    "interprocedural_causal_accuracy_verified": false,
+    "unsupported_claim_zero_across_holdout": false,
+    "staging_e2e": true,
+    "production_authorized": false
+  },
+  "next_actions": [
+    "Independently preregister untouched 20+ questions across 8 NAV domains and their original-source expected facts",
+    "Run model-owned multi-tool investigations and independent semantic/causal adjudication",
+    "Fix only generalized failure classes and retest on new untouched portfolio",
+    "Verify security, staging and accepted commit then request production authorization"
+  ]
+}

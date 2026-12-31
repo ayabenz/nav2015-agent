@@ -70,9 +70,9 @@ New MCP tools:
 - `search_native_candidate_catalog`
 - `list_native_candidate_sections`
 - `list_native_candidate_records`
-- `get_native_candidate_evidence`
+- `read_native_candidate_evidence_by_ordinal`
 
-Existing `search_candidate_knowledge` prefers the catalog when
+Existing `search_indexed_candidate_evidence` prefers the catalog when
 `NAV_CANDIDATE_CATALOG_DIR` is configured; if it is absent it uses the
 existing monolithic knowledge database.
 

@@ -20,7 +20,7 @@ for tool in list_tools():
     print(tool["name"], tool["input_schema"])
 
 result = call_tool(
-    "find_callers",
+    "find_nav_direct_callers",
     {"company": "datascrip", "target": "Codeunit 80.PostItemJnlLine"},
 )
 ```
@@ -36,15 +36,15 @@ result = call_tool(
 
 | Tool | Required arguments | Expected deterministic intent |
 |---|---|---|
-| `search_symbols` | `company`, `query` | `symbol_search` |
-| `get_object_details` | `company`, `target` | `object_detail` |
-| `get_procedure_details` | `company`, `target` | `procedure_detail` |
-| `find_callers` | `company`, `target` | `direct_callers` |
-| `find_callees` | `company`, `target` | `direct_callees` |
-| `analyze_impact` | `company`, `target` | `transitive_impact` |
-| `get_table_usage` | `company`, `target` | `table_usage` |
-| `explain_condition` | `company`, `target` | `condition_explanation` |
-| `trace_process` | `company`, `target` | `process_trace` |
+| `search_nav_source_symbols` | `company`, `query` | `symbol_search` |
+| `lookup_nav_object_metadata` | `company`, `target` | `object_detail` |
+| `lookup_nav_procedure_metadata` | `company`, `target` | `procedure_detail` |
+| `find_nav_direct_callers` | `company`, `target` | `direct_callers` |
+| `find_nav_direct_callees` | `company`, `target` | `direct_callees` |
+| `trace_nav_transitive_callers` | `company`, `target` | `transitive_impact` |
+| `find_nav_table_references` | `company`, `target` | `table_usage` |
+| `analyze_nav_procedure_conditions` | `company`, `target` | `condition_explanation` |
+| `trace_nav_bounded_call_paths` | `company`, `target` | `process_trace` |
 
 All tools accept optional `data_dir` (default: `data`). Targets use canonical NAV identities, for example `Codeunit 80`, `Codeunit 80.PostItemJnlLine`, or `Table 36`. Procedure-specific tools require an object/procedure identity; table usage requires a Table identity.
 
@@ -55,7 +55,7 @@ Successful dispatch:
 ```json
 {
   "contract_version": "1.0.0",
-  "tool_name": "find_callers",
+  "tool_name": "find_nav_direct_callers",
   "status": "answered",
   "result": {
     "intent": "direct_callers",

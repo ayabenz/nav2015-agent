@@ -92,6 +92,6 @@ def correlate(query: str, reports: list[dict], *, limit: int = 6) -> dict:
     return {"status": ("correlated" if hits else
                        "incompatible_generation" if mismatches else "no_match"),
             "matches": hits, "rejected_identity_mismatches": mismatches,
-            "queries": attempts, "next_tool": "get_native_candidate_evidence" if hits else None,
+            "queries": attempts, "next_tool": "read_native_candidate_evidence_by_ordinal" if hits else None,
             "evidence_class": "native_sqlite_checksum_verified_static_not_runtime_proof",
             "runtime_verified": False}

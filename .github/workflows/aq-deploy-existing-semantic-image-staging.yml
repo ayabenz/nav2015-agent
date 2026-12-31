@@ -1,0 +1,102 @@
+name: AQ Verify Manually Staged Private Semantic Image (Read Only)
+
+# No model install, no SQLite rebuild, no Docker build or image push.
+# Source changes must be explicitly authorized; only staging is targeted.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - '.github/manual-triggers/aq-semantic-deploy-only.trigger'
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: aq-semantic-deploy-existing-staging
+  cancel-in-progress: false
+
+env:
+  BUILD_RUN_ID: '52643209700'
+  SOURCE_ARTIFACT_RUN: '52636543083'
+  SOURCE_PRODUCER_COMMIT: ad366d97db5012bc1914fd0bf3490f55ed21c8bd
+  EXPECTED_IMAGE_REPOSITORY: ghcr.io/ayabenz/nav2015-agent-mcp-private
+  RAILWAY_PROJECT_ID: aef54bff-13b8-4e79-a3f2-71d13557010c
+  RAILWAY_STAGING_ENVIRONMENT_ID: 8ed95478-c85a-4a7e-8665-2538d72eda3b
+  RAILWAY_STAGING_SERVICE_ID: 63f5fbb7-b0e0-4398-9e09-a98854a8ed21
+
+jobs:
+  deploy-existing:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 22
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Download existing immutable private image receipt only
+        uses: actions/download-artifact@v4
+        with:
+          run-id: ${{ env.BUILD_RUN_ID }}
+          name: aq-semantic-private-image-receipt-${{ env.BUILD_RUN_ID }}
+          github-token: ${{ github.token }}
+          path: .stage-receipt
+      - name: Verify image digest, model, original source generation and private registry
+        id: receipt
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, os, pathlib, re
+          p=pathlib.Path('.stage-receipt/semantic-private-image-receipt.json')
+          v=json.loads(p.read_text(encoding='utf-8'))
+          image=v.get('image','')
+          repo=os.environ['EXPECTED_IMAGE_REPOSITORY']
+          assert v['status']=='PRIVATE_IMAGE_BUILT'
+          assert v['private_registry_verified'] is True
+          assert v['production_deployed'] is False
+          assert v['producer_run']==int(os.environ['SOURCE_ARTIFACT_RUN']), 'Source index producer run differs from sealed receipt'
+          assert v['producer_commit']==os.environ['SOURCE_PRODUCER_COMMIT']
+          assert v['units']==39788 and v['vectors']==63072
+          assert re.fullmatch(re.escape(repo)+r'@sha256:[0-9a-f]{64}',image)
+          digest=image.split('@',1)[1]
+          with open(os.environ['GITHUB_OUTPUT'],'a',encoding='utf-8') as stream:
+              stream.write('image='+image+'\n')
+              stream.write('digest='+digest+'\n')
+          print('PREBUILT_PRIVATE_IMAGE_RECEIPT_VERIFIED',digest)
+          PY
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Railway CLI only (not Docker)
+        run: npm install -g @railway/cli
+      - name: Verify read-only staging context
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN" || { echo "::error title=Railway staging token missing::Configure RAILWAY_STAGING_TOKEN for read-only project context."; exit 1; }
+          railway status --json > "$RUNNER_TEMP/railway-context.json"
+          python - <<'PY'
+          import json,os,pathlib
+          ctx=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'railway-context.json').read_text())
+          assert ctx.get('id')==os.environ['RAILWAY_PROJECT_ID'], 'Wrong Railway project'
+          print('STAGING_PROJECT_VERIFIED')
+          PY
+      - name: Confirm manual private GHCR staging configuration (read-only)
+        run: |
+          set -euo pipefail
+          echo "::notice title=Staging-only manual source switch::Railway CLI 'service source connect' previously changed PRODUCTION although '--environment staging' was specified. It is disabled. In Railway staging service Settings > Source, set the prebuilt private GHCR image digest and registry credentials with read:packages. Confirm environment staging before applying. This workflow only checks MCP after the manual change."
+          echo "STAGING_SOURCE_MUTATION_DISABLED_IN_CI"
+      - name: Verify original NAV source and full semantic index through authenticated MCP
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/aq_verify_remote_semantic.py \
+              --url https://nav2015-agent-staging.up.railway.app/ \
+              --expected-units 39788 --retries 15

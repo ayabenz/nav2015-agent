@@ -300,3 +300,106 @@ def test_field_value_condition_explanation_resolves_more_than_128_fields():
         for operand in explanation["operands"]
     )
     assert explanation["evaluated"] is False
+
+
+def test_with_scoped_implicit_field_resolves_to_declared_record_not_rec():
+    from nav_ai.analysis.control_flow import analyze_control_flow
+    table = parse_table_metadata(TABLE, "Table_50063.txt")
+    variables = parse_record_variables("Header : Record 50063;")
+    nodes = analyze_control_flow(
+        'WITH Header DO BEGIN\n'
+        '  IF "Block Type" = "Block Type"::"Item Category" THEN\n'
+        '    Header.MODIFY;\n'
+        'END;'
+    )["nodes"]
+    enrich_control_flow(nodes, variables, {50063: table})
+    with_node = nodes[0]
+    assert with_node["with_record_resolution"]["status"] == "source_declared_record"
+    assert with_node["with_record_resolution"]["table_id"] == 50063
+    guarded = with_node["children"][0]["children"][0]
+    fields = guarded["condition_resolution"]["field_references"]
+    assert fields[0]["variable"] == "Header"
+    assert fields[0]["field_id"] == 11
+    assert fields[0]["implicit_with_receiver"] is True
+    assert guarded["condition_explanation"]["left"]["variable"] == "Header"
+
+
+def test_undeclared_with_receiver_does_not_inherit_wrong_implicit_source_table():
+    from nav_ai.analysis.control_flow import analyze_control_flow
+    table = parse_table_metadata(TABLE, "Table_50063.txt")
+    nodes = analyze_control_flow(
+        'WITH UnknownRecord DO IF "Block Type" = 1 THEN Process;'
+    )["nodes"]
+    enrich_control_flow(nodes, {}, {50063: table}, default_table_id=50063)
+    with_node = nodes[0]
+    assert with_node["with_record_resolution"]["status"] == "unresolved"
+    nested = with_node["children"][0]
+    assert nested["condition_resolution"]["field_references"] == []
+    assert with_node["with_record_resolved"] is False
+
+
+def test_record_global_scope_resolved_without_other_procedure_local_leakage():
+    from nav_ai.analysis.semantic_conditions import resolve_record_variable_scope
+    parsed = {
+        "variables": [
+            {"name": "Journal", "data_type": "Record 81", "line": 6},
+            {"name": "Other", "data_type": "Record 36", "line": 8},
+            {"name": "ForeignLocal", "data_type": "Record 27", "line": 75},
+        ],
+        "procedures": [
+            {"name": "Apply", "line_start": 30},
+            {"name": "Unrelated", "line_start": 65},
+        ],
+    }
+    procedure = {
+        "name": "Apply",
+        "line_start": 30,
+        "parameters": [{"name": "Doc", "data_type": "Record 110"}],
+    }
+    result = resolve_record_variable_scope(
+        parsed, procedure,
+        "PROCEDURE Apply@1(VAR Doc@2 : Record 110);\n"
+        "VAR\n"
+        "  Local@3 : Record 83;\n",
+    )
+    assert result["records"] == {
+        "journal": 81, "other": 36, "doc": 110, "local": 83}
+    assert "foreignlocal" not in result["records"]
+    assert result["global_records_resolved"] == 2
+    assert result["runtime_values_verified"] is False
+
+
+def test_local_nonrecord_and_local_record_both_shadow_global_record_type():
+    from nav_ai.analysis.semantic_conditions import resolve_record_variable_scope
+    parsed = {
+        "variables": [
+            {"name": "Header", "data_type": "Record 36", "line": 4},
+            {"name": "Journal", "data_type": "Record 81", "line": 5},
+        ],
+        "procedures": [{"name": "Apply", "line_start": 20}],
+    }
+    current = {"name": "Apply", "line_start": 20, "parameters": [
+        {"name": "Header", "data_type": "Boolean"}]}
+    result = resolve_record_variable_scope(
+        parsed, current,
+        "PROCEDURE Apply(Header@1 : Boolean);\n"
+        "VAR\n"
+        "  Journal@2 : Record 83;\n",
+    )
+    assert result["records"] == {"journal": 83}
+    assert result["shadowed_record_globals"] == ["header", "journal"]
+    assert "header" not in result["records"]
+
+
+def test_unrelated_procedure_signature_never_supplies_current_record_scope():
+    from nav_ai.analysis.semantic_conditions import resolve_record_variable_scope
+    parsed = {
+        "variables": [{"name": "LateHeader", "data_type": "Record 36", "line": 100}],
+        "procedures": [{"name": "First", "line_start": 12},
+                       {"name": "Second", "line_start": 80}],
+    }
+    result = resolve_record_variable_scope(
+        parsed, parsed["procedures"][0],
+        "PROCEDURE First@1();\nBEGIN",
+    )
+    assert result["records"] == {}

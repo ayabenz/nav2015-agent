@@ -40,7 +40,7 @@ def test_provider_neutral_orchestrator_executes_sequential_tool_calls(monkeypatc
     monkeypatch.setattr(orchestration, "call_tool", fake_call_tool)
     provider = FakeProvider(
         AssistantTurn(tool_calls=(
-            ToolCall("call-1", "search_symbols", {"company": "demo", "query": "Item"}),
+            ToolCall("call-1", "search_nav_source_symbols", {"company": "demo", "query": "Item"}),
         )),
         AssistantTurn(content="Found the indexed NAV evidence."),
     )
@@ -55,11 +55,11 @@ def test_provider_neutral_orchestrator_executes_sequential_tool_calls(monkeypatc
     assert result.tool_calls_executed == 1
     assert result.tool_rounds == 1
     assert result.stop_reason == "assistant_completed"
-    assert seen == [("search_symbols", {"company": "demo", "query": "Item"})]
+    assert seen == [("search_nav_source_symbols", {"company": "demo", "query": "Item"})]
     assert original == [{"role": "user", "content": "Find Item"}]
-    assert provider.calls[0][1][0]["name"] == "run_code_intelligence"
-    assert provider.calls[0][1][1]["name"] == "investigate_nav_issue"
-    assert "search_symbols" not in {item["name"] for item in provider.calls[0][1]}
+    assert provider.calls[0][1][0]["name"] == "delegate_nav_source_analysis"
+    assert provider.calls[0][1][1]["name"] == "delegate_nav_issue_diagnosis"
+    assert "search_nav_source_symbols" not in {item["name"] for item in provider.calls[0][1]}
     tool_message = next(message for message in result.messages if message["role"] == "tool")
     assert tool_message["tool_call_id"] == "call-1"
     assert json.loads(tool_message["content"])["result"]["answer"] == "NAV evidence"
@@ -88,8 +88,8 @@ def test_tool_call_budget_is_enforced(monkeypatch):
     )
     provider = FakeProvider(
         AssistantTurn(tool_calls=(
-            ToolCall("1", "search_symbols", {}),
-            ToolCall("2", "search_symbols", {}),
+            ToolCall("1", "search_nav_source_symbols", {}),
+            ToolCall("2", "search_nav_source_symbols", {}),
         )),
         AssistantTurn(content="Budget respected."),
     )
@@ -111,8 +111,8 @@ def test_tool_round_limit_stops_repeated_provider_requests(monkeypatch):
         lambda name, args: invoked.append(name) or {"status": "success"},
     )
     provider = FakeProvider(
-        AssistantTurn(tool_calls=(ToolCall("1", "search_symbols", {}),)),
-        AssistantTurn(tool_calls=(ToolCall("2", "search_symbols", {}),)),
+        AssistantTurn(tool_calls=(ToolCall("1", "search_nav_source_symbols", {}),)),
+        AssistantTurn(tool_calls=(ToolCall("2", "search_nav_source_symbols", {}),)),
     )
 
     result = run_turn(
@@ -153,7 +153,7 @@ def test_orchestrator_invokes_real_agent_tool_contract(tmp_path):
     provider = FakeProvider(
         AssistantTurn(tool_calls=(ToolCall(
             "lookup-1",
-            "search_symbols",
+            "search_nav_source_symbols",
             {"company": "demo", "query": "PostItemJnlLine", "data_dir": str(data_dir)},
         ),)),
         AssistantTurn(content="The NAV index returned the symbol evidence."),
@@ -167,7 +167,7 @@ def test_orchestrator_invokes_real_agent_tool_contract(tmp_path):
         message["content"] for message in result.messages if message["role"] == "tool"
     ))
     assert tool_result["contract_version"] == "1.1.0"
-    assert tool_result["tool_name"] == "search_symbols"
+    assert tool_result["tool_name"] == "search_nav_source_symbols"
     assert tool_result["status"] == "answered"
     assert tool_result["result"]["intent"] == "symbol_search"
     assert tool_result["result"]["runtime_executed"] is False
@@ -182,15 +182,15 @@ def test_duplicate_tool_call_ids_are_rejected_without_second_dispatch(monkeypatc
     )
     provider = FakeProvider(
         AssistantTurn(tool_calls=(
-            ToolCall("duplicate", "search_symbols", {}),
-            ToolCall("duplicate", "search_symbols", {}),
+            ToolCall("duplicate", "search_nav_source_symbols", {}),
+            ToolCall("duplicate", "search_nav_source_symbols", {}),
         )),
         AssistantTurn(content="Duplicate call ID was rejected."),
     )
 
     result = run_turn(provider, [{"role": "user", "content": "Search"}])
 
-    assert invoked == ["search_symbols"]
+    assert invoked == ["search_nav_source_symbols"]
     tool_messages = [m for m in result.messages if m["role"] == "tool"]
     assert json.loads(tool_messages[-1]["content"])["error"]["code"] == "INVALID_TOOL_CALL_ID"
 
@@ -208,7 +208,7 @@ def test_orchestrator_does_not_return_model_claim_when_tool_evidence_is_missing(
         },
     )
     provider = FakeProvider(
-        AssistantTurn(tool_calls=(ToolCall("no-evidence", "search_symbols", {}),)),
+        AssistantTurn(tool_calls=(ToolCall("no-evidence", "search_nav_source_symbols", {}),)),
         AssistantTurn(content="Invented claim: posting definitely occurred."),
     )
 
@@ -222,13 +222,13 @@ def test_orchestrator_does_not_return_model_claim_when_tool_evidence_is_missing(
 def test_orchestrator_combines_citations_from_multiple_tool_rounds(monkeypatch):
     calls = iter([
         {
-            "contract_version": "1.1.0", "tool_name": "find_callers", "status": "answered",
+            "contract_version": "1.1.0", "tool_name": "find_nav_direct_callers", "status": "answered",
             "result": {"status": "answered", "answer": "Caller ditemukan.",
                        "evidence": [{"node": "Codeunit 50081.Receive"}]},
             "error": None,
         },
         {
-            "contract_version": "1.1.0", "tool_name": "get_table_usage", "status": "answered",
+            "contract_version": "1.1.0", "tool_name": "find_nav_table_references", "status": "answered",
             "result": {"status": "answered", "answer": "Table usage ditemukan.",
                        "evidence": [{"node": "Codeunit 80.PostItemJnlLine"}]},
             "error": None,
@@ -236,8 +236,8 @@ def test_orchestrator_combines_citations_from_multiple_tool_rounds(monkeypatch):
     ])
     monkeypatch.setattr(orchestration, "call_tool", lambda name, args: next(calls))
     provider = FakeProvider(
-        AssistantTurn(tool_calls=(ToolCall("caller", "find_callers", {}),)),
-        AssistantTurn(tool_calls=(ToolCall("usage", "get_table_usage", {}),)),
+        AssistantTurn(tool_calls=(ToolCall("caller", "find_nav_direct_callers", {}),)),
+        AssistantTurn(tool_calls=(ToolCall("usage", "find_nav_table_references", {}),)),
         AssistantTurn(content="A polished but unverified synthesis."),
     )
 
@@ -257,7 +257,7 @@ def test_ai_tool_catalog_routes_code_questions_through_specialist_and_grounded_e
     provider = FakeProvider(
         AssistantTurn(tool_calls=(ToolCall(
             "agent-code-1",
-            "run_code_intelligence",
+            "delegate_nav_source_analysis",
             {
                 "company": "demo",
                 "intent": "symbol_search",
@@ -276,7 +276,7 @@ def test_ai_tool_catalog_routes_code_questions_through_specialist_and_grounded_e
     assert result.grounded_response["citations"][0]["location"] == "Codeunit_80.txt:100-180"
     tool_message = next(item for item in result.messages if item["role"] == "tool")
     envelope = json.loads(tool_message["content"])
-    assert envelope["tool_name"] == "run_code_intelligence"
+    assert envelope["tool_name"] == "delegate_nav_source_analysis"
     assert envelope["result"]["agent"]["agent_id"] == "code_intelligence"
     assert envelope["result"]["runtime_executed"] is False
 
@@ -288,7 +288,7 @@ def test_ai_tool_catalog_routes_debugging_to_agent_three_with_static_limitations
     provider = FakeProvider(
         AssistantTurn(tool_calls=(ToolCall(
             "agent-debug-1",
-            "investigate_nav_issue",
+            "delegate_nav_issue_diagnosis",
             {
                 "company": "demo",
                 "issue": "Posting produces an unexpected result",
@@ -315,7 +315,7 @@ def test_specialist_tool_validation_rejects_noncanonical_targets_without_executi
     provider = FakeProvider(
         AssistantTurn(tool_calls=(ToolCall(
             "agent-invalid",
-            "investigate_nav_issue",
+            "delegate_nav_issue_diagnosis",
             {"company": "demo", "issue": "broken posting", "target": "../../etc/passwd"},
         ),)),
         AssistantTurn(content="The invalid target was rejected."),

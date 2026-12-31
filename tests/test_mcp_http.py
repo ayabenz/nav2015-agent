@@ -113,11 +113,11 @@ def test_remote_mcp_initializes_and_lists_existing_tools(monkeypatch):
     assert listed.status_code == 200
     names = {tool["name"] for tool in listed.json()["result"]["tools"]}
     assert {
-        "search_symbols",
-        "run_code_intelligence",
-        "investigate_nav_issue",
-        "list_candidate_results",
-        "get_candidate_result",
+        "search_nav_source_symbols",
+        "delegate_nav_source_analysis",
+        "delegate_nav_issue_diagnosis",
+        "list_candidate_analysis_reports",
+        "read_candidate_analysis_report",
     }.issubset(names)
 
 
@@ -179,28 +179,28 @@ def test_remote_mcp_recursive_tools_end_to_end_with_auth_and_bounded_evidence(mo
         listed = client.post("/", headers=headers,
             json={"jsonrpc": "2.0", "id": 1, "method": "tools/list", "params": {}})
         names = {item["name"] for item in listed.json()["result"]["tools"]}
-        assert {"trace_process_recursive", "search_object_source", "get_trace_status", "discover_business_process", "analyze_business_process"} <= names
-        business = invoke(client, "analyze_business_process",
+        assert {"trace_nav_recursive_call_graph", "search_nav_object_source_previews", "inspect_nav_call_graph_checkpoint", "discover_nav_entrypoint_candidates", "analyze_nav_entrypoint_call_graph"} <= names
+        business = invoke(client, "analyze_nav_entrypoint_call_graph",
                           {"company": "demo", "query": "posting", "data_dir": str(data_dir),
                            "max_depth": 1, "max_nodes": 5, "limit": 2}, 20)
         assert business["status"] == "success", business
         assert business["result"]["runtime_executed"] is False
         assert business["result"]["evidence_policy"] == "indexed_source_only"
         args = {"company": "demo", "data_dir": str(data_dir)}
-        found = invoke(client, "search_object_source", {**args, "query": "Codeunit 80"}, 2)
+        found = invoke(client, "search_nav_object_source_previews", {**args, "query": "Codeunit 80"}, 2)
         assert found["status"] == "success", found
         assert found["result"]["matches"][0]["source_sha256"]
         trace_args = {**args, "target": "Codeunit 80.PostItemJnlLine",
                       "max_depth": 1, "max_nodes": 5, "include_source": True, "max_chars": 1000}
-        first = invoke(client, "trace_process_recursive", trace_args, 3)
+        first = invoke(client, "trace_nav_recursive_call_graph", trace_args, 3)
         assert first["status"] == "success", first
         assert first["result"]["runtime_executed"] is False
         assert len(__import__("json").dumps(first["result"])) <= 1000
-        second = invoke(client, "trace_process_recursive", trace_args, 4)
+        second = invoke(client, "trace_nav_recursive_call_graph", trace_args, 4)
         assert second["status"] == "success", second
         assert second["result"]["recursive_checkpoint_reused"]
         assert second["result"]["recursive_traversal_zero_work"]
-        status = invoke(client, "get_trace_status", {**args,
+        status = invoke(client, "inspect_nav_call_graph_checkpoint", {**args,
             "target": "Codeunit 80.PostItemJnlLine"}, 5)
         assert status["status"] == "success", status
         assert status["result"]["available"] is True
@@ -230,7 +230,7 @@ def test_master_stage1_http_named_target_ambiguity_and_invalid_target(monkeypatc
         def call(target, request_id):
             return client.post("/", headers=headers, json={
                 "jsonrpc": "2.0", "id": request_id, "method": "tools/call",
-                "params": {"name": "get_object_details", "arguments": {
+                "params": {"name": "lookup_nav_object_metadata", "arguments": {
                     "company": "demo", "target": target, "data_dir": str(data_dir),
                 }},
             })
@@ -269,9 +269,9 @@ def test_stage3_http_named_object_and_source_search_parity(monkeypatch, tmp_path
             assert response.status_code == 200
             assert not response.json()["result"].get("isError", False)
             return response.json()["result"]["structuredContent"]
-        for tool, field in (("get_object_details", "target"),
-                            ("search_object_source", "query"),
-                            ("get_trace_status", "target")):
+        for tool, field in (("lookup_nav_object_metadata", "target"),
+                            ("search_nav_object_source_previews", "query"),
+                            ("inspect_nav_call_graph_checkpoint", "target")):
             canonical = call(tool, field, "Codeunit 80", 21)
             named = call(tool, field, "Sales Post", 22)
             assert named == canonical

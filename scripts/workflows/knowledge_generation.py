@@ -182,6 +182,33 @@ class BuildCheckpoint:
         return transient and attempts[failure_class] < 3
 
 
+def add_verified_semantic_evidence(repository, paths, dependencies, source, source_body_index):
+    """Bind complete multilingual retrieval into one immutable NAV generation.
+
+    The artifact verifier proves source/FTS/semantic identity before any paths
+    become snapshot dependencies. Never accept a partial pair or mixed source.
+    """
+    # The multilingual semantic index is used by the same source-body retrieval
+    # tool that the immutable snapshot binds. Include the exact model/index
+    # generation, or explicitly reject a partial source/semantic pair.
+    semantic_index = 'data/search/datascrip/source_semantic.db'
+    semantic_manifest = 'data/search/datascrip/source_semantic_manifest.json'
+    if (repository / semantic_index).exists() or (repository / semantic_manifest).exists():
+        if source_body_index not in paths:
+            raise ValueError('semantic index requires complete original source-body index')
+        if not (repository / semantic_index).is_file() or not (repository / semantic_manifest).is_file():
+            raise ValueError('incomplete multilingual semantic evidence generation')
+        from verify_prebuilt_semantic import verify as verify_semantic
+        semantic_receipt = verify_semantic(repository)
+        if semantic_receipt['status'] != 'VERIFIED_PREBUILT_DATASCRIP_SOURCE_INDEX':
+            raise ValueError('unverified multilingual semantic evidence generation')
+        paths.update((semantic_index, semantic_manifest))
+        dependencies[semantic_manifest] = [source, source_body_index]
+        dependencies[semantic_index] = [source, source_body_index, semantic_manifest]
+
+    return paths, dependencies
+
+
 def stage_repository(store, repository):
     """Migrate verified repository artifacts without rewriting their provenance.
 
@@ -270,6 +297,25 @@ def stage_repository(store, repository):
         if index_info['source_zip_sha256'] != source_digest or index_info['index_sha256'] != digest((repository/search).read_bytes()):
             raise ValueError('mixed search/source generation')
         paths.update((search,search_manifest));dependencies[search]=[source,search_manifest];dependencies[search_manifest]=[source]
+    # The complete source-body index belongs to this exact immutable NAV
+    # generation, not to a mutable Docker filesystem sibling. Without this
+    # dependency a generation-bound MCP tool silently misses the new index.
+    source_body_index = 'data/search/datascrip/source_body.db'
+    if (repository / source_body_index).is_file():
+        import sqlite3
+        from nav_ai.source_body_index import _SCHEMA_VERSION
+        db_path = (repository / source_body_index).resolve()
+        with sqlite3.connect(f'file:{db_path.as_posix()}?mode=ro', uri=True) as body_db:
+            metadata = dict(body_db.execute('SELECT key,value FROM metadata'))
+            if (metadata.get('schema') != _SCHEMA_VERSION
+                    or metadata.get('source_sha256') != source_digest
+                    or int(metadata.get('unit_count', '0')) <= 0):
+                raise ValueError('source-body index mismatched immutable NAV source')
+            if body_db.execute('PRAGMA quick_check').fetchone()[0] != 'ok':
+                raise ValueError('corrupted source-body index')
+        paths.add(source_body_index)
+        dependencies[source_body_index] = [source]
+    add_verified_semantic_evidence(repository, paths, dependencies, source, source_body_index)
     files = {p:digest((repository/p).read_bytes()) for p in sorted(paths)}
     bound = {p:{dep:files[dep] for dep in dependencies[p]} for p in sorted(paths)}
     snapshot = {'source_zip_sha256':source_digest,'historical_analysis_fingerprint':state['analysis_fingerprint'],

@@ -1,0 +1,26 @@
+{"case_id":"sales-01","question":"Apa yang terjadi pada kuantitas baris pengiriman penjualan setelah sebagian jumlahnya difakturkan?","domain":"Sales","split":"holdout"}
+{"case_id":"sales-02","question":"Under what condition does the sales approval limit check raise an error, and what setting bypasses the limit?","domain":"Sales","split":"holdout"}
+{"case_id":"sales-03","question":"Kondisi apa yang membuat pemeriksaan periode persediaan menolak posting invoice penjualan?","domain":"Sales","split":"holdout"}
+{"case_id":"purchase-01","question":"What happens to the invoiced and not-invoiced quantities on a purchase receipt line after invoicing?","domain":"Purchase","split":"holdout"}
+{"case_id":"purchase-02","question":"Under what conditions can a purchase receipt line proceed through undo-posting validation?","domain":"Purchase","split":"holdout"}
+{"case_id":"purchase-03","question":"Which purchase-return header fields must match between the source return shipment and the destination purchase document?","domain":"Purchase","split":"holdout"}
+{"case_id":"inventory-01","question":"Under what conditions are existing and replacement serial or lot numbers checked for blocked status?","domain":"Inventory","split":"holdout"}
+{"case_id":"inventory-02","question":"When does cost adjustment return false before it updates the adjustment buffers?","domain":"Inventory","split":"holdout"}
+{"case_id":"inventory-03","question":"Kondisi apa yang menandai Item Ledger Entry sebagai Applied Entry to Adjust atau menambah Invoiced Quantity?","domain":"Inventory","split":"holdout"}
+{"case_id":"warehouse-01","question":"What happens when the automatic warehouse activity action fills Qty. to Handle?","domain":"Warehouse","split":"holdout"}
+{"case_id":"warehouse-02","question":"Kapan baris put-away gagal karena kuantitas bin yang tersedia tidak cukup?","domain":"Warehouse","split":"holdout"}
+{"case_id":"warehouse-03","question":"Describe the posting flow when a warehouse shipment line has a sales-line source.","domain":"Warehouse","split":"holdout"}
+{"case_id":"transfer-01","question":"Apa yang terjadi ketika pencarian rute transfer menemukan pasangan lokasi, dan apa yang dikembalikan jika tidak ditemukan?","domain":"Transfer","split":"holdout"}
+{"case_id":"transfer-02","question":"Dari mana nilai Posting Date pada transfer order yang dibuat dari staging record diambil?","domain":"Transfer","split":"holdout"}
+{"case_id":"transfer-03","question":"Dari mana lokasi tujuan dan lokasi transit pada jalur posting transfer WMS berasal?","domain":"Transfer","split":"holdout"}
+{"case_id":"finance-01","question":"Which fields are copied from the source general journal line into the balancing journal line?","domain":"Finance","split":"holdout"}
+{"case_id":"finance-02","question":"Kapan payment journal menggunakan Remaining Amt. (LCY), dan bagaimana kemungkinan diskon mengubah nilai yang tersisa?","domain":"Finance","split":"holdout"}
+{"case_id":"finance-03","question":"Under what conditions can unapplying a customer ledger entry stop with an error?","domain":"Finance","split":"holdout"}
+{"case_id":"manufacturing-01","question":"Bagaimana alur perubahan status production order berbeda ketika status barunya Finished dibanding status lainnya?","domain":"Manufacturing","split":"holdout"}
+{"case_id":"manufacturing-02","question":"Under what conditions does routing-line calculation choose fixed scheduling instead of forward or backward scheduling?","domain":"Manufacturing","split":"holdout"}
+{"case_id":"manufacturing-03","question":"When are the start and end dates of a production order line taken from its routing operations?","domain":"Manufacturing","split":"holdout"}
+{"case_id":"custom-01","question":"Under what conditions can a sales approval request be created, and what causes the request to fail?","domain":"Custom","split":"holdout"}
+{"case_id":"custom-02","question":"When does the customized calendar checker return a nonworking status for one-time, weekly or annual dates?","domain":"Custom","split":"holdout"}
+{"case_id":"custom-03","question":"Dari mana Integration Customer No diambil, dan kapan nilainya dikosongkan?","domain":"Custom","split":"holdout"}
+{"case_id":"finance-04","question":"Which customers currently have overdue invoices and the exact remaining balance for each?","domain":"Finance","split":"holdout"}
+{"case_id":"warehouse-04","question":"Daftar bin yang saat ini memiliki stok tersedia untuk item X beserta kuantitas yang bisa dipick.","domain":"Warehouse","split":"holdout"}

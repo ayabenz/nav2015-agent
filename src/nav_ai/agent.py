@@ -32,8 +32,8 @@ from .analysis.intelligence import (
 
 
 _NODE = re.compile(
-    r"\b(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)\s+"
-    r"(\d+)(?:\.([A-Za-z_][A-Za-z0-9_]*))?",
+    r"\b(Table|Page|Codeunit|Report|Query|XMLport|MenuSuite|Form|Dataport)\s*"
+    r"(\d+)(?:\s*\.\s*(@?[A-Za-z_][A-Za-z0-9_]*(?::[A-Za-z0-9_]+)?))?",
     re.IGNORECASE,
 )
 
@@ -70,6 +70,72 @@ def _terms(question: str) -> list[str]:
     }
     return [word for word in words if word.casefold() not in stop]
 
+
+
+def _adaptive_symbol_search(symbols: sqlite3.Connection, terms: list[str],
+                            limit: int = 20) -> tuple[list[dict[str, Any]], bool]:
+    """Recover source-indexed symbols when a multi-term AND query is too strict.
+
+    Ranking happens over the filtered source index before the result limit,
+    avoiding alphabetic truncation bias. Every row remains source-indexed; a
+    partial keyword match must not be mistaken for causal evidence.
+    """
+    original = symbol_search(symbols, terms, limit=limit)
+    if original or len(terms) <= 1:
+        return original, False
+    from .object_resolver import ABBREVIATIONS, normalize
+
+    focus = []
+    stop = {
+        "what", "when", "which", "where", "does", "after", "before",
+        "about", "dalam", "proses", "sebelum", "setelah", "dengan",
+        "terhadap", "untuk", "dibuat", "melalui", "menjadi",
+    }
+    for term in terms:
+        for token in normalize(term).split():
+            if len(token) < 4 or token in stop:
+                continue
+            variants = {token}
+            variants.update(abbr for abbr, expanded in ABBREVIATIONS.items()
+                            if expanded == token)
+            focus.append(sorted(variants))
+    if not focus:
+        return [], True
+    focus = focus[:10]
+    # Score independent business terms in names more strongly than mentions
+    # in declarations; no curated object/procedure mappings are used.
+    def fields():
+        return (
+            "lower(coalesce(name,''))",
+            "lower(coalesce(object_name,''))",
+            "lower(coalesce(detail,''))",
+        )
+    checks, params = [], []
+    for variations in focus:
+        clauses = []
+        for value in variations:
+            for expression, _weight in zip(fields(), (6, 3, 1)):
+                clauses.append(f"instr({expression}, ?) > 0")
+                params.append(value)
+        checks.append("(" + " OR ".join(clauses) + ")")
+    score_terms, score_params = [], []
+    for variations in focus:
+        weighted = []
+        for value in variations:
+            for expression, weight in zip(fields(), (6, 3, 1)):
+                weighted.append(f"(CASE WHEN instr({expression}, ?) > 0 THEN {weight} ELSE 0 END)")
+                score_params.append(value)
+        score_terms.append("(" + " + ".join(weighted) + ")")
+    rows = symbols.execute(
+        "SELECT kind,name,num,object_type,object_id,object_name,detail,"
+        "source_file,line,line_end FROM symbols WHERE "
+        + " OR ".join(checks)
+        + " ORDER BY (" + " + ".join(score_terms)
+        + ") DESC, CASE kind WHEN 'object' THEN 0 WHEN 'procedure' THEN 1 ELSE 2 END,"
+        " object_type,object_id,line LIMIT ?",
+        (*params, *score_params, limit),
+    ).fetchall()
+    return [dict(row) for row in rows], True
 
 
 def _read_source_text(base: Path, company: str, source_file: str):
@@ -168,54 +234,163 @@ def _result(intent: str, target: str | None, evidence: Any,
 
 def _condition_evidence(symbols: sqlite3.Connection, base: Path, company: str,
                         target: str) -> dict[str, Any]:
-    """Reuse the existing C/AL control-flow analyzer for one indexed procedure."""
+    """Analyze the same original procedure used by the canonical source reader.
+
+    Source-backed condition analysis must not fail merely because the symbol
+    index omitted or truncated a declaration; the source reader is the
+    authoritative identity and line-provenance resolver.
+    """
+    from .source_audit import _resolve_object
+
     object_part, procedure_name = target.split(".", 1)
-    object_type, object_id_text = object_part.split(" ", 1)
-    object_id = int(object_id_text)
-    candidates = symbol_search(symbols, [procedure_name], limit=100)
-    exact = [row for row in candidates
-             if row["kind"] == "procedure"
-             and row["object_type"].casefold() == object_type.casefold()
-             and int(row["object_id"]) == object_id
-             and row["name"].casefold() == procedure_name.casefold()]
-    if len(exact) != 1:
-        raise ValueError(f"Expected one indexed source definition for {target}; found {len(exact)}")
-    source_row = exact[0]
-    resolved = _read_source_text(base, company, source_row["source_file"])
-    if resolved is None:
-        raise FileNotFoundError(f"Source export missing or ambiguous for {target}: {source_row['source_file']}")
-    resolved_name, source = resolved
-    selected = []
-    for object_match, block in split_objects(source):
-        parsed = parse_nav_text(block, resolved_name)
-        identity = parsed["object"]
-        if identity["type"].casefold() == object_type.casefold() and int(identity["id"]) == object_id:
-            selected.append((object_match, block, parsed))
-    if len(selected) != 1:
-        raise ValueError(f"Expected one source object for {object_part}; found {len(selected)}")
-    object_match, block, parsed = selected[0]
-    procedures = [item for item in parsed.get("procedures", [])
-                  if item["name"].casefold() == procedure_name.casefold()]
-    if len(procedures) != 1:
-        raise ValueError(f"Expected one procedure definition for {target}; found {len(procedures)}")
-    procedure = procedures[0]
-    raw_lines = procedure["raw"].splitlines()
-    begin = next((index for index, line in enumerate(raw_lines)
-                  if line.strip().upper() == "BEGIN"), None)
+    resolved = _resolve_object(base, company, target)
+    parsed = resolved["parsed"]
+    if procedure_name.startswith("@"):
+        # Source entrypoints are not ordinary procedure rows in the dependency
+        # graph. Resolve through the same original-source entrypoint inventory
+        # that powers read_nav_procedure_cal_source, not a parallel name map.
+        from .analysis.entrypoint_bodies import discover_entrypoint_bodies
+        entries = discover_entrypoint_bodies(source_items=[(
+            resolved["source_file"], resolved["source_file"], resolved["object_text"]
+        )])["entries"]
+        selector = procedure_name[1:]
+        if selector.casefold().startswith("action:"):
+            key = selector.split(":", 1)[1]
+            matching = [item for item in entries if item.get("entry_kind") == "page_action_body"
+                        and str(item.get("action_id", "")).casefold() == key.casefold()]
+        else:
+            trigger, separator, field_selector = selector.partition(":")
+            matching = [item for item in entries
+                        if str(item.get("trigger", "")).casefold() == trigger.casefold()]
+            if separator:
+                matching = [item for item in matching
+                            if str(item.get("field_id", "")).casefold() == field_selector.casefold()
+                            or str(item.get("field_name", "")).casefold() == field_selector.casefold()]
+        if len(matching) != 1:
+            raise ValueError(f"Expected one original source entrypoint for {target}; found {len(matching)}")
+        entry = matching[0]
+        raw_lines = entry["body"].splitlines()
+        procedure = {"name": procedure_name, "line_start": entry["line_start"],
+                     "line_end": entry["line_end"]}
+    else:
+        procedures = [
+            item for item in parsed.get("procedures", [])
+            if item["name"].casefold() == procedure_name.casefold()
+        ]
+        if len(procedures) != 1:
+            raise ValueError(
+                f"Expected one original source procedure for {target}; found {len(procedures)}"
+            )
+        procedure = procedures[0]
+        raw_lines = procedure["raw"].splitlines()
+    begin = next(
+        (index for index, line in enumerate(raw_lines)
+         if re.search(r"\bBEGIN\b", line, re.IGNORECASE)), None
+    )
     if begin is None:
         raise ValueError(f"Procedure {target} has no BEGIN block")
-    code = "\n".join(raw_lines[begin:])
-    file_line_offset = source.count("\n", 0, object_match.start())
-    line_offset = file_line_offset + int(procedure["line_start"]) + begin - 1
+    # C/AL triggers may start with OnRun=BEGIN rather than a separate BEGIN
+    # line; retain the original absolute line number in the CFG result.
+    flow_lines = raw_lines[begin:]
+    flow_lines[0] = re.sub(r"^.*?\bBEGIN\b", "BEGIN", flow_lines[0],
+                           count=1, flags=re.IGNORECASE)
+    source_file = resolved["source_file"]
+    object_identity = parsed["object"]
+    source_start = resolved["object_line_start"] + int(procedure["line_start"]) - 1
+    source_end = resolved["object_line_start"] + int(procedure["line_end"]) - 1
     flow = analyze_control_flow(
-        code, parsed["object"]["type"], parsed["object"]["id"],
-        parsed["object"]["name"], procedure["name"], resolved_name,
-        line_offset=line_offset,
+        "\n".join(flow_lines),
+        object_identity["type"], object_identity["id"],
+        object_identity["name"], procedure["name"], source_file,
+        line_offset=source_start + begin - 1,
     )
-    evidence = _attach_source_snippet(dict(source_row), base, company)
-    evidence["control_flow"] = flow
-    evidence["assignment_flow_analysis"] = analyze_assignment_flow(flow["nodes"], resolved_name)
-    evidence["runtime_evaluated"] = False
+    # Resolve Record scope from THIS procedure's declaration, never from
+    # similarly named variables in unrelated procedures. Resolve bounded
+    # Table metadata directly against the same attested original NAV archive.
+    # If a table is missing, keep its field resolution explicitly unknown.
+    from .analysis.semantic_conditions import (
+        parse_source_table_id, parse_table_metadata,
+        enrich_control_flow, resolve_record_variable_scope,
+    )
+    scoped_records = resolve_record_variable_scope(
+        parsed, procedure, "\n".join(raw_lines[:begin]))
+    declared_records = scoped_records["records"]
+    source_table = parse_source_table_id(resolved["object_text"])
+    priority_types: list[int] = []
+    def gather_scopes(node: Any) -> None:
+        if isinstance(node, list):
+            for child in node:
+                gather_scopes(child)
+        elif isinstance(node, dict):
+            receiver = node.get("with_record")
+            if isinstance(receiver, str):
+                table_id = declared_records.get(receiver.casefold())
+                if table_id is not None and table_id not in priority_types:
+                    priority_types.append(table_id)
+            for key in ("children", "true_branch", "false_branch", "arms",
+                        "body", "default"):
+                gather_scopes(node.get(key))
+    gather_scopes(flow["nodes"])
+    for table_id in ([source_table] if source_table is not None else []):
+        if table_id not in priority_types:
+            priority_types.append(table_id)
+    for table_id in declared_records.values():
+        if table_id not in priority_types:
+            priority_types.append(table_id)
+    table_metadata = {}
+    table_original_sources = {}
+    unresolved_table_ids = []
+    for table_id in priority_types[:8]:
+        try:
+            original_table = _resolve_object(base, company, f"Table {table_id}")
+            table_metadata[table_id] = parse_table_metadata(
+                original_table["object_text"], original_table["source_file"])
+            table_original_sources[table_id] = original_table
+        except (OSError, ValueError, KeyError, FileNotFoundError):
+            unresolved_table_ids.append(table_id)
+    enrich_control_flow(
+        flow["nodes"], declared_records, table_metadata,
+        default_table_id=source_table,
+    )
+    flow["record_symbol_resolution"] = {
+        "scope": "current_procedure_declarations_and_bounded_original_table_source",
+        "record_types_declared": len(declared_records),
+        "record_scope": {
+            key: value for key, value in scoped_records.items()
+            if key != "records"
+        },
+        "table_metadata_loaded": len(table_metadata),
+        "unresolved_table_ids": unresolved_table_ids,
+        "table_budget_reached": len(priority_types) > 8,
+        "runtime_value_verified": False,
+    }
+    assignment = analyze_assignment_flow(flow["nodes"], source_file)
+    from .analysis.record_trigger_lineage import attach_record_trigger_lineage
+    trigger_lineage = attach_record_trigger_lineage(
+        assignment["events"], declared_records, table_original_sources,
+        source_table_id=source_table,
+    )
+    from .analysis.static_causal_evidence import summarize_static_causal_evidence
+    causal = summarize_static_causal_evidence(
+        assignment, source_file=source_file,
+        source_sha256=resolved["source_sha256"],
+        cfg_diagnostics=flow.get("diagnostics", []),
+    )
+    evidence = {
+        "kind": "procedure", "name": procedure["name"],
+        "object_type": object_identity["type"],
+        "object_id": object_identity["id"],
+        "source_file": source_file, "line": source_start,
+        "line_end": source_end,
+        "source_sha256": resolved["source_sha256"],
+        "source_citation": f"{source_file}:{source_start}-{source_end}",
+        "source_resolution": "original_source",
+        "control_flow": flow,
+        "assignment_flow_analysis": assignment,
+        "record_trigger_source_lineage": trigger_lineage,
+        "static_causal_evidence": causal,
+        "runtime_evaluated": False,
+    }
     return evidence
 
 
@@ -250,28 +425,34 @@ def answer_question(company: str, question: str, data_dir: str | Path = "data") 
                 "runtime_executed": False,
             }
         with _connect(symbol_path) as symbols:
-            rows = symbol_search(symbols, terms, limit=20)
+            rows, recovered = _adaptive_symbol_search(symbols, terms, limit=20)
         rows = _attach_symbol_sources(rows, base, company)
-        return _result(
+        result = _result(
             "symbol_search", None, rows,
             f"Ditemukan {len(rows)} kandidat simbol untuk kata kunci: {', '.join(terms)}.",
             "medium" if rows else "low",
         )
+        result["retrieval_mode"] = "ranked_partial_keyword_recovery" if recovered else "exact_keyword_intersection"
+        result["semantic_answer_verified"] = False
+        result["retrieval_complete"] = not recovered
+        return result
+
+    # Condition/assignment analysis is source-backed. It must remain usable
+    # if an unrelated graph or symbol index is missing or incomplete.
+    if condition_intent:
+        if "." not in target:
+            return {
+                "status": "needs_clarification",
+                "intent": "condition_explanation",
+                "answer": "Sebutkan prosedur kanonis, misalnya Codeunit 80.PostItemJnlLine.",
+                "evidence": [],
+                "runtime_executed": False,
+            }
+        evidence = _condition_evidence(None, base, company, target)
+        return _result("condition_explanation", target, evidence,
+                       f"Struktur IF/ELSE/CASE statis untuk {target} berhasil dianalisis.")
 
     with _connect(graph_path) as graph:
-        if condition_intent:
-            if "." not in target:
-                return {
-                    "status": "needs_clarification",
-                    "intent": "condition_explanation",
-                    "answer": "Sebutkan prosedur kanonis, misalnya Codeunit 80.PostItemJnlLine.",
-                    "evidence": [],
-                    "runtime_executed": False,
-                }
-            with _connect(symbol_path) as symbols:
-                evidence = _condition_evidence(symbols, base, company, target)
-            return _result("condition_explanation", target, evidence,
-                           f"Struktur IF/ELSE/CASE statis untuk {target} berhasil dianalisis.")
         if process_intent:
             source_root = base / "input" / company
             if not source_root.exists():

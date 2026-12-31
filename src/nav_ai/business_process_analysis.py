@@ -8,10 +8,10 @@ from collections import deque
 from pathlib import Path
 import sqlite3
 
-from .business_discovery import discover_business_process
+from .business_discovery import discover_nav_entrypoint_candidates
 
 
-def analyze_business_process(company: str, query: str, data_dir: str = "data",
+def analyze_nav_entrypoint_call_graph(company: str, query: str, data_dir: str = "data",
                              max_depth: int = 3, max_nodes: int = 100,
                              limit: int = 5) -> dict:
     """Resolve business intent and traverse only indexed CALL edges, with bounds."""
@@ -21,7 +21,7 @@ def analyze_business_process(company: str, query: str, data_dir: str = "data",
         raise ValueError("max_nodes must be an integer between 1 and 1000")
     if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 20:
         raise ValueError("limit must be an integer between 1 and 20")
-    discovery = discover_business_process(company, query, data_dir, limit=limit)
+    discovery = discover_nav_entrypoint_candidates(company, query, data_dir, limit=limit)
     result = {
         "status": discovery["status"], "query": query,
         "evidence_policy": "indexed_source_only",

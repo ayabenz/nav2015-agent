@@ -1524,98 +1524,166 @@
         "acceptance": "Record reproducible native MCP baseline, source/generation identities and scored representative questions.",
         "attempts": 0,
         "dependencies": [],
-        "workflow_run_ids": [],
+        "workflow_run_ids": [
+          50725623426,
+          50725769200,
+          50726329084
+        ],
         "evidence": [
           "Native MCP six-call baseline; partial process coverage; graph not requested; source retrieval successful.",
-          "Native MCP default-budget A/B: process query with source keyword routes object_or_source and graph missing; without keyword business_process and graph consumed. Direct Codeunit80 source ready; impact Codeunit80 mandatory evidence missing/stale. All four semantic verification counts zero."
+          "Native MCP default-budget A/B: process query with source keyword routes object_or_source and graph missing; without keyword business_process and graph consumed. Direct Codeunit80 source ready; impact Codeunit80 mandatory evidence missing/stale. All four semantic verification counts zero.",
+          "2026-12-21 P0 independent evaluator implemented: split leakage guard, source SHA required, holdout gold SHA256 required, semantic claims not inferred from citations; independently source-verified NAV gold portfolio still NOT AVAILABLE, acceptance remains IN_PROGRESS."
         ]
       },
       {
         "id": "17.2",
         "title": "Intelligent Query Planning",
-        "status": "implementation_pending_integration",
+        "status": "focused_implementation_verified_runtime_acceptance_pending",
         "acceptance": "Route object, process, mutation, error, impact and comparison intents to appropriate evidence.",
         "attempts": 1,
         "dependencies": [
           "17.1"
         ],
-        "workflow_run_ids": [],
+        "workflow_run_ids": [
+          50725884208,
+          50726026209,
+          50726191308,
+          50726282805,
+          50726329084
+        ],
         "evidence": [
           "76f83a592b8967335e23f9ca8de8efc522135685 on stage17-answer-quality; draft PR 55; eight classifier regression cases added; CI pending.",
-          "76f83a5 CI success 49476535141/49476535056; 3a4ecac CI success 49477432359/49477432373; selector 3134c96 focused batch verified 49478090499 and incremental 49478090594; impact graph 74defd4 pending CI."
+          "76f83a5 CI success 49476535141/49476535056; 3a4ecac CI success 49477432359/49477432373; selector 3134c96 focused batch verified 49478090499 and incremental 49478090594; impact graph 74defd4 pending CI.",
+          "2026-12-21 P1/P2 compositional query intents + evidence obligation planner with source-tool dispatch and unknown claim gating. Focused CI 50726329084 SUCCESS, 16 focused tests PASS. First-run unseen intent batches: 7/12, 10/16, 16/20, 20/20; previously observed batches now regression. No independent NAV semantic answer score; no source-grounded holdout acceptance."
         ]
       },
       {
         "id": "17.3",
         "title": "Hybrid Knowledge Retrieval",
-        "status": "pending",
+        "status": "focused_implementation_verified_semantic_pending",
         "acceptance": "Combine existing exact symbols, canonical reports, candidates, graph and source; semantic index only if justified.",
-        "attempts": 0,
+        "attempts": 1,
         "dependencies": [
           "17.2"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50737355958,
+          50737556971,
+          50737590592,
+          50737823719,
+          50738060115,
+          50738255426
+        ],
+        "evidence": [
+          "2026-12-21 P3 query reformulation, symbol/source candidate fusion, SHA-identity checks and bounded retrieval expansion; CI #50738060115 SUCCESS. Does not prove retrieval recall or original-source semantic accuracy.",
+          "2026-12-21 CI #50738255426 SUCCESS: 44 focused AQ tests + 3 legacy. SHA identity agreement cannot be promoted to verified claim-specific source span; status remains conditional."
+        ]
       },
       {
         "id": "17.4",
         "title": "Evidence Fusion & Graph Correlation",
-        "status": "pending",
+        "status": "focused_implementation_verified_graph_correlation_pending",
         "acceptance": "Normalize object identities and correlate actual reachable callsites; distinguish unrequested graph from failed correlation.",
-        "attempts": 0,
+        "attempts": 1,
         "dependencies": [
           "17.3"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50737355958,
+          50737556971,
+          50737590592,
+          50737823719,
+          50738060115,
+          50738255426
+        ],
+        "evidence": [
+          "2026-12-21 P4 indexed CALL target binding, bounded source-recovery and proof obligation gap feedback, source/CFG/CALL fusion with missing and contradiction diagnostics; exact E2E graph reachability not independently verified.",
+          "2026-12-21 CI #50738255426 SUCCESS: 44 focused AQ tests + 3 legacy. SHA identity agreement cannot be promoted to verified claim-specific source span; status remains conditional."
+        ]
       },
       {
         "id": "17.5",
         "title": "Adaptive Recursive Reasoning",
-        "status": "pending",
+        "status": "focused_static_cfg_expanded_full_var_pending",
         "acceptance": "Bound targeted tracing by relevance, time and node budget; preserve partial diagnostics.",
-        "attempts": 0,
+        "attempts": 1,
         "dependencies": [
           "17.4"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50737355958,
+          50737556971,
+          50737590592,
+          50737823719,
+          50738060115,
+          50738255426,
+          50740578952,
+          50740823431,
+          50740926996,
+          50741331061
+        ],
+        "evidence": [
+          "2026-12-21 P5 consumer of existing native static CFG; path-qualified IF effects, symbolic assignment lineage and indexed CALL→CFG joins. Unsupported loops are marked partial; branch feasibility, scope resolution, VAR transitive propagation and runtime effects remain unverified.",
+          "2026-12-21 CI #50738255426 SUCCESS: 44 focused AQ tests + 3 legacy. SHA identity agreement cannot be promoted to verified claim-specific source span; status remains conditional.",
+          "2026-12-21 P5 expanded native nested evidence CFG adapter; real CASE arms/default; loop syntax incomplete guard; path-compatible symbolic backward slice; transitive VAR/true branch feasibility unverified. Focused #50741331061 SUCCESS (69 AQ contracts plus 3 selected legacy)."
+        ]
       },
       {
         "id": "17.6",
         "title": "Automatic Gap Resolution",
-        "status": "pending",
+        "status": "focused_bounded_gap_recovery_partial",
         "acceptance": "Resolve mandatory unanswered claims with bounded follow-up retrieval; never equate ready with complete.",
         "attempts": 0,
         "dependencies": [
           "17.5"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50740578952,
+          50740823431,
+          50740926996,
+          50741331061
+        ],
+        "evidence": [
+          "2026-12-21 Generic source/CFG gap recording and bounded recovery implemented; unresolved source and call/frontier failures still require independent expansion. Focused #50741331061 SUCCESS (69 AQ contracts plus 3 selected legacy)."
+        ]
       },
       {
         "id": "17.7",
         "title": "Claim-Level Semantic Verification",
-        "status": "pending",
+        "status": "focused_structural_claim_verifier_semantic_pending",
         "acceptance": "Verify claim-specific source spans, branches and mutations; distinguish static from runtime.",
         "attempts": 0,
         "dependencies": [
           "17.6"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50740578952,
+          50740823431,
+          50740926996,
+          50741331061
+        ],
+        "evidence": [
+          "2026-12-21 P6 exact source event claim statuses Verified(static only), Conditional, Possible, Unknown; no automatic contradiction classification without independent evidence; semantic runtime proof unverified. Focused #50741331061 SUCCESS (69 AQ contracts plus 3 selected legacy)."
+        ]
       },
       {
         "id": "17.8",
         "title": "Context-Aware Answer Generation",
-        "status": "pending",
+        "status": "focused_model_agnostic_contract_partial",
         "acceptance": "Produce concise relevant answers with citations and explicit unresolved claims.",
         "attempts": 0,
         "dependencies": [
           "17.7"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50740578952,
+          50740823431,
+          50740926996,
+          50741331061
+        ],
+        "evidence": [
+          "2026-12-21 P7 proof completeness gate and P8 aq-proof-v1 contract integrated; answer remains null until independently verified semantics; no complete business synthesis. Focused #50741331061 SUCCESS (69 AQ contracts plus 3 selected legacy)."
+        ]
       },
       {
         "id": "17.9",
@@ -1632,19 +1700,275 @@
       {
         "id": "17.10",
         "title": "Real-World NAV Question Acceptance",
-        "status": "pending",
+        "status": "independent_harness_implemented_real_holdout_pending",
         "acceptance": "Score representative NAV questions >=90/100 with zero critical unsupported claims; focused CI and native staging E2E.",
         "attempts": 0,
         "dependencies": [
           "17.9"
         ],
-        "workflow_run_ids": [],
-        "evidence": []
+        "workflow_run_ids": [
+          50740578952,
+          50740823431,
+          50740926996,
+          50741331061
+        ],
+        "evidence": [
+          "2026-12-21 P9 independent source SHA/line audit and sealed holdout framework with private source bytes; first-run synthetic holdout passes, real matched staging NAV semantic accuracy NOT MEASURED. Focused #50741331061 SUCCESS (69 AQ contracts plus 3 selected legacy)."
+        ]
       }
     ],
-    "next_action": "Verify 74defd4 focused CI and explicit impact graph correlation/response consistency; complete staging integration and scored baseline.",
+    "next_action": "Independently review newly discovered static findings for causal relevance, improve generic entity/evidence ranking and fill original-source gold for >=10 never-before-seen NAV questions across >=8 domains. No staging/production promotion or Hardened until acceptance.",
     "production_promotion_authorized": false,
-    "hardened_rebuild_requested": false
+    "hardened_rebuild_requested": false,
+    "p0_p2_20261221": {
+      "branch": "aq-universal-p0-p2-20261221",
+      "pr": 61,
+      "status": "partial_not_accepted",
+      "scope": [
+        "independent_evaluation_contract",
+        "compositional_intent",
+        "evidence_gap_planner",
+        "bounded_discovery_dispatch"
+      ],
+      "latest_focused_ci": 50731530790,
+      "latest_ci_conclusion": "success",
+      "latest_first_run_unseen_intent": {
+        "total": 20,
+        "correct": 20,
+        "accuracy": 1,
+        "metric": "intent_only_not_semantic_accuracy"
+      },
+      "blocking_gates": [
+        "independent_original_source_expected_answers_in_private_test_environment",
+        "matched_generation_authenticated_staging",
+        "original_source_cfg_dataflow_interprocedural_verification",
+        "untouched_semantic_accuracy_9_of_10"
+      ],
+      "production_deployed": false,
+      "hardened_rebuilt": false,
+      "focused_test_summary": "32 AQ contracts + 3 legacy orchestration tests passed",
+      "semantic_gold_baseline": {
+        "first_seen_questions": 2,
+        "status": "partial_source_evidence",
+        "independently_verified_claims": 0,
+        "note": "Both were answered by pre-PR connected MCP; not evidence of new branch behavior."
+      },
+      "new_capabilities": [
+        "source_candidate_ranking",
+        "target_free_symbol_discovery",
+        "bounded_source_recovery_beyond_first_BPR_sections",
+        "separate_review_digest_gate"
+      ],
+      "planner_extension": {
+        "source": "indexed_symbol_identities_and_CALL_edges",
+        "target_bound_tools": [
+          "find_callers",
+          "find_callees",
+          "explain_condition",
+          "get_table_usage",
+          "analyze_impact",
+          "get_object_details",
+          "get_procedure_details"
+        ],
+        "observability": "no_semantic_claim_promotion",
+        "budget": "bounded",
+        "accepted": false
+      },
+      "first_run_dependency_holdout": {
+        "questions": 3,
+        "passed": 3,
+        "metric": "synthetic_dependency_task_contract_not_NAV_semantic_correctness"
+      },
+      "new_unseen_mcp_baseline": {
+        "questions": 2,
+        "status": "partial_source_evidence",
+        "independently_verified_claims": 0,
+        "runtime": "connected_pre_PR_MCP",
+        "note": "Finance and item master-data semantic baseline source-checked independently; not branch validation."
+      }
+    },
+    "p3_p5_20261221": {
+      "branch": "aq-universal-p0-p2-20261221",
+      "status": "partial_not_accepted",
+      "latest_focused_ci": 50738255426,
+      "latest_ci_conclusion": "success",
+      "focused_tests": "44 AQ tests and 3 selected legacy tests passed after source-span proof downgrading",
+      "first_run_synthetic_p3_p5_holdout": "3/3 contract tests, not semantic NAV answers",
+      "implementations": [
+        "hybrid query reformulation",
+        "provenance fusion",
+        "CALL frontier and gap feedback",
+        "native CFG guarded effects",
+        "symbolic lineage",
+        "static interprocedural CALL→CFG joins",
+        "unknown path/VAR handling"
+      ],
+      "not_accepted": [
+        "original_source NAV untouched semantic accuracy",
+        "complete CFG loops CASE feasibility",
+        "transitive VAR and field lineage",
+        "matching authenticated staging deployment",
+        "full source-integrated validation"
+      ],
+      "production_deployed": false,
+      "hardened_rebuilt": false,
+      "source_span_proof": "SHA metadata consistency is object-identity support only; line-specific claim evidence remains conditional"
+    },
+    "p5_p9_20261221": {
+      "branch": "aq-universal-p0-p2-20261221",
+      "pr": 61,
+      "status": "partial_not_accepted",
+      "focus": [
+        "P5 CFG native envelope and CASE support plus bounded backward data flow",
+        "P6 structural static claim verifier",
+        "P7 proof completeness gate",
+        "P8 model-neutral AQ proof schema",
+        "P9 private original-source bytes and lines audited gold contract"
+      ],
+      "latest_ci_run": 50741331061,
+      "latest_ci_conclusion": "success",
+      "focused_tests": "94 AQ contracts + 3 legacy selected tests passed",
+      "synthetic_holdout": "11 first-run synthetic proof/independent-source contract cases; not real NAV semantic accuracy",
+      "real_semantic_accuracy": "not_measured",
+      "blocked_gates": [
+        "source-backed independent expected answers across NAV domains",
+        "branch-matched authenticated staging E2E",
+        "interprocedural VAR and full CFG feasibility",
+        "native source generation provenance and actual 90% semantic holdout"
+      ],
+      "production_deployed": false,
+      "hardened_rebuilt": false,
+      "merged": false,
+      "scope_extension_20261221": {
+        "generic_p5": "NAV bare record mutations recognized; source-bound CALL VAR formal-to-actual candidate mapping with unresolved runtime/record alias; CFG source identity from matching original source hash and filename",
+        "generic_p6": "Native CFG events resolve to Conditional when original source identities agree; still no verified runtime cause",
+        "generic_p7": "Empty/conditional/partial CFG claim sets fail completeness",
+        "generic_p8": "Model neutral static proof contract remains answer=null until semantic alignment",
+        "generic_p9": "Require >=10 first-run holdout questions across >=8 domains; independent semantic/causal/completeness >=90%; no unsupported claims; exact original source audit and pinned commit/generation"
+      },
+      "latest_ci_candidate": 50767439439,
+      "semantic_holdout_measured": false,
+      "staging_matches_branch": false,
+      "latest_focused_ci": 50780890322,
+      "branch_matched_staging": false,
+      "real_nav_semantic_accuracy": "not_measured",
+      "source_line_audit_extension_20261221": {
+        "feature_branch": "aq-universal-p0-p2-20261221",
+        "provenance": "get_procedure_source exact source line and SHA verified independently from native CFG",
+        "causal_evidence": "source-grounded conditional ERROR/TESTFIELD/effects with preceding SETRANGE/SETFILTER context, no assumed data-flow or runtime",
+        "answer_contract": "provisional_source_explanation separate from independently verified answer",
+        "actual_source_testing": "original datascrip.zip two distinct NAV object categories verified in focused CI",
+        "staging_branch_matched": false,
+        "private_nav_semantic_holdout_measured": false
+      },
+      "latest_contract_ci": 50774018979,
+      "latest_contract_ci_conclusion": "success",
+      "original_source_smoke": "2 NAV source object categories + 82 AQ and 3 legacy tests passed",
+      "isolated_authenticated_e2e": {
+        "workflow_run_id": 50774676520,
+        "status": "in_progress_last_checked",
+        "mode": "exact PR branch local Docker image with original source and ephemeral bearer auth",
+        "image_published": false,
+        "railway_changed": false,
+        "hardened_rebuilt": false,
+        "first_failure_run_id": 50774471055,
+        "first_failure_cause": "source search index absent in runner; selective Docker initialization permitted"
+      },
+      "private_untouched_semantic_accuracy": "not_measured",
+      "staging_deployed": false,
+      "last_authenticated_e2e": {
+        "run_id": 50779593763,
+        "status": "success",
+        "scope": "local isolated authenticated Docker build from exact feature branch; NOT Railway staging",
+        "knowledge_generation_sha256": "003ac7071284edf85b49d768ac273698328e15016fe88491e446489a56751476",
+        "observed_source_candidates": [
+          6,
+          13
+        ],
+        "observed_original_source_line_audits": [
+          1,
+          1
+        ],
+        "semantic_answer_accuracy": "not_scored"
+      },
+      "next_authenticated_e2e_run_id": 50780341336,
+      "next_authenticated_e2e_status": "queued_last_checked",
+      "recent_systemic_fixes": [
+        "MCP server no longer overrides aq-proof-v1",
+        "canonical-only source search no longer receives freeform question",
+        "cross-language indexed symbols retained as weak candidates",
+        "CALL graph emptiness recovers procedures from original object audit",
+        "canonical procedure identity retains object-ID whitespace",
+        "procedure source reads prioritized after bounded CFG inspection",
+        "original-source evidence yields partial_source_evidence without requiring canonical BPR",
+        "generic intent-driven procedure verb ranking",
+        "isolated E2E reruns for reasoning source changes"
+      ],
+      "semantic_accuracy_90pct_verified": false,
+      "latest_focused_ci_conclusion": "success",
+      "cross_domain_auth_e2e": {
+        "run": 50780341336,
+        "conclusion": "success",
+        "scope": "branch-bound isolated Docker original-source authenticated MCP; not Railway deployment",
+        "generation": "adff8797a012f689e21266f113542dc040e884750aa268612e39475477e7f214",
+        "cases": 4,
+        "source_candidates": [
+          6,
+          13,
+          19,
+          23
+        ],
+        "source_audited_lines": [
+          1,
+          1,
+          4,
+          0
+        ],
+        "semantic_accuracy": "not_scored",
+        "observed_gaps": [
+          "relevance of static retrieved evidence to business question unresolved",
+          "manufacturing impact path missing CFG prior to planner fix",
+          "full CFG/VAR and independent expected-answer correctness unverified"
+        ]
+      },
+      "new_reasoning_proofs": {
+        "forward_reasoning": "path_conditions required",
+        "impact": "path_conditions required",
+        "data_lineage": "path_conditions required"
+      },
+      "new_auth_e2e_run": 50780890371,
+      "new_auth_e2e_status": "success",
+      "not_accepted_reasons": [
+        "real untouched 10-question eight-domain independently reviewed NAV semantic accuracy not measured",
+        "semantic and causal correctness >=90% not demonstrated",
+        "no branch-matched Railway staging production deployment",
+        "full NAV transitive VAR and CFG path feasibility incomplete"
+      ],
+      "new_auth_generation": "4673c74b2d531a81939d915956034d9129fbd551095755b60805776abbc960f3",
+      "new_auth_cross_domain": {
+        "diagnostic_cases": 4,
+        "source_audited_lines": [
+          1,
+          1,
+          4,
+          27
+        ],
+        "source_attested_guarded_findings": [
+          1,
+          0,
+          0,
+          14
+        ],
+        "recovery": "manufacturing forward/impact CFG now examined; previously none",
+        "limits": "all findings static, independently semantic quality not scored"
+      },
+      "last_focus_test": {
+        "run_id": 50780890322,
+        "conclusion": "success",
+        "aq_tests": 94,
+        "legacy_tests": 3
+      }
+    }
   },
   "merge_2648826": {
     "source_sha": "26488264b4aec4ef88694b16e5c1a63cdb7acc18",
@@ -2043,5 +2367,791 @@
     "last_e2e_result": "blocked_by_missing_matching_global_analysis_fingerprint_before_workers",
     "expected_global_analysis_fingerprint": "17ea0762a4044544cf038cd4587efe45f3598480ae7151307581e32233f2d25b",
     "next_action": "Find or produce independently verified exact Global Analysis baseline, then perform E2E and parity before any promotion"
+  },
+  "aq_source_body_retrieval_20261222": {
+    "branch": "aq-universal-p0-p2-20261221",
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "implementation": [
+      "src/nav_ai/source_body_retrieval.py",
+      "src/nav_ai/mcp_server.py"
+    ],
+    "scope": "original_C_AL_procedure_and_trigger_statement_evidence_retrieval",
+    "focused_runs": {
+      "50978403227": "99_passed",
+      "50980478012": "101_passed"
+    },
+    "authenticated_e2e": {
+      "50978760605": "SUCCESS",
+      "50979790922": "SUCCESS",
+      "50980759469": "SUCCESS"
+    },
+    "latest_original_source_proof": {
+      "generation_sha256": "6946ef92ee12a2a12dd2c031bb5555b541f89a6e30916ab0df94c10a59ac3e8b",
+      "objects_scanned": 4,
+      "source_matches": 3,
+      "coverage": "partial",
+      "semantic_answer_verified": false
+    },
+    "staging_deployment_id": "43377bc7-6cd6-47aa-adb8-98ae89584046",
+    "untouched_semantic_acceptance": "NOT_MEASURED",
+    "production_deployment": false,
+    "datascrip_branch_changed": false
+  },
+  "aq_source_local_fts_proximity_20261222": {
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "tested_commit_sha": "1f7af81207b98dcdd3cf38e622284541fa5e61eb",
+    "implementation": [
+      "src/nav_ai/source_body_index.py",
+      "tests/test_source_body_index.py"
+    ],
+    "retrieval": "immutable_original_C_AL_FTS5_near_proximity_bilingual_query_budget",
+    "focused_test_workflow": {
+      "run_id": 51021832764,
+      "passed": 113
+    },
+    "authenticated_e2e_workflow": {
+      "run_id": 51022284480,
+      "status": "SUCCESS",
+      "generation_sha256": "1906d8552ef915358fcd73e14e98bd34988c7f14ac1a40f29234bd72fad862f4"
+    },
+    "first_run_independent_source_gold": {
+      "domains": [
+        "inventory_posting_date",
+        "job_usage_links",
+        "journal_date_validation"
+      ],
+      "total": 3,
+      "indonesian_recall_at_20": 0,
+      "english_expansion_recall_at_20": 3,
+      "semantic_answer_correctness_measured": false,
+      "questions_now_spent": true
+    },
+    "staging_deployment": {
+      "id": "377efeac-c8f6-48c7-b67a-eda88a0081e8",
+      "status": "SUCCESS",
+      "replicas_running": 1,
+      "crashes": 0
+    },
+    "production_deployed": false,
+    "datascrip_branch_changed": false,
+    "untouched_semantic_acceptance": "NOT_MEASURED"
+  },
+  "aq_holdout_integrity_20261229": {
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "implemented_commit": "2c3cc71f8aee0a5c6f8ddfc9dc81766fc142f782",
+    "focused_run_id": 52505386012,
+    "focused_run_sha": "52a304e4232c8b71b12d5a927ce976621e80767a",
+    "focused_tests_passed": 213,
+    "spent_diagnostic_cases": 26,
+    "domains": 8,
+    "answerable_cases": 24,
+    "negative_cases": 2,
+    "assisted_source_target_recall_at_20": {
+      "hits": 21,
+      "total": 24,
+      "semantic_quality_score": false
+    },
+    "blind_gold_seal_present": false,
+    "independent_review_present": false,
+    "untouched_semantic_accuracy": "NOT_MEASURED",
+    "acceptance": "NOT_ACCEPTED",
+    "production_deployment": false,
+    "datascrip_changed": false
+  },
+  "aq_arithmetic_20261229": {
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "feature": "NAV compound field updates and previous-value lineage",
+    "functional_ci_sha": "4c425f2de259e4dd8c943686ddda3cae4323935c",
+    "focused_ci_id": 52508902590,
+    "focused_tests_passed": 224,
+    "e2e_run_id": 52508035115,
+    "e2e_status_at_checkpoint": "in_progress",
+    "staging_deployment_id": "959bc25a-11ed-4a7d-b282-77754d26ffea",
+    "staging_status_at_checkpoint": "BUILDING",
+    "semantic_accuracy": "NOT_MEASURED",
+    "no_production_deployment": true,
+    "datascrip_changed": false,
+    "numeric_intrinsic_fix_commit": "5fa5bb70ca0805b6d075bcd5fe4a06f5a257b16d",
+    "previous_authenticated_e2e_id": 52508035115,
+    "previous_authenticated_e2e_status": "success",
+    "new_authenticated_e2e_id": 52509187162,
+    "new_authenticated_e2e_status_at_checkpoint": "in_progress",
+    "new_staging_deployment_id": "757d794a-251f-4341-824c-e6a6d1821e0b",
+    "new_staging_status_at_checkpoint": "BUILDING",
+    "acceptance": "PARTIAL_NOT_ACCEPTED",
+    "production_unchanged": true,
+    "new_authenticated_e2e_status": "success",
+    "new_staging_status": "SUCCESS",
+    "real_source_check": "Table1248.InsertFromCustomerLedgerEntry lines 60 and 63 both preserve prior Remaining Amount assignment"
+  },
+  "aq_var_callsite_20261229": {
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "verified_focused_test_sha": "fc56b50ee2ea50cf19e6bfc220c1f36c064a12b4",
+    "focused_ci_run_id": 52520315245,
+    "tests_passed": 240,
+    "original_source_e2e_run_id": 52520015360,
+    "original_source_e2e_status_at_checkpoint": "in_progress",
+    "staging_deployment_id": "34ed9467-1e89-464f-8815-36bbd88313a5",
+    "staging_code_sha": "66945aac66867fd3b520ddb26f83a448441877a7",
+    "latest_declaration_identity_fix_staging_verified": false,
+    "unseen_semantic_accuracy": "NOT_MEASURED",
+    "production_deployed": false,
+    "datascrip_modified": false,
+    "original_source_e2e_status": "success",
+    "original_source_e2e_verified_code_sha": "66945aac66867fd3b520ddb26f83a448441877a7",
+    "staging_status_at_last_check": "BUILDING"
+  },
+  "aq_native_catalog_search_chain_20261229": {
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "p0_generic_catalog_search": "VERIFIED_STAGING",
+    "p0_candidate_to_source_identity": "VERIFIED_STAGING",
+    "p1_section_listing_avoids_sqlite_extraction": "VERIFIED_STAGING",
+    "focused_ci_run_id": 52568781446,
+    "focused_tests_passed": 24,
+    "focused_ci_sha": "3e4236dddee7eee43b3c28ba3b8ead4456dc4834",
+    "source_only_e2e_run_id": 52569333997,
+    "source_only_e2e_status": "SUCCESS",
+    "isolated_native_catalog_integration": "NOT_TESTED_ARTIFACT_NOT_MOUNTED",
+    "staging_deployment_id": "8cc29584-59c6-4bfb-9f93-b5d49949257e",
+    "staging_code_sha": "f9adf8da04c215f9dbbe903da38e90fdc5e5597a",
+    "staging_deployment_status": "SUCCESS",
+    "staging_verifier_id": "389b27b3-a0a8-4bd9-add1-6b875627e0ec",
+    "staging_verifier_status": "VERIFIED",
+    "connected_chatgpt_mcp_chain": "SUCCESS",
+    "untouched_holdout_semantic_answer_accuracy": "NOT_MEASURED",
+    "performance_speedup_claim": "NOT_MEASURED",
+    "datascrip_modified": false,
+    "production_deployed": false,
+    "report_path": "docs/LAPORAN_P0_P1_PENCARIAN_DAN_PENELUSURAN_20261229.md"
+  },
+  "aq_p0_p1_cache_source_scope_20261230": {
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "generic_native_catalog_search": "VERIFIED_STAGING",
+    "candidate_identity_interoperability": "VERIFIED_STAGING",
+    "bounded_cache": "VERIFIED_STAGING",
+    "cache_max_files": 8,
+    "cache_max_total_bytes": 134217728,
+    "cache_max_candidate_bytes": 33554432,
+    "cache_integrity_error": "EVIDENCE_INTEGRITY_FAILURE",
+    "qualified_procedure_attestation": "VERIFIED_STAGING",
+    "source_spans_attested": 8,
+    "source_spans_total": 8,
+    "incorrect_references_rejected": 2,
+    "latest_focused_ci_run_id": 52629596204,
+    "latest_focused_ci_tests": 65,
+    "latest_tested_sha": "d21378510ebfd9247fd30333eb6e77cda8c6947a",
+    "cache_deployment_id": "2da5688c-025a-41d7-8c02-f9449880a7be",
+    "cache_verifier_id": "654cfe65-0576-4a01-aa86-dc8352219c08",
+    "cache_verifier_status": "VERIFIED",
+    "audit_deployment_id": "97857d1c-d232-4aa3-aace-8e1e25df5d64",
+    "audit_verifier_id": "039f569f-0eb0-4ac8-8a9f-6418a7ef5e39",
+    "audit_verifier_status": "VERIFIED",
+    "final_staging_deployment_id": "d56662c7-96f6-47d0-9efe-5a713c1130ef",
+    "final_staging_verifier_id": "b11a7454-89ad-48fb-b1bc-7a5a2160b293",
+    "final_staging_status": "SUCCESS",
+    "final_staging_verifier_status": "VERIFIED",
+    "final_staging_verified_code_sha": "d21378510ebfd9247fd30333eb6e77cda8c6947a",
+    "untouched_gold_count_verified": 0,
+    "independent_answer_accuracy": "NOT_SCORED",
+    "source_semantic_index_status": "not_built",
+    "production_deployed": false,
+    "datascrip_modified": false,
+    "report_path": "docs/LAPORAN_P0_P1_PENYELESAIAN_20261230.md"
+  },
+  "aq_acceptance_cohort_runner_20261230": {
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "latest_confirmed_server_sha": "d21378510ebfd9247fd30333eb6e77cda8c6947a",
+    "old_holdout_cases_spent": 26,
+    "untouched_independent_gold_cases_verified": 0,
+    "independent_semantic_accuracy": "NOT_SCORED",
+    "source_semantic_index_staging": "NOT_BUILT",
+    "real_multilingual_model_smoke": "SUCCESS_SUBSET_ONLY",
+    "real_multilingual_model_smoke_run_id": 52632799486,
+    "real_semantic_units_sample": 282,
+    "real_semantic_vectors_sample": 516,
+    "acceptance_runner_explicit_cohort": "IMPLEMENTED",
+    "immutable_answer_review_order_verification": "TESTED",
+    "acceptance_runner_ci_run_id": 52633705736,
+    "acceptance_runner_ci_passed": 19,
+    "isolated_authenticated_e2e_run_id": 52633875356,
+    "isolated_authenticated_e2e_status": "RUNNING_AT_CHECKPOINT",
+    "manual_only_ci": true,
+    "production_deployed": false,
+    "datascrip_modified": false,
+    "report": "docs/PROTOKOL_ACCEPTANCE_AQ_20261230.md"
+  },
+  "aq_blind_acceptance_continuation_20261230": {
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "model_owned_investigation": "PRESERVED",
+    "source_body_results_next_tool_arguments": "VERIFIED_STAGING",
+    "source_handoff_focused_ci_id": 52634543471,
+    "source_handoff_ci_tests": 49,
+    "source_handoff_tested_sha": "271a3fea06d223c1faa7de7a629102f81db1996e",
+    "source_handoff_staging_deployment": "ce3d9df5-3953-4a71-9c84-fff0d3dbef25",
+    "source_handoff_staging_status": "SUCCESS",
+    "source_handoff_staging_verifier": "744021e3-8608-4c8f-82c6-3ace5551efbd",
+    "source_handoff_staging_verifier_status": "VERIFIED",
+    "authenticated_source_e2e_run_id": 52633875356,
+    "authenticated_source_e2e": "SUCCESS",
+    "cohort_based_blind_runner": "IMPLEMENTED_TESTED",
+    "answer_gold_review_immutable_seal": "VERIFIED_UNIT",
+    "spent_historical_question_rejection": "VERIFIED_UNIT",
+    "acceptance_gate_ci_run_id": 52635169899,
+    "acceptance_gate_ci_tests": 21,
+    "multilingual_model_subset_ci_run_id": 52632799486,
+    "multilingual_model_subset": "PASS_282_UNITS_516_VECTORS",
+    "staging_full_multilingual_index": "NOT_BUILT",
+    "fresh_independent_gold_cases": 0,
+    "fresh_independent_review_cases": 0,
+    "unseen_semantic_accuracy": "NOT_SCORED",
+    "unsupported_claims_independent": "NOT_SCORED",
+    "full_untouched_holdout_accepted": false,
+    "datascrip_modified": false,
+    "production_deployed": false,
+    "report_path": "docs/PROTOKOL_ACCEPTANCE_AQ_20261230.md"
+  },
+  "aq_full_datascrip_multilingual_index_20261230": {
+    "status": "BUILD_RUNNING_NOT_YET_VERIFIED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "original_source": "data/input/datascrip/datascrip.zip",
+    "full_original_source_index_units_baseline": 39788,
+    "semantic_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+    "semantic_model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "full_index_workflow_run_id": 52636543083,
+    "full_index_workflow_status": "IN_PROGRESS_AT_CHECKPOINT",
+    "full_index_workflow_commit": "ad366d97db5012bc1914fd0bf3490f55ed21c8bd",
+    "staging_semantic_dockerfile": "Dockerfile.semantic",
+    "staging_semantic_code_sha": "f3c7da9334a1d9c10fef73511d0d51353a0c7d53",
+    "staging_deployment_id": "6005ecc2-aa88-4f80-8962-b8b6af571508",
+    "staging_deployment_status": "BUILDING_AT_CHECKPOINT",
+    "staging_semantic_verifier_id": "25a85e88-5c70-4c42-b10e-f3cf7a4f0a7d",
+    "staging_semantic_verifier_status": "ACTIVE_NOT_VERIFIED",
+    "first_staging_failure": "Dockerfile RUN separator invalid; fixed",
+    "max_semantic_chunks_per_unit": 6,
+    "semantic_full_text_coverage": "NOT_CLAIMED_IF_TRUNCATED",
+    "source_byte_integrity_policy": "SHA256_MATCH_REQUIRED",
+    "production_modified": false,
+    "datascrip_branch_modified": false,
+    "hardened_rebuild": false,
+    "full_semantic_status": "NOT_ACCEPTED",
+    "report_path": "docs/LAPORAN_INDEX_SEMANTIK_DATASCRIP_20261230.md"
+  },
+  "aq_semantic_prebuilt_promotion_20261230": {
+    "status": "PRIVATE_IMAGE_BUILD_IN_PROGRESS_NOT_DEPLOYED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "producer_run_id": 52636543083,
+    "producer_artifact_id": 18194252805,
+    "producer_commit": "ad366d97db5012bc1914fd0bf3490f55ed21c8bd",
+    "units": 39788,
+    "vectors": 63072,
+    "prebuilt_validation": "VERIFIED_GITHUB_CI",
+    "focused_ci_run_id": 52641974762,
+    "focused_tests_passed": 6,
+    "source_reindexed_in_railway": false,
+    "repository_default_dockerfile_changed": false,
+    "secure_registry": "ghcr.io/ayabenz/nav2015-agent-mcp-private",
+    "registry_privacy_preflight": "PASSED",
+    "promotion_workflow_run_id": 52643209700,
+    "promotion_workflow_status": "IN_PROGRESS_AT_CHECKPOINT",
+    "staging_deployment_verified": false,
+    "semantic_staging_ready": false,
+    "production_changed": false,
+    "datascrip_branch_changed": false,
+    "hardened_rebuild": false,
+    "report_path": "docs/LAPORAN_PROMOSI_INDEX_SEMANTIK_20261230.md"
+  },
+  "aq_semantic_private_image_deploy_auth_20261230": {
+    "status": "PARTIAL_BLOCKED_EXTERNAL_CREDENTIALS",
+    "branch": "aq-universal-p0-p2-20261221",
+    "image_build_workflow": 52643209700,
+    "image_build_status": "SUCCESS",
+    "staging_deploy_status": "FAILED_UNAUTHORIZED",
+    "failed_step": "railway service source connect",
+    "error": "Unauthorized",
+    "private_image_digest": "sha256:3304cb4c4f044c196e4de3521a7828f62720c781e51a69763d839d49988666e2",
+    "source_semantic_index_units": 39788,
+    "semantic_vectors": 63072,
+    "repair": "SEPARATE_RAILWAY_API_TOKEN_AND_DEPLOY_EXISTING_IMAGE",
+    "deploy_only_workflow": ".github/workflows/aq-deploy-existing-semantic-image-staging.yml",
+    "focused_ci_run": 52648832663,
+    "focused_ci": "SUCCESS",
+    "focused_tests_passed": 8,
+    "railway_api_token_configuration": "NOT_VERIFIED",
+    "ghcr_private_registry_pull_credentials": "NOT_VERIFIED",
+    "staging_semantic_ready": false,
+    "production_modified": false,
+    "datascrip_modified": false,
+    "report": "docs/LAPORAN_KEGAGALAN_DEPLOY_SEMANTIK_20261230.md"
+  },
+  "aq_ghcr_public_app_and_private_nav_evidence_20261230": {
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "branch": "aq-universal-p0-p2-20261221",
+    "public_app_build_run_id": 52660915830,
+    "public_app_build_status": "SUCCESS",
+    "public_app_image": "ghcr.io/ayabenz/nav2015-agent-mcp-public:onnx-75e08bf88bbb50de6b09762f01806261f4c3a7ec",
+    "public_app_digest": "sha256:81b4207d20d90f1b3a1c07103ca82a80dab912c15abd3bffb7752a8c9baefdd0",
+    "public_app_size_bytes": 619212851,
+    "public_image_source_or_sqlite_included": false,
+    "onnx_model_bytes": 118375393,
+    "onnx_model_revision": "e8f8c211226b894fcb81acc59f3b34ba3efd5f42",
+    "onnx_parity_min_cosine": 0.990734,
+    "onnx_nearest_neighbor_agreement": "11/12",
+    "onnx_512mb_single_query": "PASSED",
+    "full_mcp_512mb_with_evidence": "NOT_TESTED",
+    "ghcr_new_package_visibility": "private",
+    "ghcr_old_private_package_changed": false,
+    "github_repo_visibility": "public",
+    "original_source_zip_present_in_public_repository": true,
+    "private_evidence_volume_generation": "NOT_PROVISIONED_OR_VERIFIED",
+    "private_evidence_upload_run_id": 52655763720,
+    "private_evidence_upload_status": "FAILED_CLOSED_PUBLIC_REPO",
+    "railway_staging_semantic_deployed": false,
+    "latest_focused_ci_run_id": 52661576993,
+    "latest_focused_tests_passed": 28,
+    "production_changed": false,
+    "datascrip_branch_changed": false,
+    "oauth_changed": false,
+    "hardened_changed": false,
+    "report_path": "docs/LAPORAN_GHCR_PUBLIC_DAN_EVIDENCE_PRIVAT_20261230.md"
+  },
+  "aq_railway_free_staging_public_image_20261230": {
+    "status": "PARTIAL_BLOCKED_EXTERNAL_ACCESS",
+    "branch": "aq-universal-p0-p2-20261221",
+    "public_app_only_image": "ghcr.io/ayabenz/nav2015-agent-mcp-public@sha256:81b4207d20d90f1b3a1c07103ca82a80dab912c15abd3bffb7752a8c9baefdd0",
+    "public_package_visibility": "PRIVATE_LAST_VERIFIED",
+    "image_source_leak_scan": "PASS",
+    "image_onnx_512mb_probe": "PASS",
+    "image_bytes": 619212851,
+    "semantic_source_units": 39788,
+    "semantic_vectors": 63072,
+    "staging_source": "GITHUB_PREVIOUS",
+    "staging_semantic_active": false,
+    "private_volume_id": "66ff344a-9223-413b-b1c0-392fb7b44add",
+    "private_volume_upload_run_id": 52662598041,
+    "private_volume_upload_status": "FAILED_NO_SSH_KEYS_FOUND_BEFORE_UPLOAD",
+    "validated_upload_bytes": 223003067,
+    "volume_source_files_uploaded": false,
+    "volume_workflow_ssh_key_preflight": "IMPLEMENTED",
+    "private_volume_focused_ci": 52663009815,
+    "private_volume_ci_tests": 3,
+    "production_service_source": "ayabenz/nav2015-agent datascrip",
+    "production_deployment_id": "bf7ee253-f3e4-4210-afe2-ffadd3f8dca7",
+    "production_deployment_status": "SUCCESS",
+    "production_changed": false,
+    "blockers": [
+      "GHCR app-only package visibility must be set to public in GitHub Packages UI",
+      "Railway registered SSH key and GitHub staging secret RAILWAY_VOLUME_SSH_PRIVATE_KEY required for private volume files transfer",
+      "Staging-only service source activation and runtime verification cannot proceed before both"
+    ],
+    "report": "docs/LAPORAN_DEPLOY_STAGING_GHCR_PUBLIC_20261230.md"
+  },
+  "aq_universal_p0_p2_20261230": {
+    "branch": "aq-universal-p0-p2-20261221",
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "root_failure_classes": [
+      "context_matching_without_causal_proof",
+      "with_and_loop_cfg_opaque",
+      "unverified_post_loop_assignment",
+      "insufficient_evidence_communication"
+    ],
+    "changes": [
+      "source_attested_concept_coherence",
+      "with_repeat_while_for_static_cfg",
+      "conservative_loop_data_flow",
+      "structured_evidence_gaps"
+    ],
+    "focused_ci": {
+      "run_id": 52694112965,
+      "passed": 137,
+      "failed": 0,
+      "commit_sha": "674a3cdbfc58af59fd20d5841d59ff7064b4aab2"
+    },
+    "image_build": {
+      "run_id": 52694251645,
+      "commit_sha": "bc1f29d5d9e3def3a9956d9ba7084a7e9b8e3abe",
+      "accepted": true,
+      "success": true,
+      "image": "ghcr.io/ayabenz/nav2015-agent-mcp-public:onnx-bc1f29d5d9e3def3a9956d9ba7084a7e9b8e3abe"
+    },
+    "untouched_holdout_semantic_accuracy": null,
+    "independent_gold_verified": false,
+    "staging_new_code_e2e": true,
+    "production_changed": false,
+    "staging_deployment": "a3f9c5bc-a6b5-4f6e-a7fa-9683be0a8756",
+    "staging_e2e_run_id": 52694772713,
+    "a_b_diagnostic_domains": [
+      "Inventory",
+      "Manufacturing",
+      "Sales",
+      "Custom"
+    ],
+    "independent_source_reviewed_retrieval_accuracy": null
+  },
+  "p1_reasoning_20261230": {
+    "branch": "aq-universal-p0-p2-20261221",
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "capabilities_implemented": [
+      "source_bound_with_record_field_resolution",
+      "call_var_argument_arity_and_type_validation",
+      "ambiguous_var_effect_abstention",
+      "unresolved_conditional_overwrite_abstention",
+      "source_static_record_write_and_validate_candidates",
+      "record_trigger_state_invalidation",
+      "bounded_graph_source_VAR_and_record_effect_join",
+      "mcp_condition_handler_original_source_with_record_resolution",
+      "bounded_original_nav_table_metadata_resolution",
+      "source_bound_multi_hop_record_var_candidate_lineage",
+      "bounded_recursive_mcp_include_var_effects",
+      "source_bound_caller_cfg_if_case_loop_guards",
+      "cycle_and_depth_explicit_abstention",
+      "original_source_static_causal_guard_to_effect_hypotheses",
+      "cross_callee_source_sha_provenance_rejection",
+      "nav_RunTrigger_default_literal_dynamic_contract",
+      "original_table_onmodify_ondelete_trigger_source_cfg_effects",
+      "original_field_onvalidate_source_attestation",
+      "global_record_local_shadowing_scope_resolution",
+      "incomplete_parameter_source_signature_recovery",
+      "lexical_call_scope_without_cross_procedure_variable_leakage",
+      "generic_source_attested_dynamic_RUN_dispatch",
+      "possible_ID_assignment_lineage_without_runtime_guess",
+      "original_TableNo_Record_field_dynamic_dispatch_origin",
+      "optional_recursive_MCP_dynamic_call_discovery",
+      "independent_holdout_gate_real_response_source_SHA_and_predeclared_p95"
+    ],
+    "focused_ci": {
+      "run_id": 52723015444,
+      "passed": 179,
+      "failed": 0
+    },
+    "staging_new_image_verified": true,
+    "untouched_holdout_semantic_accuracy": null,
+    "independent_gold_verified": false,
+    "remaining": [
+      "same_object_recursive_var_resolution",
+      "complete_cross_call_cfg_path_feasibility",
+      "runtime_trigger_effects",
+      "independent_unseen_source_answer_review"
+    ],
+    "production_changed": false,
+    "authenticated_staging_record_effects_e2e": {
+      "run_id": 52698236832,
+      "success": true,
+      "includes_new_mcp_scope_handler": false
+    },
+    "pending_image_build_run_id": 52698834053,
+    "staging_deployment": "6a2ecaf6-74eb-4cf7-b0b2-86097abaa37e",
+    "staging_e2e_run_id": 52723911859,
+    "staging_image": "ghcr.io/ayabenz/nav2015-agent-mcp-public:onnx-e00282ec6264a6b2ce82a475251ad9962b840166",
+    "original_source_with_scope_verified": {
+      "record_table_id": 81,
+      "field_id": 5,
+      "source": "datascrip.zip!/table/Table81.txt",
+      "runtime_verified": false
+    },
+    "staging_image_digest": "sha256:e2e58aafa1f5785444253cc68ff972181a651cc462a843afaa6b9dbe14ab9f08",
+    "original_source_bound_recursive_edges_verified": 11,
+    "original_source_bound_recursive_incomplete_reasons": [
+      "bounded_graph_edge_selection",
+      "unresolved_source_call_edges"
+    ],
+    "staging_source_conditional_causal_chains_verified": true,
+    "staging_record_trigger_lineage_verified": true,
+    "staging_global_record_scope_verified": true,
+    "holdout_gate_ci": {
+      "run_id": 52722343243,
+      "passed": 26,
+      "failed": 0
+    },
+    "source_dynamic_candidates_observed": 11,
+    "source_dynamic_runtime_record_field_origins_attested": 1,
+    "holdout_cohort_path": "reports/datascrip/aq/holdout/20261230-independent-p1/questions.jsonl",
+    "holdout_questions": 20,
+    "holdout_gold_status": "NOT_CREATED",
+    "holdout_answer_status": "NOT_GENERATED",
+    "independent_review_verified": false,
+    "independent_evaluator_blocker": "Railway agent usage limit reached"
+  },
+  "p0_p3_20261230": {
+    "status": "TECHNICAL_COMPLETED_AQ_NOT_ACCEPTED",
+    "scope": "generic object-type/method dispatch false-positive, cross-CALL and source evidence parity",
+    "branch": "aq-universal-p0-p2-20261221",
+    "code_changed": [
+      "src/nav_ai/analysis/dynamic_dispatch.py",
+      "tests/test_dynamic_dispatch.py"
+    ],
+    "root_cause": "typed non-Report object Execute/Print/SaveAs incorrectly treated as native Report dispatch",
+    "focused_ci": {
+      "run_id": 52731401907,
+      "passed": 181,
+      "failed": 0
+    },
+    "image_build_run_id": 52731651868,
+    "public_source_free_image": "ghcr.io/ayabenz/nav2015-agent-mcp-public:onnx-0e4aec837633d97ae3bfb348414a7b463b8766f1",
+    "image_digest": "sha256:d48eeb3454abd91ad422eff3a636f7e915abe161ca34061c1cc098b22febf50e",
+    "staging_deployment": "035d3a8a-b80a-473c-814b-a40b10067b92",
+    "authenticated_e2e_run_id": 52732338712,
+    "baseline_e2e_run_id": 52723911859,
+    "source_units": 39788,
+    "semantic_candidates": 80,
+    "source_bound_call_edges": 11,
+    "indirect_dispatch_candidates": 11,
+    "record_field_origins_attested": 1,
+    "native_sqlite_evidence_sha256": "0a00920f4907941a436fda82dad634971ef09c2652d8bb2c71a5bc5fe4992bf3",
+    "source_evidence_parity_verified": true,
+    "untouched_holdout_semantic_accuracy": null,
+    "independent_gold_verified": false,
+    "production_changed": false,
+    "production_deployment": "bf7ee253-f3e4-4210-afe2-ffadd3f8dca7",
+    "report": "reports/datascrip/aq/P0_P3_SOURCE_VERIFICATION_20261230.md"
+  },
+  "answer_quality_checkpoint": {
+    "date": "2026-12-31",
+    "branch": "aq-universal-p0-p2-20261221",
+    "stage": "P0-P6 system-wide source reasoning and no-regression",
+    "status": "PARTIAL_NOT_ACCEPTED",
+    "latest_focused_test_run_id": 52784045498,
+    "focused_baseline_run_id": 52783423335,
+    "focused_baseline_passed": 194,
+    "original_source_e2e_run_id": 52783588326,
+    "independent_untouched_semantic_accuracy": "NOT_MEASURED",
+    "independent_gold_sealed": false,
+    "production_promotion": false,
+    "notes": "No datascrip/OAuth/prod/Hardened change; see reports/datascrip/aq/P0_P4_SOURCE_REASONING_20261230.md",
+    "latest_focused_passed": 195,
+    "latest_focused_commit_sha": "9a9e3ddd44fe0e7a690afabf9708199a243c3441",
+    "original_source_e2e_status": "SUCCESS_ISOLATED_AUTHENTICATED_NOT_STAGING",
+    "original_source_e2e_commit_sha": "56ad76c63927b2277bc9f6753d390e5242031dfd",
+    "diagnostic_question_count": 5,
+    "diagnostics_with_source_audited_lines": 2,
+    "semantic_answer_accuracy": "NOT_SCORED",
+    "p5_p8_technical_status": "SCOPED_VERIFIED",
+    "p5_p8_focused_run_id": 52791676124,
+    "p5_p8_focused_passed": 61,
+    "p5_p8_focused_commit_sha": "9faae0d6d05ef15c4128f449ac81dedcfb7348e7",
+    "p5_p8_report": "reports/datascrip/aq/P5_P8_INTEROPERABILITY_20261230.md",
+    "gemini_real_mcp_status": "STAGING_AUTHENTICATED_PROBE_AND_SOURCE_COVERAGE_VERIFIED",
+    "gemini_real_mcp_run_id": 52796272685,
+    "gemini_real_mcp_commit_sha": "ab176256e9d0c919e21e8c45fc2697e8f2f2036b",
+    "gemini_real_mcp_tests_passed": 10,
+    "gemini_real_mcp_tool_calls": 2,
+    "gemini_real_mcp_source_diagnostic_queries": 4,
+    "gemini_real_mcp_source_attested_hits": 12,
+    "gemini_real_mcp_cfg_procedures": 4,
+    "gemini_real_mcp_semantic_accuracy": "NOT_SCORED",
+    "original_source_sent_to_gemini": false,
+    "gemini_real_mcp_report": "reports/datascrip/aq/GEMINI_REAL_MCP_STAGING_20261230.md",
+    "p9_status": "IMPLEMENTED_FOCUSED_TESTED",
+    "p10_status": "SOURCE_BOUND_SCOPED_VERIFIED",
+    "p11_status": "EVALUATOR_CONTRACT_VERIFIED_HOLDOUT_NOT_RUN",
+    "p9_p11_final_focused_run_id": 52799670903,
+    "p9_p11_commit_sha": "05c0d1772243eebca9424b1e2e660fbdb2f0261f",
+    "p9_p11_tests_passed": 86,
+    "p9_p11_source_archive_kinds_tested": 2,
+    "p9_p11_actual_mcp_stdio_tested": true,
+    "p9_p11_report": "reports/datascrip/aq/P9_P11_GEMINI_REAL_MCP_EXPLANATION_20261231.md",
+    "p9_p11_semantic_accuracy": "NOT_MEASURED",
+    "p9_p11_gold_independently_scored": false,
+    "p9_p11_gemini_real_mcp_explanation_run_id": 52800501698,
+    "p9_p11_gemini_real_mcp_test_commit": "e623ad9928da96a69ddddab213f8099381020a34",
+    "p9_p11_gemini_real_mcp_tool_calls": 3,
+    "p9_p11_gemini_real_mcp_distinct_procedures": 2,
+    "p9_p11_gemini_real_mcp_regressions_passed": 4,
+    "p9_p11_gemini_real_mcp_status": "SYNTHETIC_SOURCE_EXPLANATION_VERIFIED",
+    "p9_p11_gemini_real_mcp_artifact_id": 18260688711,
+    "p9_p11_independent_semantic_answer_accuracy": "NOT_MEASURED",
+    "p0_dynamic_run": "GENERIC_SOURCE_TYPED_RECORD_IMPLEMENTED_LIVE_ACCEPTANCE_PENDING",
+    "p1_variable_origin": "SOURCE_METADATA_FOCUSED_TESTED",
+    "p2_interprocedural": "VAR_BINDINGS_CONDITIONAL_EFFECTS_FOCUSED_TESTED",
+    "p3_completeness": "EXPLICIT_UNRESOLVED_TRUNCATION_RECOVERY_FOCUSED_TESTED",
+    "p4_independent_scorer": "CONTRACT_VERIFIED_UNTOUCHED_NOT_SCORED",
+    "p5_retrieval": "BOUNDED_PAGINATION_RECOVERY_FOCUSED_TESTED",
+    "p6_performance": "PER_REQUEST_MEMO_TESTED_AB_BENCHMARK_NOT_MEASURED",
+    "p0_p6_final_run_id": 52875835285,
+    "p0_p6_tests_passed": 150,
+    "p0_p6_baseline_sha": "9fbb45f496c519745dfe8b221c3444cfaae250db",
+    "p0_p6_baseline_legacy_fields_preserved": 19,
+    "p0_p6_baseline_cases": 2,
+    "p0_p6_remote_dynamic_run_id": 52874892401,
+    "p0_p6_remote_dynamic_status": "SOURCE_BOUND_DISPATCH_FOUND_RECORD_FIELD_ORIGIN_NOT_VERIFIED_ON_OLD_STAGING_IMAGE",
+    "p0_p6_semantic_accuracy": "NOT_MEASURED",
+    "p0_p6_report": "reports/datascrip/aq/P0_P6_NONREGRESSION_20261231.md",
+    "staging_promotion": false,
+    "p0_p6_gemini_no_regression_run_id": 52876057327,
+    "p0_p6_gemini_calls": 3,
+    "p0_p6_gemini_regression_passed": 4,
+    "p0_p6_gemini_semantic_accuracy": "NOT_INDEPENDENTLY_SCORED",
+    "p0_p6_gemini_private_datascrip_sent": false,
+    "independent_new_synthetic_oracle": {
+      "candidate_run": 52878591604,
+      "baseline_run": 52879098257,
+      "model": "gemini-3.5-flash-lite",
+      "questions": 12,
+      "domains": 6,
+      "fields_per_question": 6,
+      "gold_sha256": "70aa45abbce2551f73adf8f97ac0bdd99e6cfa3730162239f6bb5981f9d8ab63",
+      "candidate_fully_correct": 10,
+      "baseline_fully_correct": 8,
+      "candidate_fact_accuracy": 0.875,
+      "baseline_fact_accuracy": 0.6666666666666666,
+      "candidate_runtime_errors": 1,
+      "baseline_runtime_errors": 4,
+      "paired_both_successful": 8,
+      "paired_semantic_difference": "NONE_MEASURED_ON_8_PAIRED_QUESTIONS",
+      "score_is_datascrip_semantic_accuracy": false,
+      "human_independent_gold_review": false,
+      "reason_for_score_delta": "TRANSPORT_ERRORS_CONFOUND",
+      "cohort": "new_synthetic_now_regression",
+      "report": "reports/datascrip/aq/INDEPENDENT_NEW_QUESTION_SEMANTIC_EVALUATION_20261231.md",
+      "untouched_real_nav_status": "NOT_MEASURED",
+      "original_datascrip_source_sent_external": false
+    },
+    "semantic_accuracy": "NOT_MEASURED_ON_REAL_NAV",
+    "untouched_holdout_status": "NOT_ACCEPTED",
+    "gemini_runtime_fix": {
+      "date": "2026-12-31",
+      "status": "GENERIC_RETRY_AND_ERROR_CLASSIFICATION_FOCUSED_VERIFIED",
+      "root_cause_historical_specific": "UNKNOWN_LEGACY_RUNTIMEERROR_DETAIL_DISCARDED",
+      "systemic_root_causes": [
+        "HETEROGENEOUS_ERRORS_COLLAPSED_TO_RUNTIMEERROR",
+        "RETRY_429_503_TOO_SHORT_AND_NO_RETRY_AFTER"
+      ],
+      "new_error_codes": [
+        "GEMINI_RATE_LIMIT_EXHAUSTED",
+        "GEMINI_TRANSIENT_HTTP_EXHAUSTED",
+        "GEMINI_HTTP_REJECTED",
+        "GEMINI_CONNECTIVITY_EXHAUSTED"
+      ],
+      "focused_run": 52880252609,
+      "focused_tests_passed": 12,
+      "real_replay_run": 52880419878,
+      "replay_questions": 12,
+      "replay_runtime_errors": 0,
+      "replay_full_correct": 10,
+      "replay_factual_accuracy": 0.8333333333333334,
+      "replay_invalid_json_answers": 2,
+      "real_datascrip_semantic_accuracy": "NOT_MEASURED",
+      "new_unseen_holdout_verified": false,
+      "production_promotion": false,
+      "report": "reports/datascrip/aq/GEMINI_RUNTIME_ERROR_ROOT_CAUSE_20261231.md"
+    },
+    "gemini_json_format_fix": {
+      "date": "2026-12-31",
+      "status": "FOCUSED_AND_REAL_MODEL_VERIFIED",
+      "root_cause": "UNCONSTRAINED_FREE_TEXT_JSON_EXPECTATION",
+      "strategy": "TYPED_TERMINAL_FUNCTION_CALL_WITH_BOUNDED_FORMAT_ONLY_RECOVERY",
+      "focused_run": 52881611204,
+      "focused_tests_passed": 18,
+      "real_model_run": 52881806307,
+      "real_model_questions": 12,
+      "real_model_valid_structured_answers": 12,
+      "real_model_invalid_json": 0,
+      "real_model_runtime_errors": 0,
+      "real_model_facts_correct": 69,
+      "real_model_facts_total": 72,
+      "real_model_fully_correct_questions": 10,
+      "real_model_format_recoveries": 0,
+      "real_model_wrong_semantics_questions": 2,
+      "source_gold_changed": false,
+      "independent_real_nav_holdout_status": "NOT_MEASURED",
+      "railway_deployment_changed": false,
+      "report": "reports/datascrip/aq/GEMINI_STRUCTURED_JSON_FORMAT_FIX_20261231.md"
+    },
+    "semantic_causal_claim_fix": {
+      "failure_class": "PREMATURE_ANSWER_AND_UNSUPPORTED_CALLEE_ASSIGNMENT",
+      "fix": "ORIGINAL_SOURCE_SHA_CLAIM_ATTESTATION_AND_GENERIC_EVIDENCE_EXPANSION",
+      "mcp_optional_tool": "analyze_nav_procedure_conditions.source_claims",
+      "mcp_tool_count_unchanged": 42,
+      "focused_ci_run": 52888723956,
+      "focused_ci_passed": 38,
+      "dev_regression_run": 52886189591,
+      "dev_regression_fully_correct": "12/12",
+      "dev_regression_fact_correct": "72/72",
+      "dev_regression_source_attested": "12/12",
+      "synthetic_holdout_v1_run": 52886878924,
+      "synthetic_holdout_v1_score": "10/12",
+      "synthetic_holdout_v1_http_503_count": 1,
+      "synthetic_holdout_v1_unsupported_assignment_count": 1,
+      "synthetic_holdout_v2_run": 52887748486,
+      "synthetic_holdout_v2_score": "12/12",
+      "synthetic_holdout_v2_facts": "72/72",
+      "synthetic_holdout_v2_gold_sha": "54f0bc2bceb458980416b98e33a2a6efa2110ae965038cfb746f70e3dea6f88b",
+      "synthetic_holdout_v2_revisions": 3,
+      "synthetic_holdout_v2_semantic_accuracy": "100_PERCENT_ONE_SYNTHETIC_RUN_ONLY",
+      "real_datascrip_untouched_holdout": "NOT_MEASURED",
+      "original_source_runtime_paths_verified": false,
+      "staging_deployed": false,
+      "production_deployed": false,
+      "report": "reports/datascrip/aq/P0_P6_CAUSAL_REASONING_SOURCE_ATTESTATION_20261231.md"
+    },
+    "universal_p0_p6_next": {
+      "branch": "aq-universal-p0-p2-20261221",
+      "scope": "REAL_NAV_DISCOVERY_AND_SOURCE_CLAIM_PATH_CONTRADICTION_GENERALIZATION",
+      "development_technical_status": "FOCUSED_VERIFIED",
+      "real_original_nav_discovery_run": 52913140330,
+      "real_question_bank_count": 40,
+      "real_domain_count": 8,
+      "real_source_index_verified": 40,
+      "real_source_candidate_queries": 40,
+      "real_source_procedure_handoffs": 39,
+      "real_source_business_answers_independently_reviewed": 0,
+      "real_source_semantic_accuracy": "NOT_MEASURED",
+      "source_bank_sha256": "c18a98c299bfd68f1a226bf4c70405725b2cb63d3c231152c1577682904b546b",
+      "real_source_retrieval_median_ms": 2858.6,
+      "real_source_retrieval_p95_ms": 4078.4,
+      "source_scan_exhaustive_queries": 0,
+      "focused_regression_run": 52913616568,
+      "focused_regression_passed": 124,
+      "baseline_source_sha": "c3785a7d1acce6b676da0efcd4823f17c3ebbca6",
+      "baseline_output_parity": true,
+      "baseline_source_cases": 12,
+      "baseline_timing_iterations": 840,
+      "baseline_time_ms": 54.37,
+      "candidate_time_ms": 55.23,
+      "relative_time": 1.02,
+      "source_claim_kinds": [
+        "assignment",
+        "if_condition",
+        "formal_by_reference",
+        "guarded_call",
+        "var_assignment"
+      ],
+      "numeric_guard_conflict_only_sound_subset": true,
+      "runtime_executed_verified": false,
+      "transitive_var_feasibility_verified": false,
+      "production_promotion": false,
+      "staging_deployment_changed": false,
+      "report": "reports/datascrip/aq/P0_P6_REAL_SOURCE_EVIDENCE_NONREGRESSION_20261231.md"
+    },
+    "independent_answer_v3": {
+      "run": 52917928687,
+      "status": "VERIFIED_SYNTHETIC_NOT_REAL_NAV",
+      "candidate_commit": "2990a06923bcfbbf8ef5d698cca21fce32f8d04b",
+      "sealed_source_commit": "df9b8793e4d4a03d136de7f85edfe50a485abec6",
+      "baseline_staging_commit": "c3785a7d1acce6b676da0efcd4823f17c3ebbca6",
+      "candidate_fully_correct": "12/12",
+      "candidate_correct_facts": "72/72",
+      "baseline_fully_correct": "12/12",
+      "baseline_correct_facts": "72/72",
+      "questions": 12,
+      "domains": 8,
+      "correctness_delta": 0,
+      "model": "gemini-3.5-flash-lite",
+      "real_mcp_stdio": true,
+      "source_sent_to_gemini": "SYNTHETIC_ONLY",
+      "human_independent_gold": false,
+      "real_datascrip_reviewed_gold": 0,
+      "real_datascrip_semantic_answer_accuracy": "NOT_MEASURED",
+      "cohort_now_contaminated": true,
+      "staging_deployed": false,
+      "report": "reports/datascrip/aq/INDEPENDENT_ANSWER_TEST_V3_20261231.md"
+    }
   }
 }

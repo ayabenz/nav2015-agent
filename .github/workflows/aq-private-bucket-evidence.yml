@@ -1,0 +1,87 @@
+name: AQ Upload Private NAV Evidence to Railway Bucket (Manual)
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - aq-universal-p0-p2-20261221
+    paths:
+      - '.github/manual-triggers/aq-bucket-upload.trigger'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: aq-private-bucket-upload-staging
+  cancel-in-progress: false
+jobs:
+  bucket-private-evidence:
+    environment: staging
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Fetch exact verified source-body and multilingual SQLite build
+        uses: actions/download-artifact@v4
+        with:
+          run-id: 52636543083
+          name: aq-datascrip-full-semantic-ad366d97db5012bc1914fd0bf3490f55ed21c8bd
+          github-token: ${{ github.token }}
+          path: data/search/datascrip
+      - name: Verify original NAV source FTS and semantic vectors
+        run: |
+          set -euo pipefail
+          python scripts/workflows/verify_prebuilt_semantic.py --producer-commit ad366d97db5012bc1914fd0bf3490f55ed21c8bd
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Railway CLI and S3 client
+        run: |
+          npm install -g @railway/cli
+          python -m pip install --disable-pip-version-check 'boto3==1.35.99'
+      - uses: webfactory/ssh-agent@v0.9.1
+        with:
+          ssh-private-key: ${{ secrets.RAILWAY_VOLUME_SSH_PRIVATE_KEY }}
+      - name: Fetch sealed historic Native SQLite and source graph privately
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN"
+          railway status --json > "$RUNNER_TEMP/railway-context.json"
+          python - <<'PY'
+          import json,os,pathlib
+          info=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'railway-context.json').read_text())
+          assert info.get('id')=='aef54bff-13b8-4e79-a3f2-71d13557010c', 'Wrong Railway project'
+          print('STAGING_PROJECT_CONFIRMED')
+          PY
+          railway volume files --volume 66ff344a-9223-413b-b1c0-392fb7b44add download /sealed-active.json "$RUNNER_TEMP/sealed-active.json"
+          railway volume files --volume 66ff344a-9223-413b-b1c0-392fb7b44add download /sealed-active.zip "$RUNNER_TEMP/sealed-active.zip"
+          python scripts/workflows/restore_sealed_private_evidence.py --repository . --archive "$RUNNER_TEMP/sealed-active.zip" --metadata "$RUNNER_TEMP/sealed-active.json"
+      - name: Retrieve scoped Railway S3 credentials without logging secrets
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          railway bucket -b 5ca5bdf0-5a5e-40e1-9c63-910140379457 -e 8ed95478-c85a-4a7e-8665-2538d72eda3b credentials --json > "$RUNNER_TEMP/railway-s3.json"
+          python - <<'PY'
+          import json,os,pathlib
+          p=pathlib.Path(os.environ['RUNNER_TEMP'])/'railway-s3.json'
+          c=json.loads(p.read_text())
+          assert c.get('bucketName')=='nav2015-private-evidence-djrjpe', 'Wrong private bucket'
+          assert c.get('endpoint','').startswith('https://'), 'Unsafe bucket endpoint'
+          assert c.get('accessKeyId') and c.get('secretAccessKey')
+          print('STAGING_PRIVATE_BUCKET_IDENTITY_VERIFIED')
+          PY
+      - name: Upload exact private artifacts and atomically activate verified generation
+        run: |
+          set -euo pipefail
+          python scripts/workflows/publish_bucket_evidence.py --repository . --archive "$RUNNER_TEMP/sealed-active.zip" --receipt "$RUNNER_TEMP/sealed-active.json" --credentials "$RUNNER_TEMP/railway-s3.json"
+      - name: Forget runner-local bucket secrets
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/railway-s3.json" "$RUNNER_TEMP/sealed-active.zip" "$RUNNER_TEMP/sealed-active.json"

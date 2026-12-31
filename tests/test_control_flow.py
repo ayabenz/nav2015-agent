@@ -90,3 +90,80 @@ def test_else_if_parser_accepts_more_than_20_nested_branches():
     assert branch_count == 130
     assert node["source"] == "Fallback();"
     assert result["diagnostics"] == []
+
+
+def test_with_record_scope_exposes_nested_if_and_effects_without_claiming_resolution():
+    source = '''WITH OrderHeader DO BEGIN
+  IF "Posting Date" = 0D THEN
+    FIELDERROR("Posting Date");
+  IF Status = Status::Released THEN BEGIN
+    Entry."Document No." := "No.";
+    Entry.INSERT;
+  END;
+END;'''
+    result = analyze_control_flow(source, line_offset=200)
+    scope = result["nodes"][0]
+    assert scope["type"] == "block"
+    assert scope["with_record"] == "OrderHeader"
+    assert scope["with_record_resolved"] is False
+    body = scope["children"][0]
+    assert [node["type"] for node in body["children"]] == ["if", "if"]
+    assert body["children"][0]["true_branch"]["source"].startswith("FIELDERROR")
+    assert body["children"][1]["true_branch"]["children"][1]["source"] == "Entry.INSERT;"
+    assert body["children"][0]["condition_span"]["line_start"] == 202
+    assert result["diagnostics"] == []
+
+
+def test_with_receiver_expression_ignores_do_keywords_inside_quoted_source():
+    source = '''WITH "A DO Field" DO
+  IF Flag THEN
+    ERROR('DO and IF in message');'''
+    result = analyze_control_flow(source)
+    scope = result["nodes"][0]
+    assert scope["with_record"] == '"A DO Field"'
+    assert scope["children"][0]["type"] == "if"
+    assert scope["children"][0]["true_branch"]["source"] == "ERROR('DO and IF in message');"
+
+
+def test_unclosed_with_is_explicitly_unresolved_not_false_cfg():
+    result = analyze_control_flow("WITH Header")
+    assert result["nodes"][0]["type"] == "unresolved"
+    assert "Unresolved WITH scope" in result["diagnostics"][0]
+
+
+def test_repeat_until_exposes_nested_conditions_and_unknown_iteration_count():
+    source = '''REPEAT
+  IF Line.Quantity <> 0 THEN BEGIN
+    Line."Qty. to Ship" := Line.Quantity;
+    Line.MODIFY;
+  END;
+UNTIL Line.NEXT = 0;'''
+    tree = analyze_control_flow(source)
+    loop = tree["nodes"][0]
+    assert loop["type"] == "loop"
+    assert loop["loop_kind"] == "repeat_until"
+    assert loop["condition"] == "Line.NEXT = 0"
+    assert loop["body"]["children"][0]["type"] == "if"
+    assert loop["body"]["children"][0]["true_branch"]["children"][0]["source"].startswith('Line."Qty. to Ship"')
+    assert loop["iteration_count_verified"] is False
+    assert tree["diagnostics"] == []
+
+
+def test_for_and_while_are_not_falsely_reported_as_unconditional_statements():
+    source = '''FOR Index := 1 TO Limit DO BEGIN
+  IF Enabled THEN Total += Index;
+END;
+WHILE Item.FINDSET DO BEGIN
+  IF Qty > 0 THEN Qty -= 1;
+END;'''
+    tree = analyze_control_flow(source)
+    assert [x["loop_kind"] for x in tree["nodes"]] == ["for_do", "while_do"]
+    assert all(x["body"]["children"][0]["type"] == "if" for x in tree["nodes"])
+    assert all(x["iteration_count_verified"] is False for x in tree["nodes"])
+    assert tree["diagnostics"] == []
+
+
+def test_missing_loop_boundary_remains_unresolved_instead_of_inventing_conditions():
+    tree = analyze_control_flow("REPEAT Value := Value + 1;")
+    assert tree["nodes"][0]["type"] == "unresolved"
+    assert "REPEAT without UNTIL" in tree["diagnostics"][0]

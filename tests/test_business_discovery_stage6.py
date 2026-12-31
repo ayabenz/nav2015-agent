@@ -2,7 +2,7 @@
 import sqlite3
 import time
 
-from nav_ai.business_discovery import discover_business_process
+from nav_ai.business_discovery import discover_nav_entrypoint_candidates
 
 
 def _indexed_case(root):
@@ -31,7 +31,7 @@ def _indexed_case(root):
 
 def test_business_alias_and_provenance(tmp_path):
     _indexed_case(tmp_path)
-    result = discover_business_process("datascrip", "sales posting", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "sales posting", str(tmp_path))
     assert result["status"] == "found"
     assert result["candidates"][0]["identity"] == "Codeunit 80"
     assert result["candidates"][0]["match_reason"].startswith("business_alias:")
@@ -41,7 +41,7 @@ def test_business_alias_and_provenance(tmp_path):
 
 def test_custom_entrypoint_graph_and_table_usage(tmp_path):
     _indexed_case(tmp_path)
-    result = discover_business_process("datascrip", "PostShipment", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "PostShipment", str(tmp_path))
     candidate = result["candidates"][0]
     assert candidate["identity"] == "Codeunit 60010.PostShipment"
     assert candidate["entrypoint"] is False  # a caller exists; do not invent root entrypoint
@@ -53,7 +53,7 @@ def test_custom_entrypoint_graph_and_table_usage(tmp_path):
 
 def test_unrelated_query_has_no_false_positive(tmp_path):
     _indexed_case(tmp_path)
-    result = discover_business_process("datascrip", "credit limit", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "credit limit", str(tmp_path))
     assert result["status"] == "not_found"
     assert result["candidates"] == []
 
@@ -64,16 +64,16 @@ def test_repeat_queries_are_read_only_and_deterministic(tmp_path):
     graph = tmp_path / "depgraph" / "datascrip" / "depgraph.db"
     before = (db.stat().st_mtime_ns, graph.stat().st_mtime_ns)
     start = time.monotonic()
-    first = discover_business_process("datascrip", "PostShipment", str(tmp_path))
+    first = discover_nav_entrypoint_candidates("datascrip", "PostShipment", str(tmp_path))
     for _ in range(30):
-        assert discover_business_process("datascrip", "PostShipment", str(tmp_path)) == first
+        assert discover_nav_entrypoint_candidates("datascrip", "PostShipment", str(tmp_path)) == first
     assert (db.stat().st_mtime_ns, graph.stat().st_mtime_ns) == before
     assert time.monotonic() - start < 10  # generous CI regression guard, not a benchmark
 
 
 def test_master_stage4_confidence_is_explicit_and_evidence_bounded(tmp_path):
     _indexed_case(tmp_path)
-    result = discover_business_process("datascrip", "PostShipment", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "PostShipment", str(tmp_path))
     item = result["candidates"][0]
     assert item["confidence"] == "high"
     assert item["confidence_basis"] == {
@@ -82,7 +82,7 @@ def test_master_stage4_confidence_is_explicit_and_evidence_bounded(tmp_path):
     }
     graph = tmp_path / "depgraph" / "datascrip" / "depgraph.db"
     graph.unlink()
-    without_graph = discover_business_process("datascrip", "PostShipment", str(tmp_path))
+    without_graph = discover_nav_entrypoint_candidates("datascrip", "PostShipment", str(tmp_path))
     item = without_graph["candidates"][0]
     assert item["confidence"] == "medium"
     assert item["confidence_basis"]["graph_evidence"] is False
@@ -100,7 +100,7 @@ def test_master_stage4_opaque_custom_name_discovered_by_indexed_call(tmp_path):
     with sqlite3.connect(graph) as db:
         db.execute("INSERT INTO edges VALUES (?,?,?,?)", (
             "Codeunit 60055.Execute", "Codeunit 80.PostShipment", "CALL", 1))
-    result = discover_business_process("datascrip", "shipment", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "shipment", str(tmp_path))
     assert result["status"] == "found"
     candidate = next(c for c in result["candidates"] if c["identity"] == "Codeunit 60055.Execute")
     assert candidate["match_reason"] == "indexed_call_behavior"
@@ -116,7 +116,7 @@ def test_master_stage4_behavior_does_not_fabricate_unindexed_callers(tmp_path):
     with sqlite3.connect(graph) as db:
         db.execute("INSERT INTO edges VALUES (?,?,?,?)", (
             "Codeunit 99999.Execute", "Codeunit 80.PostShipment", "CALL", 1))
-    result = discover_business_process("datascrip", "shipment", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "shipment", str(tmp_path))
     assert result["status"] == "found"  # Existing source-name matches are allowed.
     assert all(c["identity"] != "Codeunit 99999.Execute" for c in result["candidates"])
 
@@ -133,8 +133,8 @@ def test_master_stage4_behavior_fallback_is_read_only(tmp_path):
         db.execute("INSERT INTO edges VALUES (?,?,?,?)", (
             "Codeunit 60055.Execute", "Codeunit 80.PostShipment", "CALL", 1))
     before = (search.read_bytes(), graph.read_bytes())
-    first = discover_business_process("datascrip", "shipment", str(tmp_path))
-    assert first == discover_business_process("datascrip", "shipment", str(tmp_path))
+    first = discover_nav_entrypoint_candidates("datascrip", "shipment", str(tmp_path))
+    assert first == discover_nav_entrypoint_candidates("datascrip", "shipment", str(tmp_path))
     assert before == (search.read_bytes(), graph.read_bytes())
 
 
@@ -149,14 +149,14 @@ def test_master_stage4_fusion_ranks_name_above_behavior_independent_of_edge_orde
     with sqlite3.connect(graph) as db:
         db.execute("INSERT INTO edges VALUES (?,?,?,?)", (
             "Codeunit 60055.Execute", "Codeunit 80.PostShipment", "CALL", 1))
-    result = discover_business_process("datascrip", "shipment", str(tmp_path), limit=20)
+    result = discover_nav_entrypoint_candidates("datascrip", "shipment", str(tmp_path), limit=20)
     assert result["status"] == "found"
     names = [c["identity"] for c in result["candidates"]]
     assert "Codeunit 60055.Execute" in names
     assert "Codeunit 60010.PostShipment" in names
     assert result["candidates"][0]["score"] >= result["candidates"][-1]["score"]
     assert result["total_ranked"] == len(names)
-    assert result == discover_business_process("datascrip", "shipment", str(tmp_path), limit=20)
+    assert result == discover_nav_entrypoint_candidates("datascrip", "shipment", str(tmp_path), limit=20)
 
 
 def test_master_stage4_legacy_graph_fails_soft_with_source_evidence(tmp_path):
@@ -165,7 +165,7 @@ def test_master_stage4_legacy_graph_fails_soft_with_source_evidence(tmp_path):
     graph.unlink()
     with sqlite3.connect(graph) as db:
         db.execute("CREATE TABLE legacy(id INT)")
-    result = discover_business_process("datascrip", "PostShipment", str(tmp_path))
+    result = discover_nav_entrypoint_candidates("datascrip", "PostShipment", str(tmp_path))
     assert result["status"] == "found"
     assert result["graph_status"] == "unavailable"
     assert result["candidates"][0]["graph_status"] == "unavailable"
@@ -193,19 +193,19 @@ def test_master_stage4_candidate_manifest_fusion_is_optional_and_source_anchored
         },
     }
     (root / "candidate_manifest.json").write_text(json.dumps(manifest))
-    result = discover_business_process(
+    result = discover_nav_entrypoint_candidates(
         "datascrip", "sales posting", str(tmp_path), candidate_results_dir=str(root))
     assert result["candidate_inventory"]["status"] == "validated"
     candidate = result["candidates"][0]
     assert candidate["candidate_evidence"]["candidate_id"] == "Codeunit 80"
     assert candidate["candidate_evidence"]["domain"] == "sales"
     assert candidate["candidate_evidence"]["runtime_executed"] is False
-    assert "candidate_evidence" not in discover_business_process(
+    assert "candidate_evidence" not in discover_nav_entrypoint_candidates(
         "datascrip", "sales posting", str(tmp_path))["candidates"][0]
     manifest["completed_candidate_count"] = 0
     manifest["remaining_candidate_count"] = 1
     (root / "candidate_manifest.json").write_text(json.dumps(manifest))
-    partial = discover_business_process(
+    partial = discover_nav_entrypoint_candidates(
         "datascrip", "sales posting", str(tmp_path), candidate_results_dir=str(root))
     assert partial["candidate_inventory"]["status"] == "unavailable"  # Invalid coverage counters fail closed.
     assert "candidate_evidence" not in partial["candidates"][0]
@@ -224,7 +224,7 @@ def test_master_stage4_candidate_manifest_does_not_fabricate_source_objects(tmp_
             "candidate_name": "OpaqueCustom"}},
     }
     (root / "candidate_manifest.json").write_text(json.dumps(manifest))
-    result = discover_business_process(
+    result = discover_nav_entrypoint_candidates(
         "datascrip", "OpaqueCustom", str(tmp_path), candidate_results_dir=str(root))
     assert result["status"] == "not_found"
     assert result["candidates"] == []

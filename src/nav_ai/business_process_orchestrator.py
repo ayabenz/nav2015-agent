@@ -11,6 +11,23 @@ from concurrent.futures import ThreadPoolExecutor
 
 from .reconstruction_retrieval import retrieve_business_evidence
 from .reconstruction_index import indexed_sections
+from .answer_quality_planner import make_plan, replan_from_evidence
+from .answer_quality_source_discovery import (rank_source_candidates, query_variants,
+                                              merge_ranked_sources)
+from .answer_quality_p0 import (lookup_queries, rank_entity_hits,
+                                confirm_indexed_target, scan_original_symbol_index,
+                                scan_structural_symbol_index)
+from .answer_quality_dependency_executor import (bind_dependency_tasks, summarize_dependency_results,
+                                                expand_indexed_procedure_frontier)
+from .answer_quality_cfg_reasoning import analyze_static_cfg
+from .answer_quality_evidence_fusion import fuse_evidence, resolve_cfg_source_identity
+from .answer_quality_interprocedural import compose_static_call_effects
+from .answer_quality_claim_verifier import verify_static_claims
+from .answer_quality_contract import evaluate_completeness, build_answer_contract
+from .answer_quality_data_flow import trace_symbolic_origins
+from .answer_quality_source_line_audit import match_original_source_lines
+from .answer_quality_procedure_inventory import rank_audited_procedures
+from .answer_quality_conditional_findings import synthesize_conditional_findings
 
 _SOURCE = re.compile(r"(?i)\b((?:codeunit|page|table|report|xmlport|query)/[A-Za-z]+(\d+)\.txt):(\d+)(?:-(\d+))?")
 _BRANCH = re.compile(r"(?i)\b(IF|ELSE|CASE|WHEN|TESTFIELD|ERROR|VALIDATE)\b")
@@ -60,7 +77,7 @@ def _classify_query_intent(query: str) -> str:
         return "object_or_source"
     if re.fullmatch(r"\s*(?:codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\s*", query, re.I):
         return "object_or_source"
-    return "business_process"
+    return "entity_discovery"
 
 
 def orchestrate_business_process(
@@ -88,6 +105,12 @@ def orchestrate_business_process(
         return {"status": "unresolved", "reason": "canonical_company_mismatch",
                 "steps": [], "trace_executed": False, "runtime_verified": False}
     intent = _classify_query_intent(query)
+    # Composite, question-driven proof obligations are independent of the
+    # legacy primary route and of the evidence returned by a search.
+    reasoning_plan = make_plan(query, inspect_source=inspect_source,
+                               max_steps=max_steps, max_source_reads=max_source_reads)
+    p0_queries = lookup_queries(query, limit=min(8, max_steps))
+    p0_first_query = p0_queries[0]["query"] if p0_queries else query
     orchestration_started = time.perf_counter()
     source_timings_ms = {}
     discovery_started = time.perf_counter()
@@ -105,6 +128,7 @@ def orchestrate_business_process(
     source_reads = 0
     source_discovery = None
     graph_analysis = None
+    planner_tool_results = {}
     if inspect_source:
         from .agent_contract import ToolContractError, call_tool
 
@@ -116,17 +140,27 @@ def orchestrate_business_process(
                 result = {"status": "unavailable", "reason": type(exc).__name__}
             return result, round((time.perf_counter() - started) * 1000, 3)
 
-        tool_requests = (
-            ("discover_business_process",
-             {"company": company, "query": query, "data_dir": data_dir}),
-            ("analyze_business_process",
+        # Execute only tasks whose required inputs are available. Tasks
+        # needing a resolved target/condition remain unmet; do not invent IDs.
+        requested_tools = set(reasoning_plan["tasks"])
+        needs_process_roots = "discover_nav_entrypoint_candidates" in requested_tools
+        needs_graph = "analyze_nav_entrypoint_call_graph" in requested_tools
+        requested = (
+            (needs_process_roots or (intent == "business_process" and
+                                     "entity_discovery" not in reasoning_plan["understanding"]["intents"]),
+             "discover_nav_entrypoint_candidates", {"company": company, "query": query,
+                                           "data_dir": data_dir}),
+            (needs_graph, "analyze_nav_entrypoint_call_graph",
              {"company": company, "query": query, "data_dir": data_dir,
               "max_depth": 2, "max_nodes": 40, "limit": 3}),
-        ) if intent != "object_or_source" else ()
-        if len(tool_requests) == 2:
-            # Both tools are read-only and have independent inputs. Do not share
-            # a database connection across workers; call_tool owns each call.
-            with ThreadPoolExecutor(max_workers=2) as pool:
+            ("search_nav_source_symbols" in requested_tools, "search_nav_source_symbols",
+             {"company": company, "query": p0_first_query, "data_dir": data_dir}),
+        )
+        tool_requests = tuple((name, arguments) for enabled, name, arguments
+                              in requested if enabled)
+        if len(tool_requests) > 1:
+            # Read-only tools have independent inputs and bounded concurrency.
+            with ThreadPoolExecutor(max_workers=min(3, len(tool_requests))) as pool:
                 futures = [pool.submit(_retrieve_independent_tool, name, args)
                            for name, args in tool_requests]
                 tool_results = [future.result() for future in futures]
@@ -135,13 +169,341 @@ def orchestrate_business_process(
                             for name, args in tool_requests]
         for (tool_name, _), (result, elapsed_ms) in zip(tool_requests, tool_results):
             source_timings_ms[tool_name] = elapsed_ms
-            if tool_name == "discover_business_process":
+            planner_tool_results[tool_name] = {
+                "status": result.get("status", "unknown") if isinstance(result, dict)
+                          else "invalid",
+                "result": result,
+                "semantic_verified": False,
+            }
+            if tool_name == "discover_nav_entrypoint_candidates":
                 source_discovery = result
-            else:
+            elif tool_name == "analyze_nav_entrypoint_call_graph":
                 graph_analysis = result
+    # P0: only source-indexed, entity-aligned identities can be forwarded as
+    # graph/CFG targets. A provider-only hit is a hint, not permission to trace.
+    retrieval_expansion = []
+    symbol_response = (planner_tool_results.get("search_nav_source_symbols", {})
+                       .get("result") or {})
+    def _indexed_symbol_rows(response):
+        if not isinstance(response, dict):
+            return []
+        payload = response
+        for _ in range(2):
+            if isinstance(payload.get("result"), dict):
+                payload = payload["result"]
+        return payload.get("evidence", []) if isinstance(
+            payload.get("evidence"), list) else []
+
+    p0_batches = ([{"query": p0_first_query,
+                    "evidence": _indexed_symbol_rows(symbol_response)}]
+                  if "search_nav_source_symbols" in planner_tool_results else [])
+    # The public MCP symbol search is bounded and may omit a later source
+    # Table after many Page hits. Scan the existing original-source symbol
+    # SQLite index read-only to recover exact object titles without inferring
+    # any business fact. Full scan/truncation is exposed for review.
+    p0_index = {"status": "not_requested", "scanned": 0,
+                "full_scan_complete": False, "evidence": []}
+    if (inspect_source and max_steps >= 3 and
+            ("search_nav_source_symbols" in requested_tools or
+             reasoning_plan["understanding"]["explicit_objects"])):
+        p0_index = scan_original_symbol_index(
+            query, company=company, data_dir=data_dir)
+        if p0_index["evidence"]:
+            p0_batches.insert(0, {"query": "source_index_object_titles",
+                                  "evidence": p0_index["evidence"]})
+    ranked_source = rank_entity_hits(query, p0_batches, limit=6)
+    if inspect_source and "search_nav_source_symbols" in requested_tools and max_steps >= 3:
+        # Bounded recovery searches are prioritized by anchored entities
+        # across all clauses, not by the question's trailing words.
+        # Stop once the named object is grounded unless another named
+        # entity still requires a separate indexed lookup.
+        tried = {p0_first_query.casefold()}
+        for hint in p0_queries[1:min(8, max_steps - 1)]:
+            if hint["query"].casefold() in tried:
+                continue
+            tried.add(hint["query"].casefold())
+            grounded_phrases = {
+                str(item.get("entity_phrase") or "").casefold()
+                for item in ranked_source["candidates"]
+                if item.get("strong_entity_anchor")}
+            if ranked_source["eligible_count"] and (
+                    not hint["anchored"] or
+                    hint["query"].casefold() in grounded_phrases):
+                continue
+            result, elapsed = _retrieve_independent_tool(
+                "search_nav_source_symbols", {"company": company, "query": hint["query"],
+                                   "data_dir": data_dir})
+            p0_batches.append({"query": hint["query"],
+                               "evidence": _indexed_symbol_rows(result)})
+            ranked_source = rank_entity_hits(query, p0_batches, limit=6)
+            retrieval_expansion.append({
+                "query": hint["query"], "tool": "search_nav_source_symbols",
+                "status": result.get("status", "unknown")
+                          if isinstance(result, dict) else "invalid",
+                "candidate_count": len(p0_batches[-1]["evidence"]),
+                "entity_alignment_verified": False,
+                "source_verified": False, "semantic_verified": False,
+                "latency_ms": elapsed})
+            if len(p0_batches) >= min(6, max_steps - 1):
+                break
+
+    # Recover only when exact source-title/entity anchoring failed. Two
+    # independent query concepts (across an object's title and a declaration)
+    # are required; one provider keyword hit never authorizes causal tracing.
+    p0_structural = {"status": "not_requested", "scanned": 0,
+                     "evidence": [], "full_scan_complete": False}
+    if (inspect_source and max_steps >= 3 and
+            not ranked_source["candidates"] and
+            "search_nav_source_symbols" in requested_tools):
+        p0_structural = scan_structural_symbol_index(
+            query, company=company, data_dir=data_dir)
+        if p0_structural["evidence"]:
+            p0_batches.append({"query": "structural_object_member_evidence",
+                               "evidence": p0_structural["evidence"]})
+            ranked_source = rank_entity_hits(query, p0_batches, limit=6)
+
+    # P0 target audit: inspect only an aligned, indexed object or a user-
+    # supplied explicit identity. Verify the exact original-source identity
+    # and any declared trigger. No effect or runtime claims are made.
+    p0_identity = {"status": "not_requested",
+                   "reason": "no_grounded_entity_or_source_budget",
+                   "object_identity_verified": False,
+                   "semantic_verified": False, "runtime_verified": False}
+    p0_audit_reads = 0
+    if (inspect_source and max_steps >= 3 and max_source_reads >= 2 and
+            ranked_source["candidates"] and
+            not ranked_source.get("ambiguous_object_identity")):
+        lead = ranked_source["candidates"][0]
+        audit_response, elapsed = _retrieve_independent_tool(
+            "inspect_nav_object_structure", {"company": company, "target": lead["target"],
+                             "data_dir": data_dir})
+        source_timings_ms["p0_audit_original_object"] = elapsed
+        p0_audit_reads = 1
+        p0_identity = confirm_indexed_target(
+            lead, audit_response,
+            requested_trigger_names=ranked_source["required_trigger_names"])
+        p0_identity["source_read_budget_consumed"] = 1
+    # Never let an unresolved top-identity tie consume the CALL/CFG budget.
+    # Preserve competing source-backed choices for explicit disambiguation.
+    reasoning_candidates = (
+        {**ranked_source, "candidates": []}
+        if ranked_source.get("ambiguous_object_identity") else ranked_source)
+    # Second-stage dependency binding uses actual discovered identities,
+    # never guesses procedure targets from question keywords.
+    bound_dependency = bind_dependency_tasks(
+        reasoning_plan, reasoning_candidates, max_tasks=min(4, max_steps))
+    dependency_tool_outcomes = []
+    if inspect_source:
+        for task in bound_dependency["tasks"]:
+            result, elapsed = _retrieve_independent_tool(
+                task["tool"], {"company": company,
+                               "target": task["target"], "data_dir": data_dir})
+            dependency_tool_outcomes.append({"result": result})
+            source_timings_ms["dependency_" + task["tool"]] = elapsed
+    dependency_evidence = summarize_dependency_results(
+        bound_dependency, dependency_tool_outcomes)
+    # When a procedure-only obligation is blocked by an object-only discovery,
+    # expand one indexed CALL frontier rather than fabricating a procedure.
+    reasoning_frontier = {"status": "not_requested", "procedures": [],
+                          "tool_observations": [], "semantic_verified": False,
+                          "runtime_verified": False}
+    blocked_condition = any(
+        item["tool"] == "analyze_nav_procedure_conditions"
+        for item in bound_dependency["blocked"])
+    remaining_task_slots = max_steps - len(bound_dependency["tasks"])
+    if (inspect_source and blocked_condition and remaining_task_slots >= 2
+            and reasoning_candidates["candidates"]):
+        object_target = reasoning_candidates["candidates"][0]["target"]
+        calls, elapsed = _retrieve_independent_tool(
+            "find_nav_direct_callees", {"company": company, "target": object_target,
+                             "data_dir": data_dir})
+        source_timings_ms["frontier_find_callees"] = elapsed
+        frontier_payload = expand_indexed_procedure_frontier(
+            object_target, calls, max_procedures=1)
+        reasoning_frontier.update(frontier_payload)
+        reasoning_frontier["tool_observations"].append({
+            "tool": "find_nav_direct_callees", "target": object_target,
+            "status": calls.get("status") if isinstance(calls, dict) else "invalid",
+            "semantic_verified": False})
+        if not frontier_payload["procedures"]:
+            # CALL edges are not an inventory of an object's procedures.
+            # Consult its original source declaration index generically.
+            audit, elapsed = _retrieve_independent_tool(
+                "inspect_nav_object_structure", {"company": company, "target": object_target,
+                                 "data_dir": data_dir})
+            source_timings_ms["frontier_audit_object"] = elapsed
+            inventory = rank_audited_procedures(
+                query, object_target, audit,
+                intents=reasoning_plan["understanding"]["intents"],
+                limit=min(3, remaining_task_slots - 1))
+            reasoning_frontier["inventory_status"] = inventory["status"]
+            reasoning_frontier["inventory_total_procedures"] = inventory.get(
+                "total_procedures", 0)
+            reasoning_frontier["procedures"] = inventory["procedures"]
+            if inventory["procedures"]:
+                reasoning_frontier["status"] = "audited_procedure_candidates"
+            reasoning_frontier["tool_observations"].append({
+                "tool": "inspect_nav_object_structure", "target": object_target,
+                "status": audit.get("status", "unknown")
+                          if isinstance(audit, dict) else "invalid",
+                "semantic_verified": False, "runtime_verified": False})
+        # Procedure candidates are independently discovered identities, not
+        # reached runtime CALL sites. Inspect several within a fixed budget.
+        for procedure in reasoning_frontier["procedures"][
+                :min(3, remaining_task_slots - 1)]:
+            procedure_target = procedure["target"]
+            condition_result, elapsed = _retrieve_independent_tool(
+                "analyze_nav_procedure_conditions",
+                {"company": company, "target": procedure_target,
+                 "data_dir": data_dir})
+            source_timings_ms[
+                "frontier_explain_condition_" +
+                str(len(reasoning_frontier["tool_observations"]))] = elapsed
+            reasoning_frontier["tool_observations"].append({
+                "tool": "analyze_nav_procedure_conditions", "target": procedure_target,
+                "status": condition_result.get("status", "unknown")
+                          if isinstance(condition_result, dict) else "invalid",
+                "result": condition_result,
+                "semantic_verified": False, "runtime_verified": False})
+    candidate_source_reads = []
+    causal_tasks = {
+        "reverse_reasoning", "forward_reasoning", "data_lineage",
+        "conditional", "impact", "comparison",
+    }
+    # Never spend every source-read slot on object headers when a causal
+    # question still needs the exact procedure statement and guard source.
+    reserve_procedure_read = (
+        max_source_reads > 1 and
+        bool(causal_tasks.intersection(
+            reasoning_plan["understanding"]["intents"])))
+    candidate_read_limit = max(0, max_source_reads - p0_audit_reads
+                               - int(reserve_procedure_read))
+    if inspect_source and candidate_read_limit > 0 and reasoning_candidates["candidates"]:
+        # Read only the highest-ranked distinct source identities. Preserve exact
+        # source SHA for later independent validation and never infer runtime.
+        seen_candidate_targets = set()
+        for candidate in reasoning_candidates["candidates"]:
+            target = candidate["target"]
+            if target in seen_candidate_targets or len(candidate_source_reads) >= candidate_read_limit:
+                continue
+            seen_candidate_targets.add(target)
+            # A field/trigger citation may be hundreds of lines below the object
+            # header; read near the indexed line rather than a fixed 1..N slice.
+            candidate_line = candidate.get("line_start")
+            object_origin = candidate.get("object_line_start")
+            # Symbol index line numbers are absolute export lines. The object
+            # reader accepts object-relative lines, so translate ONLY when
+            # both positions are grounded; otherwise read from object start.
+            start_line = (max(1, candidate_line - object_origin - 3)
+                          if type(candidate_line) is int and
+                          type(object_origin) is int and
+                          candidate_line >= object_origin else 1)
+            reader_result, elapsed = _retrieve_independent_tool(
+                "read_nav_object_cal_source",
+                {"company": company, "target": target,
+                 "data_dir": data_dir, "start_line": start_line,
+                 "max_chars": 4000})
+            source_timings_ms["candidate_source_" + str(len(candidate_source_reads))] = elapsed
+            candidate_source_reads.append({
+                "candidate": candidate,
+                "status": reader_result.get("status", "unknown") if isinstance(reader_result, dict) else "invalid",
+                "reader": reader_result,
+                "source_statement_verified": False,
+                "semantic_claim_verified": False,
+                "runtime_verified": False,
+            })
+    # P5: interpret the native CFG and path-sensitive assignment structures.
+    # Never evaluate guards or infer that syntactically possible paths ran.
+    cfg_observations = []
+    cfg_source_identities = []
+    procedure_source_reads = []
+    for observed in [*dependency_evidence["executed"],
+                     *reasoning_frontier["tool_observations"]]:
+        if observed["tool"] != "analyze_nav_procedure_conditions":
+            continue
+        target = observed["target"]
+        identity = resolve_cfg_source_identity(
+            target, observed["result"], candidate_source_reads)
+        cfg = analyze_static_cfg(
+            observed["result"], expected_target=target,
+            source_sha256=identity["source_sha256"],
+            max_events=min(40, max_steps * 4))
+        cfg_source_identities.append({"target": target, **identity})
+        cfg_observations.append(cfg)
+    # Spend the source reader budget only AFTER inspecting all bounded CFG
+    # candidates. An invalid or empty procedure CFG should not consume the
+    # reserved source slot and starve a source-backed conditional operation.
+    intents = set(reasoning_plan["understanding"]["intents"])
+    cause_ops = {"ERROR", "FIELDERROR", "TESTFIELD", "EXIT"}
+    change_ops = {"INSERT", "MODIFY", "DELETE", "DELETEALL", "VALIDATE",
+                  "COMMIT", "ASSIGN"}
+    prefer_causes = bool(intents & {"reverse_reasoning", "conditional"})
+    prefer_changes = bool(intents & {"forward_reasoning", "impact", "data_lineage"})
+    def _source_priority(item):
+        events = item.get("events", [])
+        ranked_ops = {event.get("operation") for event in events}
+        score = int(bool(events)) * 2
+        score += 4 * len(ranked_ops & cause_ops) if prefer_causes else 0
+        score += 4 * len(ranked_ops & change_ops) if prefer_changes else 0
+        score += int(item.get("status") == "static_observations") * 2
+        score += min(2, len(events))
+        return score
+    source_read_candidates = sorted(
+        range(len(cfg_observations)),
+        key=lambda i: (-_source_priority(cfg_observations[i]), i))
+    for index in source_read_candidates:
+        if not inspect_source or (
+                len(candidate_source_reads) + len(procedure_source_reads)
+                + p0_audit_reads >= max_source_reads):
+            break
+        cfg = cfg_observations[index]
+        if not cfg.get("events"):
+            continue
+        target = cfg_source_identities[index]["target"]
+        procedure_result, elapsed = _retrieve_independent_tool(
+            "read_nav_procedure_cal_source",
+            {"company": company, "target": target, "data_dir": data_dir,
+             "max_chars": 12000})
+        source_timings_ms["procedure_source_" + str(
+            len(procedure_source_reads))] = elapsed
+        audited = match_original_source_lines(
+            cfg, procedure_result, expected_target=target)
+        if audited["status"] == "source_reader_matched":
+            cfg_observations[index] = audited["cfg"]
+            if audited["audited_events"]:
+                cfg_source_identities[index] = {
+                    "target": target,
+                    "status": "procedure_source_lines_matched",
+                    "source_sha256": audited["cfg"]["source_sha256"],
+                    "source_file": audited["cfg"]["source_file"],
+                    "claim_line_verified": True,
+                    "runtime_verified": False,
+                }
+        procedure_source_reads.append({
+            "target": target,
+            "status": audited["status"],
+            "source_lines_verified": audited.get("audited_events", 0),
+            "source_file": cfg_observations[index].get("source_file"),
+            "source_sha256": cfg_observations[index].get("source_sha256"),
+            "runtime_verified": False,
+        })
+    symbolic_data_flow = [
+        trace_symbolic_origins(item, max_hops=4,
+                               max_nodes=min(64, max_steps * 8))
+        for item in cfg_observations
+    ]
+    interprocedural_evidence = compose_static_call_effects(
+        reasoning_frontier, cfg_observations, limit=min(24, max_steps * 3))
+    hybrid_evidence = fuse_evidence(
+        ranked=ranked_source,
+        source_reads=candidate_source_reads,
+        dependency=dependency_evidence,
+        cfg=cfg_observations,
+        max_items=min(40, max_steps * 5))
     direct_source = None
     explicit_impact = intent == "impact" and bool(re.search(r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*\d{1,8}\b", query))
-    if intent in ("object_or_source", "impact") and inspect_source and max_source_reads > 0:
+    if (intent in ("object_or_source", "impact") and inspect_source and
+            max_source_reads > len(candidate_source_reads) + len(procedure_source_reads)):
         explicit_object = re.search(
             r"(?i)\b(codeunit|page|table|report|xmlport|query)\s*[-#:]?\s*(\d{1,8})\b",
             query)
@@ -149,7 +511,7 @@ def orchestrate_business_process(
             target = f"{explicit_object.group(1).capitalize()} {int(explicit_object.group(2))}"
             source_reads += 1
             try:
-                direct_source = call_tool("get_object_source", {
+                direct_source = call_tool("read_nav_object_cal_source", {
                     "company": company, "target": target, "data_dir": data_dir,
                     "start_line": 1, "max_chars": 4000})
             except (ToolContractError, ValueError, OSError) as exc:
@@ -159,7 +521,10 @@ def orchestrate_business_process(
                 "verification_scope": "source_reader_unverified",
                 "runtime_verified": False,
             }
+    source_reads += (len(candidate_source_reads) + len(procedure_source_reads)
+                     + p0_audit_reads)
     inspected = {direct_source["target"]} if direct_source else set()
+    inspected.update(x["candidate"]["target"] for x in candidate_source_reads)
     citation_checks = {}
     consumed_citations = []
     process_budget = max(1, max_steps // max(1, len(discovery.get("evidence", []))))
@@ -258,7 +623,7 @@ def orchestrate_business_process(
                     inspected.add(target)
                     source_reads += 1
                     try:
-                        source = call_tool("get_object_source", {
+                        source = call_tool("read_nav_object_cal_source", {
                             "company": company, "target": target, "data_dir": data_dir,
                             "start_line": 1, "max_chars": 4000})
                         step["source_inspection"].append({
@@ -272,6 +637,54 @@ def orchestrate_business_process(
             steps.append(step)
             process_steps += 1
         if len(steps) >= max_steps:
+            break
+    # Bounded source recovery: top-ranked report sections may be contextual
+    # headings without source paths. Expand across other indexed sections and
+    # object references rather than treating step_budget as source exhaustion.
+    if inspect_source and source_reads < max_source_reads and not consumed_citations:
+        fallback_targets = []
+        object_ref = re.compile(
+            r"(?i)\b(codeunit|table|page|report|xmlport|query)\s*[-#:]?\s*(\d{1,8})\b")
+        for step in steps:
+            fallback_targets.extend(p["object"] for p in step["source_pointers"])
+            fallback_targets.extend(step["object_references"])
+        if not fallback_targets:
+            for entry in discovery.get("evidence", []):
+                other = indexed_sections(entry["artifact_id"], results_dir)
+                if other.get("status") != "success":
+                    continue
+                if other.get("artifact_sha256") != entry["artifact_sha256"]:
+                    continue
+                for section in other.get("sections", [])[:120]:
+                    fallback_targets.extend(section.get("object_references", []))
+                    if fallback_targets:
+                        break
+                if fallback_targets:
+                    break
+        for reference in fallback_targets:
+            match = object_ref.search(str(reference))
+            if not match:
+                continue
+            target = f"{match.group(1).capitalize()} {int(match.group(2))}"
+            if target in inspected:
+                continue
+            inspected.add(target)
+            source_reads += 1
+            source, source_ms = _retrieve_independent_tool(
+                "read_nav_object_cal_source", {"company": company, "target": target,
+                                      "data_dir": data_dir, "start_line": 1,
+                                      "max_chars": 4000})
+            source_timings_ms["unresolved_pointer_source"] = source_ms
+            planner_tool_results.setdefault("unresolved_source_expansion", {
+                "target": target, "status": source.get("status", "unknown")
+                          if isinstance(source, dict) else "invalid",
+                "source": source, "semantic_verified": False,
+            })
+            if steps:
+                steps[0]["source_inspection"].append({
+                    "target": target, "result": source,
+                    "source_line_verified": False,
+                    "semantic_claim_verified": False, "runtime_verified": False})
             break
     # Contract success is transport success, not evidence availability.
     graph_payload = (graph_analysis or {}).get("result", graph_analysis) or {}
@@ -547,7 +960,7 @@ def orchestrate_business_process(
                         response = cached
                         trace_plan["checkpoint_hits"] = trace_plan.get("checkpoint_hits", 0) + 1
                     else:
-                        response = call_tool("trace_process_recursive", {
+                        response = call_tool("trace_nav_recursive_call_graph", {
                             "company": company, "target": targets[0], "data_dir": data_dir,
                             "max_depth": 2, "max_nodes": 40, "timeout_seconds": 10,
                             "max_chars": 4000})
@@ -657,6 +1070,9 @@ def orchestrate_business_process(
         "impact": (("dependency_graph", "source_objects") if explicit_impact else
                    ("canonical_catalog", "dependency_graph", "source_objects")),
         "object_or_source": ("source_objects",),
+        # Discovery is an upstream source-identity task, not a canonical
+        # business-process report. Missing source proof must stay unmet.
+        "entity_discovery": ("source_objects",),
     }[intent]
     evidence_requirements = {
         "intent": intent,
@@ -696,7 +1112,7 @@ def orchestrate_business_process(
 
     direct_reader_verified = bool(
         direct_reader_retrieved
-        and direct_reader.get("tool_name") == "get_object_source"
+        and direct_reader.get("tool_name") == "read_nav_object_cal_source"
         and isinstance(direct_payload.get("source"), str)
         and _numbered_excerpt_matches_span(direct_payload)
         and isinstance(direct_payload.get("source_sha256"), str)
@@ -767,7 +1183,7 @@ def orchestrate_business_process(
     # Legacy readers without the contract envelope remain unconsumed, not failed.
     if (isinstance(direct_reader, dict)
             and direct_reader_status in ("success", "ok")
-            and direct_reader.get("tool_name") == "get_object_source"
+            and direct_reader.get("tool_name") == "read_nav_object_cal_source"
             and not direct_reader_verified):
         source_verification_failed = True
     for name, item in evidence_sources.items():
@@ -1019,12 +1435,20 @@ def orchestrate_business_process(
     # without a matching RBP artifact. Do not imply verified business claims.
     direct_source_available = bool(
         intent in ("object_or_source", "impact") and direct_reader_retrieved)
-    response_status = "success" if steps or direct_source_available else "unresolved"
+    # Canonical report absence is not source-evidence absence. A NAV question
+    # may have independently attested procedure lines but no matching BPR.
+    source_statement_available = any(
+        event.get("source_line_verified") is True
+        for cfg in cfg_observations for event in cfg.get("events", []))
+    response_status = (
+        "success" if steps or direct_source_available
+        else "partial_source_evidence" if source_statement_available
+        else "unresolved")
     # A successful tool response must not be mistaken for complete mandatory
     # evidence. Consumers can fail closed without parsing narrative warnings.
     evidence_completeness = (
         "complete" if evidence_requirements["mandatory_satisfied"]
-        else "partial" if response_status == "success"
+        else "partial" if response_status in ("success", "partial_source_evidence")
         else "unresolved")
     # Transport success means a tool returned usable material, not that an
     # answer may assert a complete process or impact analysis.
@@ -1038,7 +1462,8 @@ def orchestrate_business_process(
         "ready": answer_ready,
         "status": ("ready" if answer_ready else
                    "ambiguous_canonical_process" if ambiguous_process
-                   else "mandatory_evidence_unmet" if response_status == "success"
+                   else "mandatory_evidence_unmet" if response_status in (
+                       "success", "partial_source_evidence")
                    else "no_usable_evidence"),
         "intent": intent,
         "mandatory_unmet": evidence_requirements["mandatory_unmet"],
@@ -1050,7 +1475,122 @@ def orchestrate_business_process(
                                       if isinstance(item, dict) and item.get("reason")})[:24],
         "claims_semantically_verified": 0,
     }
+    # P0-P2: report evidence gaps without promoting source presence to
+    # semantic correctness. Remaining tasks can be resumed by a higher-level
+    # controller; no bounded tool calls are repeated automatically.
+    proof_observation = {}
+    if evidence_requirements["assessment"]["dependency_graph"] == "consumed":
+        proof_observation["dependency_graph"] = "verified"
+    if evidence_requirements["assessment"]["source_objects"] == "consumed":
+        proof_observation["source_spans"] = "verified"
+    if source_discovery and source_discovery.get("status") == "success":
+        # Discovery is never proof of complete process coverage.
+        proof_observation["process_roots"] = "unknown"
+    if hybrid_evidence["original_source_provenance_checked"] > 0:
+        # Consistent SHA metadata establishes object source identity, NOT an
+        # independently checked claim-specific source line span.
+        proof_observation["source_spans"] = "conditional"
+        proof_observation["object_identity"] = "verified"
+    if any(x.get("status") == "static_observations" for x in cfg_observations):
+        # Static predicate and symbolic origin evidence remain conditional:
+        # branch feasibility and scope resolution were not proved.
+        for obligation in ("branch_conditions", "path_conditions",
+                           "validation_paths", "assignment_origins",
+                           "field_lineage"):
+            if obligation in reasoning_plan["requirements"]:
+                proof_observation[obligation] = "conditional"
+    if interprocedural_evidence["joined_effects"]:
+        # CALL edges do not prove reachability or propagated VAR values.
+        for obligation in ("reachable_calls", "backward_dependencies",
+                           "forward_dependencies", "side_effects"):
+            if obligation in reasoning_plan["requirements"]:
+                proof_observation[obligation] = "conditional"
+    reasoning_plan = replan_from_evidence(reasoning_plan, proof_observation)
+    # A legacy 'ready' response does not establish composite claim sufficiency.
+    if len(reasoning_plan["understanding"]["intents"]) > 1 or any(
+        x in reasoning_plan["understanding"]["intents"]
+        for x in ("enumeration", "reverse_reasoning", "forward_reasoning",
+                  "data_lineage", "conditional", "comparison", "entity_discovery")
+    ):
+        answer_ready = False
+        answer_gate["ready"] = False
+        answer_gate["status"] = "proof_requirements_unmet"
+    # P6-P8: construct claims only from observed native CFG lines. This is
+    # structural verification, not independent semantic answer correctness.
+    conditional_findings = synthesize_conditional_findings(cfg_observations)
+    static_claim_requests = []
+    for cfg_entry in cfg_observations:
+        for event in cfg_entry.get("events", []):
+            if len(static_claim_requests) >= 80:
+                break
+            static_claim_requests.append({
+                "claim_id": (
+                    str(cfg_entry.get("target", "")) + ":" +
+                    str(event["line"]) + ":" + event["operation"]),
+                "scope": ("branch_effect" if event["path_predicates"]
+                          else "source_statement"),
+                "operation": event["operation"],
+                "source_file": event["source_file"],
+                "source_sha256": event["source_sha256"],
+                "line": event["line"],
+                "path_predicates": event["path_predicates"],
+            })
+    static_claim_verification = verify_static_claims(
+        static_claim_requests, cfg_observations, max_claims=80)
+    answer_completeness = evaluate_completeness(
+        reasoning_plan, static_claim_verification)
+    answer_contract = build_answer_contract(
+        query, reasoning_plan, static_claim_verification,
+        answer_completeness, evidence=hybrid_evidence,
+        conditional_findings=conditional_findings)
     return {"status": response_status,
+            "reasoning_plan": reasoning_plan,
+            "planner_tool_results": planner_tool_results,
+            "ranked_source_candidates": ranked_source,
+            "p0_entity_resolution": p0_identity,
+            "p0_lookup_queries": p0_queries,
+            "p0_index_discovery": {
+                "status": p0_index["status"],
+                "scanned": p0_index["scanned"],
+                "candidate_count": len(p0_index["evidence"]),
+                "matched_count": p0_index.get("matched"),
+                "candidate_results_truncated": p0_index.get(
+                    "candidate_results_truncated", False),
+                "full_scan_complete": p0_index["full_scan_complete"],
+                "source_verified": False, "semantic_verified": False,
+            },
+            "p0_structural_discovery": {
+                "status": p0_structural["status"],
+                "scanned": p0_structural["scanned"],
+                "candidate_count": len(p0_structural["evidence"]),
+                "matched_objects": p0_structural.get("matched_objects", 0),
+                "candidate_results_truncated": p0_structural.get(
+                    "candidate_results_truncated", False),
+                "full_scan_complete": p0_structural["full_scan_complete"],
+                "source_verified": False, "semantic_verified": False,
+            },
+            "retrieval_expansion": retrieval_expansion,
+            "dependency_task_execution": dependency_evidence,
+            "reasoning_frontier": reasoning_frontier,
+            "cfg_reasoning": cfg_observations,
+            "cfg_source_identities": cfg_source_identities,
+            "procedure_source_reads": procedure_source_reads,
+            "hybrid_evidence": hybrid_evidence,
+            "interprocedural_static_evidence": interprocedural_evidence,
+            "symbolic_data_flow": symbolic_data_flow,
+            "static_claim_verification": static_claim_verification,
+            "conditional_source_findings": conditional_findings,
+            "answer_completeness": answer_completeness,
+            "answer_contract": answer_contract,
+            "candidate_source_reads": candidate_source_reads,
+            "source_read_allocation": {
+                "max_reads": max_source_reads,
+                "candidate_limit": candidate_read_limit,
+                "p0_original_object_audits": p0_audit_reads,
+                "procedure_slot_reserved": reserve_procedure_read,
+                "procedure_reads": len(procedure_source_reads),
+                "candidate_reads": len(candidate_source_reads),
+            },
             "evidence_completeness": evidence_completeness,
             "answer_ready": answer_ready, "answer_gate": answer_gate,
             "query": query, "steps": steps, "source_reads": source_reads,

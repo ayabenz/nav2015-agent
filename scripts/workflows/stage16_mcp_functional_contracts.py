@@ -14,15 +14,15 @@ ENDPOINTS = {
 }
 # Representative read-only calls across retrieval, source, graph and registry.
 CASES = {
-    "get_datascrip_context": {},
-    "list_specialized_agents": {},
+    "describe_datascrip_source_inventory": {},
+    "list_nav_specialist_capabilities": {},
     "list_reconstruction_artifacts": {},
-    "list_candidate_results": {"limit": 2},
+    "list_candidate_analysis_reports": {"limit": 2},
     "search_business_knowledge": {"query": "sales order posting", "limit": 2},
     "get_analysis_coverage": {"process": "__invalid_stage16_process__"},
     "get_business_process_reconstruction": {"process": "__invalid_stage16_process__"},
-    "search_symbols": {"company": "datascrip", "query": "Sales-Post"},
-    "get_object_details": {"company": "datascrip", "target": "Codeunit 80"},
+    "search_nav_source_symbols": {"company": "datascrip", "query": "Sales-Post"},
+    "lookup_nav_object_metadata": {"company": "datascrip", "target": "Codeunit 80"},
 }
 
 # Remaining 22 registered tools; bounded existing source and canonical artifact references.
@@ -31,24 +31,24 @@ REMAINING = {
     "retrieve_business_evidence": {"query": "sales order", "limit": 1, "max_chars": 500},
     "orchestrate_business_process": {"query": "sales order", "company": "datascrip", "inspect_source": False, "max_steps": 1, "max_source_reads": 0},
     "get_reconstruction_artifact": {"artifact_id": "datascrip:bpr:sales_order", "max_chars": 500},
-    "discover_business_process": {"company": "datascrip", "query": "sales order"},
-    "analyze_business_process": {"company": "datascrip", "query": "sales order", "max_depth": 1, "max_nodes": 5, "limit": 1},
-    "get_procedure_details": {"company": "datascrip", "target": "Codeunit 80"},
-    "get_object_source": {"company": "datascrip", "target": "Codeunit 80", "start_line": 1, "end_line": 12, "max_chars": 600},
-    "get_procedure_source": {"company": "datascrip", "target": "Codeunit 80", "max_chars": 600},
-    "audit_object": {"company": "datascrip", "target": "Codeunit 80"},
-    "find_callers": {"company": "datascrip", "target": "Codeunit 80"},
-    "find_callees": {"company": "datascrip", "target": "Codeunit 80"},
-    "analyze_impact": {"company": "datascrip", "target": "Codeunit 80"},
-    "get_table_usage": {"company": "datascrip", "target": "Table 36"},
-    "explain_condition": {"company": "datascrip", "target": "Codeunit 80"},
-    "trace_process": {"company": "datascrip", "target": "Codeunit 80"},
-    "trace_process_recursive": {"company": "datascrip", "target": "Codeunit 80", "max_depth": 1, "max_nodes": 5, "timeout_seconds": 8, "include_source": False, "reuse_checkpoint": True},
-    "search_object_source": {"company": "datascrip", "query": "sales", "limit": 1, "max_chars": 500},
-    "get_trace_status": {"company": "datascrip", "target": "Codeunit 80"},
-    "run_code_intelligence": {"company": "datascrip", "intent": "object_details", "target": "Codeunit 80"},
-    "investigate_nav_issue": {"company": "datascrip", "issue": "Inspect source-backed posting behavior", "target": "Codeunit 80"},
-    "get_candidate_result": {"candidate_id": "datascrip:missing-stage16-probe"},
+    "discover_nav_entrypoint_candidates": {"company": "datascrip", "query": "sales order"},
+    "analyze_nav_entrypoint_call_graph": {"company": "datascrip", "query": "sales order", "max_depth": 1, "max_nodes": 5, "limit": 1},
+    "lookup_nav_procedure_metadata": {"company": "datascrip", "target": "Codeunit 80"},
+    "read_nav_object_cal_source": {"company": "datascrip", "target": "Codeunit 80", "start_line": 1, "end_line": 12, "max_chars": 600},
+    "read_nav_procedure_cal_source": {"company": "datascrip", "target": "Codeunit 80", "max_chars": 600},
+    "inspect_nav_object_structure": {"company": "datascrip", "target": "Codeunit 80"},
+    "find_nav_direct_callers": {"company": "datascrip", "target": "Codeunit 80"},
+    "find_nav_direct_callees": {"company": "datascrip", "target": "Codeunit 80"},
+    "trace_nav_transitive_callers": {"company": "datascrip", "target": "Codeunit 80"},
+    "find_nav_table_references": {"company": "datascrip", "target": "Table 36"},
+    "analyze_nav_procedure_conditions": {"company": "datascrip", "target": "Codeunit 80"},
+    "trace_nav_bounded_call_paths": {"company": "datascrip", "target": "Codeunit 80"},
+    "trace_nav_recursive_call_graph": {"company": "datascrip", "target": "Codeunit 80", "max_depth": 1, "max_nodes": 5, "timeout_seconds": 8, "include_source": False, "reuse_checkpoint": True},
+    "search_nav_object_source_previews": {"company": "datascrip", "query": "sales", "limit": 1, "max_chars": 500},
+    "inspect_nav_call_graph_checkpoint": {"company": "datascrip", "target": "Codeunit 80"},
+    "delegate_nav_source_analysis": {"company": "datascrip", "intent": "object_details", "target": "Codeunit 80"},
+    "delegate_nav_issue_diagnosis": {"company": "datascrip", "issue": "Inspect source-backed posting behavior", "target": "Codeunit 80"},
+    "read_candidate_analysis_report": {"candidate_id": "datascrip:missing-stage16-probe"},
 }
 
 def request(endpoint, token, id, method, params, timeout=100):
@@ -100,14 +100,14 @@ def main():
                 items[process] = {"artifact_sha256": payload["artifact_sha256"], "source_sha": payload["source_sha"], "generation": payload.get("knowledge_generation")}
             assert len({v["source_sha"] for v in items.values()}) == 1, "mixed BPR source lineage"
             assert len({v["generation"] for v in items.values()}) == 1, "mixed BPR generation"
-            response = request(endpoint, token, 60, "tools/call", {"name": "get_candidate_result", "arguments": {"candidate_id": "Codeunit 103"}}, timeout=25)
+            response = request(endpoint, token, 60, "tools/call", {"name": "read_candidate_analysis_report", "arguments": {"candidate_id": "Codeunit 103"}}, timeout=25)
             body = response.get("result", {})
             candidate = body.get("structuredContent") or {}
             assert not body.get("isError") and candidate.get("status") == "success"
             result["business_portfolio"] = {"processes": items, "candidate_status": candidate.get("status"), "candidate_generation": candidate.get("knowledge_generation")}
             result["status"] = "diagnostic_complete"
             # A missing required field must not be accepted as a successful call.
-            invalid = request(endpoint, token, 50, "tools/call", {"name": "get_object_details", "arguments": {}})
+            invalid = request(endpoint, token, 50, "tools/call", {"name": "lookup_nav_object_metadata", "arguments": {}})
             assert "error" in invalid or invalid.get("result", {}).get("isError") is True, "missing required args unexpectedly accepted"
             result["invalid_required_args"] = "rejected"
             # Unauthorized transport must reject without disclosing secrets.

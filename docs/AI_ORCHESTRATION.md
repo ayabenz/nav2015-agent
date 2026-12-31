@@ -36,7 +36,7 @@ Evidence-grounded response assembler
 ```
 
 The orchestration layer exposes two specialist-selection tools to the model:
-`run_code_intelligence` and `investigate_nav_issue`. The selected task is
+`delegate_nav_source_analysis` and `delegate_nav_issue_diagnosis`. The selected task is
 validated and dispatched through the deterministic Agent Registry and
 Multi-Agent Orchestrator. Agent 1 delegates to the stable
 `agent_contract.call_tool`; Agent 3 delegates its investigation evidence to
@@ -78,12 +78,12 @@ class MyProviderAdapter:
 The model selects one of the two registered specialists using provider-facing
 function tools:
 
-- `run_code_intelligence`: requires `company` and a supported `intent`.
+- `delegate_nav_source_analysis`: requires `company` and a supported `intent`.
   `symbol_search` additionally requires `query`; other intents require a
   canonical NAV `target`. Supported intents are symbol search, object details,
   procedure details, callers, callees, impact, table usage, condition
   explanation, and static process tracing.
-- `investigate_nav_issue`: requires `company`, a concise `issue`, and a
+- `delegate_nav_issue_diagnosis`: requires `company`, a concise `issue`, and a
   canonical NAV object/procedure `target`. Agent 3 collects object details,
   impact, process-path, procedure, and condition evidence as applicable by
   delegating to Agent 1.
@@ -94,7 +94,7 @@ executes the agent, and returns a structured result with an execution trace.
 Agent 3 findings are investigation leads only: static/indexed evidence cannot
 confirm a NAV runtime root cause or claim that a fix was applied.
 
-MCP clients can call `list_specialized_agents` to discover the active registry
+MCP clients can call `list_nav_specialist_capabilities` to discover the active registry
 and each agent's declared capabilities. Each specialist invocation returns
 the selected agent ID, nested evidence, limitations, and the Multi-Agent
 execution trace. The MCP server does not expose a separate HTTP API in this

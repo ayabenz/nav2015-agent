@@ -30,7 +30,7 @@ def response(content=None, tool_calls=None):
     return SimpleNamespace(choices=[SimpleNamespace(message=message)])
 
 
-def tool_call(call_id="call_1", name="search_symbols", arguments='{"company":"demo","query":"Item"}'):
+def tool_call(call_id="call_1", name="search_nav_source_symbols", arguments='{"company":"demo","query":"Item"}'):
     return SimpleNamespace(
         id=call_id,
         function=SimpleNamespace(name=name, arguments=arguments),
@@ -61,20 +61,20 @@ def test_function_tools_and_assistant_tool_history_are_converted():
     completions = FakeCompletions(response(tool_calls=[tool_call()]))
     provider = provider_with(completions)
     tools = [{
-        "name": "search_symbols",
+        "name": "search_nav_source_symbols",
         "description": "Search NAV",
         "input_schema": {"type": "object", "properties": {"query": {"type": "string"}}},
     }]
     messages = [
         {"role": "assistant", "content": None, "tool_calls": [
-            {"id": "prior", "name": "search_symbols", "arguments": {"query": "Item"}}
+            {"id": "prior", "name": "search_nav_source_symbols", "arguments": {"query": "Item"}}
         ]},
         {"role": "tool", "tool_call_id": "prior", "content": "{\"status\":\"success\"}"},
     ]
 
     result = provider.complete(messages, tools)
 
-    assert result.tool_calls == (ToolCall("call_1", "search_symbols", {"company": "demo", "query": "Item"}),)
+    assert result.tool_calls == (ToolCall("call_1", "search_nav_source_symbols", {"company": "demo", "query": "Item"}),)
     request = completions.kwargs
     assert request["tools"][0]["function"]["parameters"] == tools[0]["input_schema"]
     assert request["tool_choice"] == "auto"

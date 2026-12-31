@@ -128,22 +128,54 @@ def _object(source: str, source_file: str) -> tuple[dict[str, Any], str]:
     return parse_nav_text(block, source_file), block
 
 
-def _record_types(parsed: dict[str, Any], block: str) -> dict[str, str]:
-    result = {}
-    for variable in parsed.get("variables", []):
-        match = re.search(r"\bRecord\s+(\d+)\b", variable.get("data_type", ""), re.I)
-        if match:
-            result[variable["name"].casefold()] = f"Table {match.group(1)}"
-    for procedure in parsed.get("procedures", []):
-        for parameter in procedure.get("parameters", []):
-            match = re.search(r"\bRecord\s+(\d+)\b", parameter.get("data_type", ""), re.I)
-            if match:
-                result[parameter["name"].casefold()] = f"Table {match.group(1)}"
-    props = re.search(r"\bTableNo\s*=\s*(\d+)", block, re.I)
-    if props:
-        result["rec"] = f"Table {props.group(1)}"
-    return result
+def _record_types(parsed: dict[str, Any], block: str,
+                  line: int | None = None) -> dict[str, str]:
+    """Resolve global and active local C/AL types without procedure leakage."""
+    from .parser import VAR_RE, _parse_parameters
+    procedures = parsed.get("procedures", [])
+    first_proc = min((int(p["line_start"]) for p in procedures), default=2**31 - 1)
+    types: dict[str, str] = {}
 
+    def normalize(value: str) -> str:
+        m = re.fullmatch(r"\s*Record\s+(\d+)\s*", value, re.I)
+        return f"Table {m.group(1)}" if m else value.strip().title()
+
+    for item in parsed.get("variables", []):
+        if int(item.get("line", 2**31 - 1)) < first_proc:
+            types[str(item["name"]).casefold()] = normalize(str(item.get("data_type", "")))
+
+    current = [p for p in procedures if line is not None
+               and int(p["line_start"]) <= line <= int(p["line_end"])]
+    if len(current) == 1:
+        proc = current[0]
+        signature = next((s for s in proc["raw"].splitlines()
+                          if re.match(r"^\s*(?:LOCAL\s+)?PROCEDURE\b", s, re.I)), "")
+        for item in proc.get("parameters") or _parse_parameters(signature):
+            types[str(item["name"]).casefold()] = normalize(str(item.get("data_type", "")))
+        for decl_line in proc["raw"].split("BEGIN", 1)[0].splitlines():
+            m = VAR_RE.match(decl_line)
+            if m:
+                name = (m.group(1) or m.group(2) or "").strip()
+                if name:
+                    types[name.casefold()] = normalize(m.group(4))
+    elif line is not None:
+        prefix = "\n".join(block.splitlines()[:line])
+        triggers = list(re.finditer(r"\bOn[A-Za-z0-9]+\s*=", prefix, re.I))
+        if triggers:
+            region = prefix[triggers[-1].start():].split("BEGIN", 1)[0]
+            for decl_line in region.splitlines():
+                m = VAR_RE.match(decl_line)
+                if m:
+                    name = (m.group(1) or m.group(2) or "").strip()
+                    if name:
+                        types[name.casefold()] = normalize(m.group(4))
+
+    table_no = re.search(r"\bTableNo\s*=\s*(\d+)", block, re.I)
+    if table_no:
+        types.setdefault("rec", f"Table {table_no.group(1)}")
+    if parsed.get("object", {}).get("type", "").casefold() == "table":
+        types.setdefault("rec", f"Table {parsed['object']['id']}")
+    return types
 
 @lru_cache(maxsize=16)
 def _cached_mask(source: str) -> str:
@@ -221,15 +253,6 @@ def analyze_direct_call_bindings(
     if len(targets) != 1:
         raise ValueError(f"Expected one callee procedure {callee_procedure!r}; found {len(targets)}")
     target = targets[0]
-    receiver_types = _record_types(caller, caller_block)
-    for variable in _VAR.finditer(caller_block):
-        name = (variable.group("quoted") or variable.group("name") or "").strip()
-        data_type = variable.group("type")
-        if name:
-            record_match = re.search(r"\bRecord\s+(\d+)\b", data_type, re.I)
-            receiver_types[name.casefold()] = (
-                f"Table {record_match.group(1)}" if record_match else data_type.title()
-            )
     target_object = f"{callee['object']['type']} {callee['object']['id']}"
     bindings = []
     calls_cache = _calls_cache if _calls_cache is not None else {}
@@ -259,6 +282,8 @@ def analyze_direct_call_bindings(
     for candidate in call_candidates:
         if candidate["procedure"].casefold() != callee_procedure.casefold():
             continue
+        site_line = caller_block.count("\n", 0, candidate["start"]) + 1
+        receiver_types = _record_types(caller, caller_block, site_line)
         receiver = candidate.get("receiver")
         if receiver:
             receiver_type = receiver_types.get(receiver.casefold())
@@ -268,6 +293,9 @@ def analyze_direct_call_bindings(
             continue
         actuals = candidate["actuals"]
         formals = target.get("parameters", [])
+        # A syntactically found CALL is not an executable argument binding
+        # when its arity contradicts the callee declaration.
+        valid_arity = len(actuals) == len(formals)
         mapped = []
         for index, formal in enumerate(formals):
             if index >= len(actuals):
@@ -277,7 +305,9 @@ def analyze_direct_call_bindings(
                 })
                 continue
             actual = actuals[index]
-            record_type = receiver_types.get(actual.strip('"').casefold())
+            declared_type = receiver_types.get(actual.strip('"').casefold())
+            record_type = (declared_type if declared_type and
+                           declared_type.startswith("Table ") else None)
             literal = actual.upper() in {"TRUE", "FALSE"}
             formal_record = re.search(r"\bRecord\s+(\d+)", formal["data_type"], re.I)
             mapped.append({
@@ -286,11 +316,13 @@ def analyze_direct_call_bindings(
                 "by_reference": formal["by_reference"],
                 "argument": actual,
                 "argument_record_type": record_type,
+                "argument_declared_type": declared_type,
                 "type_match": (
-                    record_type == f"Table {formal_record.group(1)}"
-                    if record_type and formal_record
+                    declared_type == f"Table {formal_record.group(1)}"
+                    if formal_record and declared_type
                     else ("compatible_literal" if literal and formal["data_type"].casefold() == "boolean"
-                          else "unresolved")
+                          else (declared_type == formal["data_type"].strip().title()
+                                if declared_type else "unresolved"))
                 ),
                 "binding_kind": "record_variable" if record_type else (
                     "boolean_literal" if literal else "symbolic_expression"
@@ -302,8 +334,9 @@ def analyze_direct_call_bindings(
             "caller_object_name": caller["object"]["name"],
             "callee_procedure": target["name"],
             "receiver": receiver,
-            "line": caller_block.count("\n", 0, candidate["start"]) + 1,
+            "line": site_line,
             "arguments": mapped,
+            "argument_count_valid": valid_arity,
             "source_file": caller_file,
             "evidence": candidate["evidence"],
             "runtime_evaluated": False,
@@ -430,10 +463,11 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
     unknown predicates remain unpropagated; incompatible paths are discarded.
     """
     result: dict[int, list[dict[str, Any]]] = {}
+    unresolved_targets: dict[int, set[str]] = {}
     simple_name = re.compile(r'^(?:"[^"]+"|[A-Za-z_][A-Za-z0-9_@]*)$')
     for site in binding.get("call_sites", []):
         line = int(site.get("line", 0))
-        if line <= 0:
+        if line <= 0 or site.get("argument_count_valid") is False:
             continue
         bool_args = {
             arg["parameter"]: arg["argument"].upper() == "TRUE"
@@ -444,7 +478,23 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
         }
         for effect_group in site.get("var_parameter_effects", []):
             actual = str(effect_group.get("caller_argument", "")).strip()
-            if not simple_name.fullmatch(actual):
+            # C/AL VAR arguments must denote writable variables, not
+            # Boolean literals or special values that happen to be identifiers.
+            if (not simple_name.fullmatch(actual)
+                    or actual.upper() in {"TRUE", "FALSE"}):
+                continue
+            bound_arg = next((
+                arg for arg in site.get("arguments", [])
+                if str(arg.get("parameter", "")).casefold()
+                == str(effect_group.get("parameter", "")).casefold()), None)
+            # An explicitly mismatching Record type is not a valid VAR alias.
+            # Older callers without argument metadata keep their existing
+            # conservatively symbolic behavior; they are not runtime proof.
+            if bound_arg is not None and (
+                bound_arg.get("by_reference") is False
+                or (re.search(r"\bRecord\s+\d+", str(bound_arg.get("formal_type", "")), re.I)
+                    and bound_arg.get("type_match") is not True)
+            ):
                 continue
             formal = str(effect_group.get("parameter", "")).strip()
             prefix = formal.casefold()
@@ -453,14 +503,19 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
                 path_state = _resolve_boolean_path(path, bool_args)
                 if path_state == "impossible":
                     continue
-                if path_state != "compatible":
-                    continue
                 target = str(mutation.get("target", "")).strip()
                 if target.casefold() == prefix:
                     caller_target, mapping = actual, "var_scalar_argument"
                 elif target.casefold().startswith(prefix + "."):
                     caller_target, mapping = actual + target[len(formal):], "var_record_field_argument"
                 else:
+                    continue
+                if path_state != "compatible":
+                    # An unresolved callee path can overwrite an otherwise
+                    # unconditional assignment. Never retain the earlier
+                    # value as definitely surviving that callsite.
+                    unresolved_targets.setdefault(line, set()).add(
+                        re.sub(r"\s+", "", caller_target).casefold())
                     continue
                 result.setdefault(line, []).append({
                     "target": caller_target,
@@ -474,7 +529,235 @@ def build_caller_var_effect_map(binding: dict[str, Any]) -> dict[int, list[dict[
                     "callee_path": path,
                     "runtime_evaluated": False,
                 })
+    # One callsite can carry multiple syntactically compatible candidate
+    # assignments to the same VAR target. Without complete callee ordering and
+    # path feasibility, last-write-wins here fabricates a definite outcome.
+    # Keep unambiguous duplicates only, and expose no certainty from conflicts.
+    for line, effects in list(result.items()):
+        by_target: dict[str, list[dict[str, Any]]] = {}
+        for item in effects:
+            by_target.setdefault(re.sub(r"\s+", "", item["target"]).casefold(), []).append(item)
+        selected = []
+        for target_key, group in by_target.items():
+            if target_key in unresolved_targets.get(line, set()):
+                continue
+            expressions = {
+                re.sub(r"\s+", "", str(item["expression"])).casefold()
+                for item in group
+            }
+            if len(expressions) == 1:
+                selected.append(group[0])
+        if selected:
+            result[line] = selected
+        else:
+            del result[line]
     return result
+
+def _compose_bounded_transitive_var_candidates(
+    edges: list[dict[str, Any]], *, max_hops: int = 4, max_effects: int = 64,
+) -> dict[str, Any]:
+    """Propagate *possible* source-bound VAR field effects across CALL chains.
+
+    Each hop must bind an exact Record VAR formal to a statically typed actual.
+    No branch feasibility, trigger execution, or final assignment is asserted.
+    Cycles and budgets stay visible rather than silently truncating evidence.
+    """
+    by_caller: dict[str, list[dict[str, Any]]] = {}
+    for edge in edges:
+        by_caller.setdefault(str(edge["graph_caller"]).casefold(), []).append(edge)
+    gaps: set[str] = set()
+    accumulated = 0
+
+    def direct_candidates(edge: dict[str, Any]) -> list[dict[str, Any]]:
+        result = edge.get("source_bound_var_effects") or {}
+        if result.get("status") != "static_candidates":
+            if result.get("status") not in {None, "static_candidates"}:
+                gaps.add("callee_effects_" + str(result.get("status")))
+            return []
+        return [{
+            "target": item["target"], "expression": item.get("expression", ""),
+            "source_line": item.get("callee_line"),
+            "source_file": item.get("callee_source_file"),
+            "path": [edge["graph_caller"], edge["graph_callee"]],
+            "status": "Possible", "runtime_evaluated": False,
+            "final_value_verified": False,
+        } for effects in result.get("mapped_effects", {}).values()
+          for item in effects if item.get("target")]
+
+    def inherited(parent: dict[str, Any], child: dict[str, Any],
+                  candidate: dict[str, Any]) -> list[dict[str, Any]]:
+        """Map a child effect on the parent's callee VAR into parent caller."""
+        target = str(candidate["target"]).strip()
+        matches = []
+        for site in parent.get("call_sites", []):
+            if site.get("argument_count_valid") is not True:
+                gaps.add("invalid_call_arity")
+                continue
+            for arg in site.get("arguments", []):
+                formal = str(arg.get("parameter", "")).strip()
+                actual = str(arg.get("argument", "")).strip()
+                if not formal or not (target.casefold() == formal.casefold()
+                                      or target.casefold().startswith(formal.casefold() + ".")):
+                    continue
+                # Record fields require an exact Record VAR alias; scalar
+                # assignments may cross hops only through an exact typed VAR.
+                is_record = bool(re.search(
+                    r"\bRecord\s+\d+\b", str(arg.get("formal_type", "")), re.I))
+                is_field = target.casefold() != formal.casefold()
+                if (arg.get("by_reference") is not True
+                        or arg.get("type_match") is not True
+                        or (is_field and not is_record)
+                        or not re.fullmatch(r'[A-Za-z_][A-Za-z0-9_@]*', actual)):
+                    gaps.add("unresolved_transitive_var_alias")
+                    continue
+                # Keep callsite-specific provenance when the same edge has
+                # multiple call sites. Guards are static path hypotheses; they
+                # cannot certify runtime feasibility or a definite VAR write.
+                matches.append({
+                    **candidate,
+                    "target": actual + target[len(formal):],
+                    "path": [parent["graph_caller"], *candidate["path"]],
+                    "caller_callsite_line": site.get("line"),
+                    "caller_guard_paths": site.get("caller_cfg_guards", []),
+                    "caller_guard_status": site.get(
+                        "caller_cfg_guard_status", "unresolved"),
+                    "caller_source_file": site.get("source_file"),
+                    "guard_lineage": [{
+                        "caller": parent["graph_caller"],
+                        "callee": parent["graph_callee"],
+                        "line": site.get("line"),
+                        "paths": site.get("caller_cfg_guards", []),
+                        "status": site.get("caller_cfg_guard_status", "unresolved"),
+                        "source_file": site.get("source_file"),
+                        "runtime_evaluated": False,
+                    }, *candidate.get("guard_lineage", [])],
+                    "joint_path_feasibility_verified": False,
+                    "status": "Possible",
+                    "final_value_verified": False,
+                    "runtime_evaluated": False,
+                })
+        return matches
+
+    def descendants(parent: dict[str, Any], ancestry: frozenset[str],
+                    hops: int) -> list[dict[str, Any]]:
+        nonlocal accumulated
+        if hops >= max_hops:
+            if by_caller.get(str(parent["graph_callee"]).casefold()):
+                gaps.add("transitive_depth_budget")
+            return []
+        candidates = []
+        for child in by_caller.get(str(parent["graph_callee"]).casefold(), []):
+            if child["graph_callee"].casefold() in ancestry:
+                gaps.add("transitive_cycle")
+                continue
+            nested = direct_candidates(child)
+            nested.extend(descendants(child,
+                                      ancestry | {child["graph_callee"].casefold()},
+                                      hops + 1))
+            for candidate in nested:
+                mapped = inherited(parent, child, candidate)
+                for item in mapped:
+                    if accumulated >= max_effects:
+                        gaps.add("transitive_effect_budget")
+                        return candidates
+                    candidates.append(item)
+                    accumulated += 1
+        return candidates
+
+    for edge in edges:
+        chain = descendants(edge, frozenset({
+            edge["graph_caller"].casefold(), edge["graph_callee"].casefold()}), 1)
+        # Dedupe identical source lineage; do not collapse differing paths.
+        distinct = {}
+        for item in chain:
+            key = (item["target"].casefold(), item.get("expression"),
+                   tuple(item["path"]), item.get("source_line"),
+                   item.get("caller_callsite_line"),
+                   repr(item.get("guard_lineage")))
+            distinct[key] = item
+        edge["possible_transitive_var_effects"] = list(distinct.values())
+    return {
+        "analysis": "bounded_source_bound_transitive_var_candidates",
+        "effect_count": sum(len(e["possible_transitive_var_effects"]) for e in edges),
+        "max_hops": max_hops,
+        "max_effects": max_effects,
+        "coverage_gaps": sorted(gaps),
+        "causal_claim_verified": False,
+        "runtime_evaluated": False,
+    }
+
+
+def _annotate_callsite_cfg_guards(caller_proc: dict[str, Any],
+                                  sites: list[dict[str, Any]]) -> None:
+    """Attach syntactic IF/CASE/loop guards to source-identified CALL sites.
+
+    The guard is a path hypothesis, not evidence of runtime reachability.
+    Incomplete C/AL syntax stays unresolved instead of inventing a path.
+    """
+    from .control_flow import analyze_control_flow
+    raw = str(caller_proc.get("raw", ""))
+    lines = raw.splitlines()
+    begin = next((i for i, line in enumerate(lines)
+                  if re.search(r"\bBEGIN\b", line, re.I)), None)
+    if begin is None:
+        for site in sites:
+            site["caller_cfg_guards"] = []
+            site["caller_cfg_guard_status"] = "unresolved_no_BEGIN"
+        return
+    analyzed = analyze_control_flow(
+        "\n".join(lines[begin:]),
+        line_offset=int(caller_proc.get("line_start", 1)) + begin - 1,
+    )
+
+    def paths(node: Any, line: int, guards: list[dict[str, Any]]) -> list[list[dict[str, Any]]]:
+        if isinstance(node, list):
+            out = []
+            for item in node:
+                out.extend(paths(item, line, guards))
+            return out
+        if not isinstance(node, dict):
+            return []
+        kind = node.get("type")
+        if kind == "statement":
+            if int(node.get("line_start", -1)) <= line <= int(node.get("line_end", -1)):
+                return [list(guards)]
+            return []
+        if kind == "block":
+            return paths(node.get("children", []), line, guards)
+        if kind == "if":
+            guard = {"if": node.get("condition", ""),
+                     "condition_line": node.get("line_start"),
+                     "source_static": True}
+            return (paths(node.get("true_branch"), line,
+                          [*guards, {**guard, "outcome": True}])
+                    + paths(node.get("false_branch"), line,
+                            [*guards, {**guard, "outcome": False}]))
+        if kind == "case":
+            out = []
+            for arm in node.get("arms", []):
+                out.extend(paths(arm.get("body"), line, [
+                    *guards, {"case": node.get("expression", ""),
+                              "labels": arm.get("labels"), "source_static": True}]))
+            out.extend(paths(node.get("default"), line, [
+                *guards, {"case": node.get("expression", ""),
+                          "labels": "ELSE", "source_static": True}]))
+            return out
+        if kind == "loop":
+            return paths(node.get("body"), line, [
+                *guards, {"loop": node.get("loop_kind"),
+                          "condition": node.get("condition"),
+                          "iteration_count_verified": False}])
+        return []
+    for site in sites:
+        observed = paths(analyzed["nodes"], int(site["line"]), [])
+        site["caller_cfg_guards"] = observed[:8]
+        site["caller_cfg_guard_status"] = (
+            "static_guard_paths" if observed and not analyzed["diagnostics"]
+            else "unresolved_cfg_scope"
+        )
+        site["caller_execution_verified"] = False
+        site["caller_guard_paths_truncated"] = len(observed) > 8
+
 
 def discover_direct_call_bindings_from_graph(
     graph: sqlite3.Connection,
@@ -582,9 +865,76 @@ def discover_direct_call_bindings_from_graph(
                       if int(proc.get("line_start", 0)) <= int(site.get("line", -1))
                       <= int(proc.get("line_end", -1))]
         if call_sites:
+            _annotate_callsite_cfg_guards(proc, call_sites)
+            # A graph edge is a candidate. Only attach VAR/Record effects
+            # when both sides' exact source and call argument binding exist.
+            # Preserve a bounded analysis budget and explicitly disclose
+            # missing work instead of implying every traversed edge was
+            # causally verified.
+            var_result = {"status": "budget_exhausted", "mapped_effects": {},
+                          "potential_record_operations": [],
+                          "runtime_evaluated": False}
+            if len(results) < 32:
+                from .var_mutation import analyze_var_parameter_mutations
+                try:
+                    mutation_summary = analyze_var_parameter_mutations(
+                        callee_source["raw_block"], callee_proc,
+                        callee_source.get("source_path", "<callee>"),
+                        _parsed=callee_parsed,
+                    )
+                    var_parameters = {
+                        item["parameter"].casefold(): item
+                        for item in mutation_summary["var_parameters"]
+                    }
+                    potential_operations = []
+                    for site in call_sites:
+                        site["var_parameter_effects"] = []
+                        if site.get("argument_count_valid") is False:
+                            continue
+                        for argument in site["arguments"]:
+                            if not argument.get("by_reference"):
+                                continue
+                            item = var_parameters.get(
+                                str(argument.get("parameter", "")).casefold())
+                            if item is None:
+                                continue
+                            site["var_parameter_effects"].append({
+                                "parameter": argument["parameter"],
+                                "caller_argument": argument.get("argument"),
+                                "mutation_state": item["mutation_state"],
+                                "mutations": item["mutations"],
+                                "propagation": "source_bound_symbolic",
+                            })
+                            if argument.get("type_match") is True:
+                                for operation in item.get("potential_record_operations", []):
+                                    potential_operations.append({
+                                        **operation,
+                                        "caller_argument": argument.get("argument"),
+                                        "caller": caller_node,
+                                        "callee": callee_node,
+                                        "source_bound_alias": True,
+                                        "runtime_executed": False,
+                                    })
+                    var_result = {
+                        "status": "static_candidates",
+                        "mapped_effects": build_caller_var_effect_map(
+                            {"call_sites": call_sites}),
+                        "potential_record_operations": potential_operations,
+                        "runtime_evaluated": False,
+                        "causal_claim_verified": False,
+                    }
+                except (ValueError, KeyError) as exc:
+                    var_result = {
+                        "status": "unresolved_callee_VAR_source",
+                        "error_kind": type(exc).__name__,
+                        "mapped_effects": {},
+                        "potential_record_operations": [],
+                        "runtime_evaluated": False,
+                    }
             results.append({
                 "graph_caller": caller_node, "graph_callee": callee_node,
                 "depth": depth, "call_sites": call_sites,
+                "source_bound_var_effects": var_result,
                 "evidence": "dependency_graph_CALL_plus_direct_source_call",
                 "runtime_evaluated": False,
             })
@@ -608,11 +958,16 @@ def discover_direct_call_bindings_from_graph(
         max_call_depth=max_filter_call_depth,
     )
 
+    transitive = _compose_bounded_transitive_var_candidates(results)
+
     return {
+        "transitive_var_analysis": transitive,
         "analysis": "graph_discovered_direct_call_bindings_and_filter_lineage",
         "start": start, "max_depth": max_depth, "max_nodes": max_nodes,
         "visited_node_count": len(visited), "call_edge_count": len(traversed),
         "resolved_call_edge_count": len(results), "unresolved_edge_count": len(unresolved),
+        "var_effect_analysis_limit": 32,
+        "var_effect_analysis_truncated": len(results) > 32,
         "call_edges": results, "unresolved_edges": unresolved,
         "filter_analysis": filter_analysis,
         "truncated": truncated, "runtime_evaluated": False,

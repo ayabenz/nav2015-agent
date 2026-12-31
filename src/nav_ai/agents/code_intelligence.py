@@ -15,15 +15,15 @@ class CodeIntelligenceAgent:
     )
 
     _INTENT_TO_TOOL = {
-        "symbol_search": "search_symbols",
-        "object_details": "get_object_details",
-        "procedure_details": "get_procedure_details",
-        "callers": "find_callers",
-        "callees": "find_callees",
-        "impact": "analyze_impact",
-        "table_usage": "get_table_usage",
-        "condition_explanation": "explain_condition",
-        "process_trace": "trace_process",
+        "symbol_search": "search_nav_source_symbols",
+        "object_details": "lookup_nav_object_metadata",
+        "procedure_details": "lookup_nav_procedure_metadata",
+        "callers": "find_nav_direct_callers",
+        "callees": "find_nav_direct_callees",
+        "impact": "trace_nav_transitive_callers",
+        "table_usage": "find_nav_table_references",
+        "condition_explanation": "analyze_nav_procedure_conditions",
+        "process_trace": "trace_nav_bounded_call_paths",
     }
 
     def can_handle(self, task: AgentTask) -> bool:
@@ -56,7 +56,7 @@ class CodeIntelligenceAgent:
                 continue
             tool = item["tool"]
             arguments = dict(item.get("arguments") or {})
-            if tool == "search_symbols":
+            if tool == "search_nav_source_symbols":
                 arguments.setdefault("query", task.query or task.request)
             else:
                 arguments.setdefault("target", task.target)

@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, BinaryIO
 
 from .analysis.parser import parse_nav_text
+from .analysis.entrypoint_bodies import discover_entrypoint_bodies
 
 _MAX_SOURCE_CHARS = 16000
 _OBJECT_HEADER = re.compile(r"^\s*OBJECT\s+([A-Za-z][A-Za-z0-9]*)\s+(\d+)\b", re.IGNORECASE)
@@ -321,6 +322,70 @@ def _resolve_cached(root_text: str, target_kind: str, target_id: int,
     return matches[0]
 
 
+
+@lru_cache(maxsize=8)
+def _named_object_header_index(root_text: str, stamp: tuple[tuple[str, int, int], ...]):
+    """Index original NAV object names without loading object bodies into memory.
+
+    The result is only a discovery aid; _resolve_object must independently
+    attest the exact original source and object name before a target is used.
+    """
+    root = Path(root_text)
+    names: dict[tuple[str, str], set[int]] = {}
+    header = re.compile(rb"^[ \t]*OBJECT[ \t]+([A-Za-z]+)[ \t]+([0-9]+)[ \t]+([^\r\n]+)")
+    def scan(stream):
+        for line in stream:
+            match = header.match(line)
+            if not match:
+                continue
+            kind = match.group(1).decode("ascii").casefold()
+            number = int(match.group(2))
+            try:
+                label = match.group(3).decode("utf-8-sig")
+            except UnicodeDecodeError:
+                label = match.group(3).decode("cp1252")
+            names.setdefault((kind, label.strip().casefold()), set()).add(number)
+
+    for path in sorted(root.rglob("*.txt")):
+        try:
+            with path.open("rb") as source:
+                scan(source)
+        except OSError:
+            continue
+    for archive in sorted(root.rglob("*.zip")):
+        try:
+            with zipfile.ZipFile(archive) as bundle:
+                for member in bundle.namelist():
+                    if member.casefold().endswith(".txt"):
+                        with bundle.open(member) as source:
+                            scan(source)
+        except (OSError, RuntimeError, KeyError, zipfile.BadZipFile):
+            continue
+    return {key: tuple(sorted(values)) for key, values in names.items()}
+
+
+def _resolve_named_object(data_dir: Path, company: str, kind: str, name: str):
+    """Return an exact, unique original object match, or an explicit gap."""
+    if not re.fullmatch(r"[A-Za-z]+", kind) or not name.strip():
+        return {"status": "invalid_named_reference", "candidate": None}
+    root = _find_source_root(data_dir, company)
+    matches = _named_object_header_index(
+        str(root.resolve()), _tree_stamp(root),
+    ).get((kind.casefold(), name.strip().casefold()), ())
+    if len(matches) != 1:
+        return {"status": "ambiguous_name" if matches else "name_not_found",
+                "candidate": None, "matching_id_count": len(matches)}
+    identity = f"{kind.title()} {matches[0]}"
+    source = _resolve_object(data_dir, company, identity)
+    parsed = source["parsed"]["object"]
+    if (parsed["type"].casefold() != kind.casefold()
+            or parsed["name"].strip().casefold() != name.strip().casefold()):
+        return {"status": "original_name_mismatch", "candidate": None}
+    return {"status": "unique_original_source_name", "candidate": identity,
+            "source_sha256": source["source_sha256"],
+            "source_file": source["source_file"]}
+
+
 def _resolve_object(data_dir: Path, company: str, target: str):
     kind, number, _ = _identity(target)
     root = _find_source_root(data_dir, company)
@@ -354,11 +419,11 @@ def _bounded_lines(text: str, start: int, end: int, max_chars: int) -> dict[str,
     }
 
 
-def get_object_source(company: str, target: str, data_dir: Path,
+def read_nav_object_cal_source(company: str, target: str, data_dir: Path,
                       start_line: int = 1, end_line: int | None = None,
                       max_chars: int = _MAX_SOURCE_CHARS) -> dict[str, Any]:
     if _identity(target)[2] is not None:
-        raise ValueError("get_object_source requires an object identity without a procedure.")
+        raise ValueError("read_nav_object_cal_source requires an object identity without a procedure.")
     resolved = _resolve_object(data_dir, company, target)
     object_start = resolved["object_line_start"]
     object_end = resolved["object_line_end"]
@@ -385,12 +450,52 @@ def get_object_source(company: str, target: str, data_dir: Path,
     return result
 
 
-def get_procedure_source(company: str, target: str, data_dir: Path,
+def read_nav_procedure_cal_source(company: str, target: str, data_dir: Path,
                          max_chars: int = _MAX_SOURCE_CHARS) -> dict[str, Any]:
     _, _, procedure_name = _identity(target)
     if not procedure_name:
-        raise ValueError("get_procedure_source requires an object.procedure target.")
+        raise ValueError("read_nav_procedure_cal_source requires an object.procedure target.")
     resolved = _resolve_object(data_dir, company, target)
+    if procedure_name.startswith("@"):
+        entry_name = procedure_name[1:]
+        entries = discover_entrypoint_bodies(source_items=[(
+            resolved["source_file"], resolved["source_file"], resolved["object_text"]
+        )])["entries"]
+        if entry_name.casefold().startswith("action:"):
+            action_id = entry_name.split(":", 1)[1]
+            matches = [item for item in entries
+                       if item.get("entry_kind") == "page_action_body"
+                       and str(item.get("action_id")) == action_id]
+        else:
+            trigger_name, separator, selector = entry_name.partition(":")
+            matches = [item for item in entries
+                       if item.get("trigger", "").casefold() == trigger_name.casefold()]
+            if separator:
+                matches = [item for item in matches
+                           if str(item.get("field_id", "")).casefold() == selector.casefold()
+                           or str(item.get("field_name", "")).casefold() == selector.casefold()]
+        if len(matches) != 1:
+            raise ValueError(
+                f"Expected one source entrypoint for {target}; found {len(matches)}.")
+        entry = matches[0]
+        start_line = resolved["object_line_start"] + entry["line_start"] - 1
+        end_line = resolved["object_line_start"] + entry["line_end"] - 1
+        result = _bounded_lines(
+            entry["body"], start_line, end_line, min(max_chars, _MAX_SOURCE_CHARS))
+        result.update({
+            "target": target, "object": resolved["parsed"]["object"],
+            "procedure": {"name": ("@Action:" + str(entry.get("action_id"))) if entry.get("entry_kind") == "page_action_body" else ("@" + (entry.get("trigger") or entry_name)), "signature": entry_name + " trigger",
+                          "local": False, "parameters": [], "return_type": None,
+                          "entry_kind": entry.get("entry_kind")},
+            "entrypoint": {key: entry.get(key) for key in
+                           ("entry_kind", "trigger", "action_id", "action_name")},
+            "source_file": resolved["source_file"],
+            "source_sha256": resolved["source_sha256"],
+            "source_encoding": resolved["source_encoding"],
+            "source_citation": f"{resolved['source_file']}:{result['line_start']}-{result['line_end']}",
+            "runtime_executed": False,
+        })
+        return result
     procedures = [item for item in resolved["parsed"].get("procedures", [])
                   if item["name"].casefold() == procedure_name]
     if len(procedures) != 1:
@@ -411,9 +516,9 @@ def get_procedure_source(company: str, target: str, data_dir: Path,
     return result
 
 
-def audit_object(company: str, target: str, data_dir: Path) -> dict[str, Any]:
+def inspect_nav_object_structure(company: str, target: str, data_dir: Path) -> dict[str, Any]:
     if _identity(target)[2] is not None:
-        raise ValueError("audit_object requires an object identity without a procedure.")
+        raise ValueError("inspect_nav_object_structure requires an object identity without a procedure.")
     resolved = _resolve_object(data_dir, company, target)
     parsed = resolved["parsed"]
     obj = parsed["object"]

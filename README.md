@@ -293,7 +293,7 @@ Daftar berikut mengikuti registrasi di [mcp_server.py](src/nav_ai/mcp_server.py)
 
 | Tool | Fungsi dan waktu pemakaian |
 |---|---|
-| `get_datascrip_context` | Mengenali dataset, bukti yang tersedia, dan cara query Datascrip |
+| `describe_datascrip_source_inventory` | Mengenali dataset, bukti yang tersedia, dan cara query Datascrip |
 | `orchestrate_business_process` | Titik awal pertanyaan proses bisnis; menggabungkan rekonstruksi, graph, source, dan gate bukti |
 | `search_business_knowledge` | Menemukan rekonstruksi kanonis berdasarkan pertanyaan/alias |
 | `retrieve_business_evidence` | Mengambil kutipan rekonstruksi terverifikasi, provenance, dan gap tanpa menjalankan trace |
@@ -302,28 +302,28 @@ Daftar berikut mengikuti registrasi di [mcp_server.py](src/nav_ai/mcp_server.py)
 | `get_reconstruction_artifact` | Membaca artifact berdasarkan ID, dengan pagination |
 | `get_business_process_reconstruction` | Membaca rekonstruksi berdasarkan nama proses kanonis |
 | `get_analysis_coverage` | Memeriksa cakupan rentang kutipan source; bukan bukti runtime atau semua jalur |
-| `discover_business_process` | Menemukan entry point relevan jika object/proses belum diketahui |
-| `analyze_business_process` | Analisis CALL flow dan table usage dengan batas tertentu |
-| `search_symbols` | Mencari identitas object/procedure/simbol terindeks |
-| `get_object_details` | Membaca metadata object dan bukti terkait |
-| `get_procedure_details` | Membaca detail procedure terindeks |
-| `get_object_source` | Membaca source object asli dalam rentang/batas ukuran |
-| `get_procedure_source` | Membaca source procedure yang teridentifikasi |
-| `search_object_source` | Mencari teks pada source object |
-| `audit_object` | Audit source object dan bukti statis terkait |
-| `find_callers` | Menemukan pemanggil langsung target |
-| `find_callees` | Menemukan target yang dipanggil langsung |
-| `analyze_impact` | Menelusuri pemanggil/dependensi transitif untuk penilaian dampak |
-| `get_table_usage` | Membaca penggunaan table terindeks menurut jenis penggunaan |
-| `explain_condition` | Menjelaskan kondisi procedure dari analisis source |
-| `trace_process` | Menelusuri alur statis dengan batas bawaan |
-| `trace_process_recursive` | Penelusuran rekursif terbatas untuk gap yang masih memerlukan investigasi |
-| `get_trace_status` | Memeriksa status penelusuran dan kebutuhan kelanjutan |
-| `list_specialized_agents` | Menemukan specialist yang terdaftar dan kapabilitasnya |
-| `run_code_intelligence` | Menjalankan specialist Code Intelligence dengan intent terstruktur |
-| `investigate_nav_issue` | Menjalankan specialist Debugging untuk mengumpulkan bukti investigasi |
-| `list_candidate_results` | Menampilkan candidate tersimpan dengan filter dan pagination |
-| `get_candidate_result` | Membaca detail dan laporan satu candidate tersimpan |
+| `discover_nav_entrypoint_candidates` | Menemukan entry point relevan jika object/proses belum diketahui |
+| `analyze_nav_entrypoint_call_graph` | Analisis CALL flow dan table usage dengan batas tertentu |
+| `search_nav_source_symbols` | Mencari identitas object/procedure/simbol terindeks |
+| `lookup_nav_object_metadata` | Membaca metadata object dan bukti terkait |
+| `lookup_nav_procedure_metadata` | Membaca detail procedure terindeks |
+| `read_nav_object_cal_source` | Membaca source object asli dalam rentang/batas ukuran |
+| `read_nav_procedure_cal_source` | Membaca source procedure yang teridentifikasi |
+| `search_nav_object_source_previews` | Mencari teks pada source object |
+| `inspect_nav_object_structure` | Audit source object dan bukti statis terkait |
+| `find_nav_direct_callers` | Menemukan pemanggil langsung target |
+| `find_nav_direct_callees` | Menemukan target yang dipanggil langsung |
+| `trace_nav_transitive_callers` | Menelusuri pemanggil/dependensi transitif untuk penilaian dampak |
+| `find_nav_table_references` | Membaca penggunaan table terindeks menurut jenis penggunaan |
+| `analyze_nav_procedure_conditions` | Menjelaskan kondisi procedure dari analisis source |
+| `trace_nav_bounded_call_paths` | Menelusuri alur statis dengan batas bawaan |
+| `trace_nav_recursive_call_graph` | Penelusuran rekursif terbatas untuk gap yang masih memerlukan investigasi |
+| `inspect_nav_call_graph_checkpoint` | Memeriksa status penelusuran dan kebutuhan kelanjutan |
+| `list_nav_specialist_capabilities` | Menemukan specialist yang terdaftar dan kapabilitasnya |
+| `delegate_nav_source_analysis` | Menjalankan specialist Code Intelligence dengan intent terstruktur |
+| `delegate_nav_issue_diagnosis` | Menjalankan specialist Debugging untuk mengumpulkan bukti investigasi |
+| `list_candidate_analysis_reports` | Menampilkan candidate tersimpan dengan filter dan pagination |
+| `read_candidate_analysis_report` | Membaca detail dan laporan satu candidate tersimpan |
 
 Dua specialist aktif adalah **Code Intelligence** dan **Debugging**. Keduanya menggunakan knowledge base bersama; istilah multi-agent di kode tidak berarti ada empat agent independen yang semuanya sudah diimplementasikan atau berjalan terus-menerus.
 

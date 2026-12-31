@@ -14,7 +14,6 @@ on:
     paths:
       - 'data/input/datascrip/datascrip.zip'
       - '.github/manual-triggers/nav-zip-history.trigger'
-      - '.github/manual-triggers/nav-history-storage-probe.trigger'
 
 permissions:
   contents: read
@@ -23,7 +22,7 @@ env:
   PYTHONPATH: src:.
 
 concurrency:
-  group: nav-zip-history-index
+  group: nav-zip-history-index-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -42,14 +41,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - name: Detect explicit private storage probe trigger
-        id: mode
-        run: |
-          if git diff-tree --no-commit-id --name-only -r "$GITHUB_SHA" | grep -Fx '.github/manual-triggers/nav-history-storage-probe.trigger'; then
-            echo "probe=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "probe=false" >> "$GITHUB_OUTPUT"
-          fi
       - name: Focused tests
         run: |
           python -m unittest discover -s tests -p test_nav_zip_history.py -v
@@ -81,7 +72,7 @@ jobs:
           git update-ref refs/heads/nav-history-source FETCH_HEAD
           git cat-file -e "refs/heads/nav-history-source:data/input/datascrip/datascrip.zip"
       - name: Obtain staging bucket credentials inside ephemeral runner
-        if: github.ref == 'refs/heads/datascrip' || steps.mode.outputs.probe == 'true'
+        if: github.ref == 'refs/heads/datascrip'
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
           RAILWAY_PROJECT_ID: aef54bff-13b8-4e79-a3f2-71d13557010c
@@ -93,15 +84,6 @@ jobs:
           # that requires broader account permissions in headless CI.
           umask 077
           railway bucket credentials --bucket 5ca5bdf0-5a5e-40e1-9c63-910140379457 --environment "$RAILWAY_ENVIRONMENT_ID" --json > "$RUNNER_TEMP/nav-history-credentials.json"
-      - name: Verify private bucket permissions without writing
-        if: steps.mode.outputs.probe == 'true'
-        run: |
-          python -m pip install --disable-pip-version-check -q boto3
-          python -m nav_history.railway_bucket_bridge probe \
-            --credentials "$RUNNER_TEMP/nav-history-credentials.json" \
-            --expected-bucket nav2015-private-evidence-djrjpe \
-            --database output/unused-probe.sqlite
-          rm -f "$RUNNER_TEMP/nav-history-credentials.json"
       - name: Restore private history checkpoint for source push
         if: github.ref == 'refs/heads/datascrip'
         run: |

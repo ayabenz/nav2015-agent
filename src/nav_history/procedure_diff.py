@@ -9,6 +9,8 @@ import hashlib
 import re
 from collections.abc import Mapping
 
+from nav_ai.analysis.semantic_diff import lexical_tokens
+
 HEADER = re.compile(
     r'(?im)^[ \t]*(?:LOCAL[ \t]+)?PROCEDURE[ \t]+'
     r'("(?:[^"]|"")*"|[A-Za-z_@][A-Za-z0-9_@.]*)'
@@ -44,6 +46,9 @@ def symbol_sections(source: str) -> dict[str, dict]:
             "kind": kind,
             "name": name,
             "sha256": _fingerprint(block),
+            # Reuse the existing canonical C/AL lexer for formatting/comment
+            # insensitive structural-token comparison; not runtime proof.
+            "token_sha256": _fingerprint(lexical_tokens(block)),
             "effects": sorted(set(x.upper() for x in EFFECT.findall(block))),
         }
     return result
@@ -87,12 +92,18 @@ def structural_delta(old: Mapping | None, new: Mapping | None) -> dict:
     current = new or {}
     a, b = set(previous), set(current)
     changed = a & b
+    modified = sorted(k for k in changed if previous[k] != current[k])
+    token_modified = sorted(
+        k for k in modified
+        if previous[k].get("token_sha256") != current[k].get("token_sha256")
+        if isinstance(previous[k], dict) and isinstance(current[k], dict)
+    )
     return {
         "added": sorted(b - a),
         "removed": sorted(a - b),
-        "modified": sorted(
-            k for k in changed if previous[k] != current[k]
-        ),
+        "modified": modified,
+        "code_token_modified": token_modified,
+        "non_token_modifications": sorted(set(modified) - set(token_modified)),
         "unchanged": len([k for k in changed if previous[k] == current[k]]),
         "evidence_status": "verified_textual_delta",
         "runtime_effect": "unknown",

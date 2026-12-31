@@ -91,6 +91,20 @@ def verify_source_database(path: Path, expected_commit: str) -> dict:
             "SELECT commit_sha,object_count,zip_sha256 FROM snapshots ORDER BY rowid DESC LIMIT 1"
         ).fetchone()
         snapshot_count = db.execute("SELECT COUNT(*) FROM snapshots").fetchone()[0]
+        # A structurally valid SQLite database can still lose historical
+        # mappings; reject it before any old recovery generation is removed.
+        incomplete = db.execute("""
+            SELECT COUNT(*) FROM snapshots s
+            WHERE (SELECT COUNT(*) FROM snapshot_objects o
+                   WHERE o.commit_sha=s.commit_sha) != s.object_count
+        """).fetchone()[0]
+        orphaned = db.execute("""
+            SELECT COUNT(*) FROM snapshot_objects o
+            LEFT JOIN object_versions v ON v.source_sha256=o.source_sha256
+            WHERE v.source_sha256 IS NULL
+        """).fetchone()[0]
+        if incomplete or orphaned:
+            raise ValueError("History snapshot mappings or original source versions missing")
     if row is None or row[0] != expected_commit:
         raise ValueError("History SQLite HEAD does not match immutable source commit")
     return {

@@ -1,7 +1,5 @@
 request: aq-p0-focused
-scope: 12-question replay of already-contaminated synthetic regression with stage-specific Gemini/MCP errors after transport recovery
-previous-run: 52878591604
-unseen-holdout: false
-source-Datascrip-exfiltration: false
+scope: bounded Gemini terminal typed function output and JSON-format-only recovery with unchanged independent gold and source controls
+cohort: development regression
 requested-at: 2026-12-31
-sequence: 212
+sequence: 213

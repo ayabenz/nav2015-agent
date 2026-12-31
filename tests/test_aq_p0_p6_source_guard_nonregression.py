@@ -144,3 +144,16 @@ def test_p6_repeated_review_stable_and_no_mutation_of_source_snapshot():
     assert first == second
     assert snap["source_sha256"] == "a" * 64
     assert snap["source"] == PROCEDURE
+
+
+def test_p1_quoted_nav_identifier_if_then_tokens_never_form_fake_control_flow():
+    src = '''PROCEDURE Probe@1();
+BEGIN
+  Rec."IF Imaginary THEN" := 1;
+  IF Rec."Document No." <> '' THEN
+    Record.MODIFY;
+END;'''
+    matches = _if_expressions(src)
+    assert "imaginary" not in str(matches)
+    assert len(matches) == 1
+    assert matches[0] == 'rec."documentno."<>'''

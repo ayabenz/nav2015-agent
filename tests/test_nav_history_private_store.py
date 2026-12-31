@@ -101,6 +101,23 @@ CODE
             self.assertEqual(__import__("os").environ["NAV_HISTORY_S3_BUCKET"],
                              "expected-private-bucket")
 
+    def test_staging_namespace_cannot_change_primary_history_pointer(self):
+        fake = FakeS3()
+        with mock.patch("src.nav_history.private_store.client_and_bucket",
+                        return_value=(fake, "private")):
+            with mock.patch.dict(__import__("os").environ,
+                                 {"NAV_HISTORY_S3_PREFIX": "history/staging"}):
+                publish(self.db, self.sha)
+                self.assertIn(("private", "history/staging/active.json"), fake.objects)
+                self.assertNotIn(("private", "history/active.json"), fake.objects)
+
+    def test_invalid_namespace_is_rejected(self):
+        from src.nav_history.private_store import history_prefix
+        with mock.patch.dict(__import__("os").environ,
+                             {"NAV_HISTORY_S3_PREFIX": "../nav2015"}):
+            with self.assertRaisesRegex(ValueError, "namespace"):
+                history_prefix()
+
     def test_publish_then_restore_verified_immutable_generation(self):
         fake = FakeS3()
         with mock.patch("src.nav_history.private_store.client_and_bucket",

@@ -10,7 +10,7 @@ import json
 import os
 from pathlib import Path
 
-from .private_store import publish, restore, client_and_bucket
+from .private_store import publish, restore, client_and_bucket, prune_generations
 
 REQUIRED = {
     "endpoint": "NAV_HISTORY_S3_ENDPOINT",
@@ -36,14 +36,17 @@ def configure(credentials_json: Path, expected_bucket: str) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("operation", choices=["restore", "publish", "probe"])
+    p.add_argument("operation", choices=["restore", "publish", "probe", "prune-plan", "prune-apply"])
     p.add_argument("--credentials", type=Path, required=True)
     p.add_argument("--expected-bucket", required=True)
     p.add_argument("--database", required=True, type=Path)
     p.add_argument("--commit")
+    p.add_argument("--retain", type=int, default=2)
     args = p.parse_args()
     configure(args.credentials, args.expected_bucket)
-    if args.operation == "probe":
+    if args.operation in ("prune-plan", "prune-apply"):
+        result = prune_generations(args.retain, execute=args.operation == "prune-apply")
+    elif args.operation == "probe":
         client, bucket = client_and_bucket()
         client.list_objects_v2(Bucket=bucket, Prefix="history/", MaxKeys=1)
         result = {"bucket_access": "verified", "writes_performed": False}

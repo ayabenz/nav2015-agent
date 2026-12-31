@@ -313,11 +313,16 @@ def attest_structured_source_claims(
                 callee_role=callee_role)}
 
 
-def _guarded_source_call(
+def _guarded_source_call_analysis(
     source: str, condition: str, statement: str,
-) -> bool:
-    """Conservative CFG association: call inside IF true branch, not execution."""
+) -> dict[str, Any]:
+    """Associate a source CALL with its true IF edge and classify contradictions.
+
+    Incompatible simple numeric IF guards can be disproved. All remaining
+    paths are Unknown (never declared runtime-feasible).
+    """
     from .control_flow import analyze_control_flow
+    from .static_guard_constraints import check_simple_numeric_guard_path
 
     text = _mask_comments_and_literals(_without_line_numbers(source))
     begin = re.search(r"\bBEGIN\b", text, re.I)
@@ -325,31 +330,62 @@ def _guarded_source_call(
         text = text[begin.start():]
     cfg = analyze_control_flow(text)
     if cfg.get("diagnostics"):
-        return False
+        return {"source_attested": False, "guard_path_status": "Unknown",
+                "reason": "unsupported_or_ambiguous_cfg"}
     goal_guard, goal_call = _canonical(condition), _canonical(statement).rstrip(";")
+    paths: list[list[dict]] = []
 
-    def walk(node: Any, active: tuple[str, ...] = ()) -> bool:
+    def walk(node: Any, guards: tuple[tuple[str, bool], ...] = ()) -> None:
         if not isinstance(node, dict):
-            return False
+            return
         kind = node.get("type")
         if kind == "if":
-            guard = _canonical(str(node.get("condition") or ""))
-            return (walk(node.get("true_branch"), active + (guard,))
-                    or walk(node.get("false_branch"), active))
+            predicate = str(node.get("condition") or "")
+            walk(node.get("true_branch"), guards + ((predicate, True),))
+            walk(node.get("false_branch"), guards + ((predicate, False),))
+            return
         if kind == "case":
-            for arm in node.get("arms") or []:
-                if walk(arm.get("body"), active):
-                    return True
-            return walk(node.get("default"), active)
+            # CASE-arm feasibility is not implemented; do not invent proof.
+            return
         if kind == "block":
-            return any(walk(child, active)
-                       for child in node.get("children") or [])
+            for child in node.get("children") or []:
+                walk(child, guards)
+            return
         if kind == "statement":
             source_stmt = _canonical(str(node.get("source") or "")).rstrip(";")
-            return goal_guard in active and source_stmt == goal_call
-        return False
+            if source_stmt != goal_call or not any(
+                _canonical(guard) == goal_guard and outcome
+                for guard, outcome in guards
+            ):
+                return
+            paths.append([{"condition": guard, "outcome": outcome}
+                          for guard, outcome in guards])
 
-    return any(walk(node) for node in cfg.get("nodes") or [])
+    for root in cfg.get("nodes") or []:
+        walk(root)
+    if not paths:
+        return {"source_attested": False, "guard_path_status": "Unknown",
+                "reason": "call_not_found_on_guarded_true_edge"}
+    results = [check_simple_numeric_guard_path(path) for path in paths]
+    contradicted = all(result["status"] == "Contradicted"
+                       for result in results)
+    return {
+        "source_attested": True,
+        "guard_path_status": "Contradicted" if contradicted else "Unknown",
+        "reason": ("all_source_paths_have_incompatible_numeric_guards"
+                   if contradicted else "runtime_path_feasibility_unverified"),
+        "source_path_count": len(paths),
+        "contradicted_source_paths": sum(
+            result["status"] == "Contradicted" for result in results),
+        "runtime_feasibility_verified": False,
+    }
+
+
+def _guarded_source_call(
+    source: str, condition: str, statement: str,
+) -> bool:
+    return _guarded_source_call_analysis(
+        source, condition, statement)["source_attested"]
 
 
 def attest_procedure_source_statements(
@@ -410,9 +446,20 @@ def attest_procedure_source_statements(
             guard = claim.get("condition")
             if not isinstance(guard, str) or not 0 < len(guard) <= 240:
                 raise ValueError("guarded_call requires a bounded condition")
-            matches = _guarded_source_call(source_text, guard, expression)
+            guarded = _guarded_source_call_analysis(
+                source_text, guard, expression)
+            matches = guarded["source_attested"]
+            outcome["guard_path_status"] = guarded["guard_path_status"]
+            outcome["guard_path_reason"] = guarded["reason"]
+            outcome["source_path_count"] = guarded.get("source_path_count", 0)
+            outcome["contradicted_source_paths"] = guarded.get(
+                "contradicted_source_paths", 0)
         outcome.update({
-            "status": ("VerifiedSourceStatement" if matches else "Unknown"),
+            "status": (
+                "ContradictedSourcePath"
+                if kind == "guarded_call" and matches
+                and outcome.get("guard_path_status") == "Contradicted"
+                else "VerifiedSourceStatement" if matches else "Unknown"),
             "reason": ("original_source_statement_attested" if matches
                        else "statement_not_attested_in_bounded_procedure"),
             "source_attested": matches,

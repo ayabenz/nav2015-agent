@@ -1,4 +1,5 @@
-request: source-claim-focused
-scope: bounded original source receipts, citation SHA, no expected answer injection, generic source feedback and known P9-P11 compatibility
+request: one-time sealed synthetic holdout v2
+scope: 12 never-before-tested C/AL procedure pairs, original-source claim recovery with SHA and line citation, frozen independent gold
+followup: report results as-is, no question-specific patch
 requested-at: 2026-12-31
-sequence: 219
+sequence: 220

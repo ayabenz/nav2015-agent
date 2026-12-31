@@ -30,7 +30,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
   }
 }
 """
-    source_path = data_dir / "input" / "demo" / "AllObjects.txt"
+    source_path = data_dir / "input" / "demo" / "NavFixtureObjects.txt"
     source_path.write_text(source, encoding="utf-8")
     repo_root = Path(__file__).resolve().parents[1]
     env = os.environ.copy()
@@ -186,7 +186,7 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
                     db.execute(
                         "INSERT INTO symbols(kind,name,num,object_type,object_id,object_name,detail,source_file,line,line_end) "
-                        "VALUES ('object','Sales-Post',80,'Codeunit',80,'Sales-Post','','AllObjects.txt',1,1)"
+                        "VALUES ('object','Sales-Post',80,'Codeunit',80,'Sales-Post','','NavFixtureObjects.txt',1,1)"
                     )
                 named_source = await session.call_tool("read_nav_object_cal_source", {
                     "company": "demo", "target": "Sales Post", "data_dir": str(data_dir)})
@@ -203,11 +203,11 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 with sqlite3.connect(data_dir / "search" / "demo" / "search.db") as db:
                     db.execute(
                         "INSERT INTO symbols(kind,name,num,object_type,object_id,object_name,detail,source_file,line,line_end) "
-                        "VALUES ('object','Sales-Post',80,'Codeunit',80,'Sales-Post','','AllObjects.txt',1,1)"
+                        "VALUES ('object','Sales-Post',80,'Codeunit',80,'Sales-Post','','NavFixtureObjects.txt',1,1)"
                     )
                     db.execute(
                         "INSERT INTO symbols(kind,name,num,object_type,object_id,object_name,detail,source_file,line,line_end) "
-                        "VALUES ('object','Sales-Post',60020,'Page',60020,'Sales-Post','','AllObjects.txt',1,1)"
+                        "VALUES ('object','Sales-Post',60020,'Page',60020,'Sales-Post','','NavFixtureObjects.txt',1,1)"
                     )
                 ambiguous_result = await session.call_tool(
                     "lookup_nav_object_metadata",

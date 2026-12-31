@@ -145,8 +145,8 @@ def resolve_runtime_record_field_origin(
     unknown = {"status": "Unknown", "runtime_value_known": False,
                "runtime_dispatch_verified": False}
     pattern = re.fullmatch(
-        r'\\s*(?:(?P<receiver>[A-Za-z_][\\w@]*)\\s*\\.\\s*)?'
-        r'(?P<field>"(?:[^"]|"")*"|[A-Za-z_][\\w@]*)\\s*',
+        r'\s*(?:(?P<receiver>[A-Za-z_][\w@]*)\s*\.\s*)?'
+        r'(?P<field>"(?:[^"]|"")*"|[A-Za-z_][\w@]*)\s*',
         expression,
     )
     if not pattern:
@@ -166,7 +166,7 @@ def resolve_runtime_record_field_origin(
     table_number = None
     confidence = "original_record_declaration"
     if not receiver or receiver.casefold() in {"rec", "xrec"}:
-        found = re.search(r"\\bTableNo\\s*=\\s*(\\d+)", block, re.I)
+        found = re.search(r"\bTableNo\s*=\s*(\d+)", block, re.I)
         if found:
             table_number = int(found.group(1))
             confidence = "original_object_TableNo"
@@ -175,7 +175,7 @@ def resolve_runtime_record_field_origin(
     else:
         types = _record_types(parsed, block, callsite_line)
         typed = types.get(receiver.casefold())
-        match = re.fullmatch(r"Record\\s+(\\d+)", typed or "", re.I)
+        match = re.fullmatch(r"Record\s+(\d+)", typed or "", re.I)
         if not match:
             return {**unknown, "reason": "receiver_record_type_unresolved"}
         table_number = int(match.group(1))

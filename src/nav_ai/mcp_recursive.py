@@ -114,11 +114,41 @@ def _bounded_trace(trace, *, include_source, max_chars):
     if len(json.dumps(result, ensure_ascii=False, default=str)) > max_chars:
         dynamic = result.get("source_bound_dynamic_dispatch")
         if isinstance(dynamic, dict) and dynamic.get("candidates"):
+            # Prefer retaining a compact SOURCE-PROVEN candidate receipt
+            # instead of discarding all identities, SHA and field lineage.
+            # Detailed branches/callee effects are optional and may be
+            # re-read using original-source tools. No runtime claim.
+            candidates = dynamic["candidates"]
+            keep = []
+            for row in candidates[:8]:
+                proof = {key: row[key] for key in (
+                    "source_file", "source_sha256", "callsite_line",
+                    "candidate_executed", "target_invocation_verified",
+                    "resolution", "candidate_object", "caller",
+                    "runtime_record_field_origin")
+                    if key in row}
+                if isinstance(proof.get("runtime_record_field_origin"), dict):
+                    origin = proof["runtime_record_field_origin"]
+                    proof["runtime_record_field_origin"] = {
+                        key: origin[key] for key in (
+                            "source_file", "source_sha256", "field_id",
+                            "table_id", "runtime_value_known",
+                            "runtime_dispatch_verified", "source_line",
+                            "record_type_source")
+                        if key in origin}
+                keep.append(proof)
             result["source_bound_dynamic_dispatch"] = {
                 **{key: value for key, value in dynamic.items()
                    if key not in {"candidates", "unresolved"}},
-                "candidates_omitted_response_budget": True,
+                "candidates": keep,
+                "candidates_compacted_response_budget": True,
+                "candidate_details_omitted_response_budget": True,
+                "candidates_truncated_response_budget": len(candidates) > len(keep),
             }
+            result["coverage_complete"] = False
+            result["recovery_required"] = True
+            if "response_evidence_compacted" not in result["incomplete_reasons"]:
+                result["incomplete_reasons"].append("response_evidence_compacted")
         lineage = result.get("source_bound_var_lineage")
         if isinstance(lineage, dict):
             result["source_bound_var_lineage"] = {
@@ -126,6 +156,16 @@ def _bounded_trace(trace, *, include_source, max_chars):
                    if key not in {"edges", "unresolved_edges"}},
                 "edges_omitted_response_budget": True,
             }
+    if len(json.dumps(result, ensure_ascii=False, default=str)) > max_chars:
+        dynamic = result.get("source_bound_dynamic_dispatch")
+        if isinstance(dynamic, dict) and dynamic.get("candidates"):
+            result["source_bound_dynamic_dispatch"] = {
+                **{key: value for key, value in dynamic.items()
+                   if key not in {"candidates", "unresolved"}},
+                "candidates_omitted_response_budget": True,
+            }
+            result["coverage_complete"] = False
+            result["recovery_required"] = True
     if len(json.dumps(result, ensure_ascii=False, default=str)) > max_chars:
         # Optional profiling metadata must not displace checkpoint identity or evidence counts.
         result.pop("phase_seconds", None)

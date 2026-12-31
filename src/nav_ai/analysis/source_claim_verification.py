@@ -18,6 +18,7 @@ _ASSIGNMENT = re.compile(
     r"(?<![\w])([\w\".]+)\s*:=\s*([^;\n]+)\s*;", re.I)
 _IF_CONDITION = re.compile(
     r"\bIF\s+(.+?)\s+THEN\b", re.I | re.S)
+_CAL_SINGLE_LITERAL = re.compile(r"'(?:''|[^'])*'", re.S)
 
 
 def _without_line_numbers(source: str) -> str:
@@ -54,6 +55,15 @@ def _mask_comments_and_literals(
     if literals:
         if "'" not in text:
             return text
+        # C-optimized regular-expression scan for quoted C/AL literals;
+        # retain offsets/newline locations to avoid manufacturing IF tokens.
+        def mask_literal(match):
+            return "".join("\n" if char == "\n" else " "
+                           for char in match.group())
+        transformed = _CAL_SINGLE_LITERAL.sub(mask_literal, text)
+        if "'" not in transformed:
+            return transformed
+        # Malformed/unclosed quote: fall through to conservative scanner.
     elif "//" not in text and "(*" not in text:
         return text
     chars = list(text)

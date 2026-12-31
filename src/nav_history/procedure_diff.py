@@ -46,13 +46,36 @@ def symbol_sections(source: str) -> dict[str, dict]:
         }
     return result
 
-def field_declarations(source: str) -> dict[str, dict]:
+def field_declarations(source: str, object_type: str = "Table") -> dict[str, dict]:
+    """Read Table FIELDS declarations, never unrelated Page control IDs.
+
+    Without a full C/AL syntax tree this limits claims to source declarations
+    unambiguously within the table's FIELDS section.
+    """
+    if object_type.casefold() != "table":
+        return {}
+    opening = re.search(r"(?im)^\s*FIELDS\s*\r?\n\s*\{", source)
+    if not opening:
+        return {}
+    content_start = opening.end()
+    depth = 1
+    index = content_start
+    while index < len(source) and depth:
+        ch = source[index]
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+        index += 1
+    if depth:
+        return {}
+    region = source[content_start:index - 1]
     result = {}
-    for match in FIELD.finditer(source):
+    for match in FIELD.finditer(region):
         key = match.group(1)
         data = {"id": int(key), "name": match.group(2).strip()}
         if key in result and result[key] != data:
-            raise ValueError("Ambiguous field declaration: " + key)
+            raise ValueError("Ambiguous Table FIELDS declaration: " + key)
         result[key] = data
     return result
 

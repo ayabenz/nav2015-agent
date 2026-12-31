@@ -34,6 +34,18 @@ def prepare_private_evidence(app: Path = Path("/app")) -> dict:
     receipt = verify(root)
     if receipt["status"] != "VERIFIED_PREBUILT_DATASCRIP_SOURCE_INDEX":
         raise RuntimeError("Private NAV evidence did not pass source integrity checks")
+    history = {"status": "not_configured"}
+    if os.environ.get("NAV_EVIDENCE_BUCKET_NAME"):
+        try:
+            from load_bucket_evidence import _client
+            from nav_history.runtime_install import install_history
+            history = install_history(_client(), os.environ["NAV_EVIDENCE_BUCKET_NAME"],
+                                      root, receipt["source_sha256"])
+        except (OSError, ValueError, RuntimeError, KeyError, TypeError) as exc:
+            os.environ.pop("NAV_HISTORY_DATABASE", None)
+            history = {"status": "rejected", "reason": type(exc).__name__}
+    # Historical source is optional. Current source/graph remains independently
+    # validated and must not be invalidated by an unavailable timeline.
     # Fail closed: a pre-existing /app/data may not override the mounted evidence.
     target = app / "data"
     if target.is_symlink():
@@ -63,6 +75,7 @@ def prepare_private_evidence(app: Path = Path("/app")) -> dict:
         "source_sha256": receipt["source_sha256"],
         "model_revision": receipt["model_revision"],
         "evidence_root": "private_bucket" if os.environ.get("NAV_EVIDENCE_BUCKET_NAME") else "private_volume",
+        "history": history,
     }
 
 

@@ -1,7 +1,5 @@
-request: aq-p0-focused
-scope: replay 12 prior synthetic regression questions with Gemini actual MCP and typed terminal function response; independent source oracle unchanged
-old-comparable-score-run: 52880419878
-unseen-holdout: false
-source-Datascrip-exfiltration: false
+request: source-claim-focused
+scope: generic source-backed claim attestation across six source domains, original-source provenance, missing callee and wrong mutation recovery
+sealed-gold: no model access to expected answers
 requested-at: 2026-12-31
-sequence: 214
+sequence: 215

@@ -2988,6 +2988,32 @@
     "p0_p6_gemini_calls": 3,
     "p0_p6_gemini_regression_passed": 4,
     "p0_p6_gemini_semantic_accuracy": "NOT_INDEPENDENTLY_SCORED",
-    "p0_p6_gemini_private_datascrip_sent": false
+    "p0_p6_gemini_private_datascrip_sent": false,
+    "independent_new_synthetic_oracle": {
+      "candidate_run": 52878591604,
+      "baseline_run": 52879098257,
+      "model": "gemini-3.5-flash-lite",
+      "questions": 12,
+      "domains": 6,
+      "fields_per_question": 6,
+      "gold_sha256": "70aa45abbce2551f73adf8f97ac0bdd99e6cfa3730162239f6bb5981f9d8ab63",
+      "candidate_fully_correct": 10,
+      "baseline_fully_correct": 8,
+      "candidate_fact_accuracy": 0.875,
+      "baseline_fact_accuracy": 0.6666666666666666,
+      "candidate_runtime_errors": 1,
+      "baseline_runtime_errors": 4,
+      "paired_both_successful": 8,
+      "paired_semantic_difference": "NONE_MEASURED_ON_8_PAIRED_QUESTIONS",
+      "score_is_datascrip_semantic_accuracy": false,
+      "human_independent_gold_review": false,
+      "reason_for_score_delta": "TRANSPORT_ERRORS_CONFOUND",
+      "cohort": "new_synthetic_now_regression",
+      "report": "reports/datascrip/aq/INDEPENDENT_NEW_QUESTION_SEMANTIC_EVALUATION_20261231.md",
+      "untouched_real_nav_status": "NOT_MEASURED",
+      "original_datascrip_source_sent_external": false
+    },
+    "semantic_accuracy": "NOT_MEASURED_ON_REAL_NAV",
+    "untouched_holdout_status": "NOT_ACCEPTED"
   }
 }

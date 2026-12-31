@@ -2983,6 +2983,11 @@
     "p0_p6_remote_dynamic_status": "SOURCE_BOUND_DISPATCH_FOUND_RECORD_FIELD_ORIGIN_NOT_VERIFIED_ON_OLD_STAGING_IMAGE",
     "p0_p6_semantic_accuracy": "NOT_MEASURED",
     "p0_p6_report": "reports/datascrip/aq/P0_P6_NONREGRESSION_20261231.md",
-    "staging_promotion": false
+    "staging_promotion": false,
+    "p0_p6_gemini_no_regression_run_id": 52876057327,
+    "p0_p6_gemini_calls": 3,
+    "p0_p6_gemini_regression_passed": 4,
+    "p0_p6_gemini_semantic_accuracy": "NOT_INDEPENDENTLY_SCORED",
+    "p0_p6_gemini_private_datascrip_sent": false
   }
 }

@@ -1,4 +1,4 @@
-request: compare real NAV history SQLite size after contentless FTS deduplication and verify private S3 SHA readback MCP
+request: validate pending-checkpoint implementation and actual source-SHA-bound S3 runtime install with MCP tools
 namespace: history/staging
 primary-activation: prohibited
-sequence: 3
+sequence: 4

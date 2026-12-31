@@ -34,6 +34,8 @@ def prepare_private_evidence(app: Path = Path("/app")) -> dict:
     receipt = verify(root)
     if receipt["status"] != "VERIFIED_PREBUILT_DATASCRIP_SOURCE_INDEX":
         raise RuntimeError("Private NAV evidence did not pass source integrity checks")
+    # Never inherit a stale source-history pointer across runtime starts.
+    os.environ.pop("NAV_HISTORY_DATABASE", None)
     history = {"status": "not_configured"}
     if os.environ.get("NAV_EVIDENCE_BUCKET_NAME"):
         try:
@@ -41,7 +43,7 @@ def prepare_private_evidence(app: Path = Path("/app")) -> dict:
             from nav_history.runtime_install import install_history
             history = install_history(_client(), os.environ["NAV_EVIDENCE_BUCKET_NAME"],
                                       root, receipt["source_sha256"])
-        except (OSError, ValueError, RuntimeError, KeyError, TypeError) as exc:
+        except Exception as exc:
             os.environ.pop("NAV_HISTORY_DATABASE", None)
             history = {"status": "rejected", "reason": type(exc).__name__}
     # Historical source is optional. Current source/graph remains independently

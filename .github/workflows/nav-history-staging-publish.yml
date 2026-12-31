@@ -1,0 +1,120 @@
+name: NAV History Private Staging Generation (manual)
+
+# Isolated private publication test. Never touches production or the primary
+# history/active.json pointer. Uses only the pinned split-object Datascrip ZIP.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/nav-source-history-20261231
+    paths:
+      - '.github/manual-triggers/nav-history-staging-publish.trigger'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nav-history-staging-publish-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  stage-private-history:
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 150
+    env:
+      PYTHONPATH: src:.
+      NAV_HISTORY_S3_PREFIX: history/staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Focused private evidence and NAV history regression
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tests -p test_nav_zip_history.py -v
+          python -m unittest discover -s tests -p test_nav_history_private_store.py -v
+          python -m unittest discover -s tests -p test_nav_history_runtime_install.py -v
+      - name: Index exact immutable split-object ZIP source baseline
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin datascrip
+          git update-ref refs/heads/nav-history-source FETCH_HEAD
+          git merge-base --is-ancestor 9eadb760223298fd619a389d4ef7b165328026da refs/heads/nav-history-source
+          python src/nav_history/zip_history.py \
+            --ref refs/heads/nav-history-source \
+            --baseline-commit 9eadb760223298fd619a389d4ef7b165328026da \
+            --zip-path data/input/datascrip/datascrip.zip \
+            --database output/nav_source_history.sqlite \
+            --report output/history_report.json
+      - name: Verify private generation schema and original source integrity
+        run: |
+          python - <<'PY'
+          import sqlite3
+          from pathlib import Path
+          from nav_history.private_store import verify_source_database
+          import subprocess
+          source_commit=subprocess.check_output(
+              ["git", "rev-parse", "refs/heads/nav-history-source"], text=True
+          ).strip()
+          manifest=verify_source_database(Path("output/nav_source_history.sqlite"), source_commit)
+          with sqlite3.connect("output/nav_source_history.sqlite") as db:
+              object_count=db.execute("SELECT COUNT(*) FROM snapshot_objects").fetchone()[0]
+              assert object_count>0
+              source_count=db.execute("SELECT COUNT(*) FROM object_versions").fetchone()[0]
+              assert source_count>0
+          print("STAGING_HISTORY_DATABASE_VERIFIED", manifest["snapshot_count"],
+                manifest["object_count"], manifest["database_size"])
+          PY
+      - name: Resolve Railway staging credentials inside ephemeral runner
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+          RAILWAY_PROJECT_ID: aef54bff-13b8-4e79-a3f2-71d13557010c
+          RAILWAY_ENVIRONMENT_ID: 8ed95478-c85a-4a7e-8665-2538d72eda3b
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN" || { echo "::error::Missing RAILWAY_STAGING_TOKEN"; exit 1; }
+          npm install -g @railway/cli
+          python -m pip install --disable-pip-version-check -q boto3
+          umask 077
+          railway bucket credentials \
+            --bucket 5ca5bdf0-5a5e-40e1-9c63-910140379457 \
+            --environment "$RAILWAY_ENVIRONMENT_ID" --json \
+            > "$RUNNER_TEMP/nav-history-staging-credentials.json"
+      - name: Publish only isolated staging history generation
+        run: |
+          set -euo pipefail
+          python -m nav_history.railway_bucket_bridge publish \
+            --credentials "$RUNNER_TEMP/nav-history-staging-credentials.json" \
+            --expected-bucket nav2015-private-evidence-djrjpe \
+            --database output/nav_source_history.sqlite \
+            --commit "$(git rev-parse refs/heads/nav-history-source)"
+      - name: Read back and prove source bytes + DB integrity
+        run: |
+          set -euo pipefail
+          python -m nav_history.railway_bucket_bridge restore \
+            --credentials "$RUNNER_TEMP/nav-history-staging-credentials.json" \
+            --expected-bucket nav2015-private-evidence-djrjpe \
+            --database output/history-staging-restored.sqlite
+          python - <<'PY'
+          import hashlib,sqlite3
+          from pathlib import Path
+          for path in ("output/nav_source_history.sqlite","output/history-staging-restored.sqlite"):
+              with sqlite3.connect(path) as db:
+                  assert db.execute("PRAGMA integrity_check").fetchone()[0]=="ok"
+          def sha(p):
+              h=hashlib.sha256()
+              with Path(p).open("rb") as f:
+                  while b:=f.read(1024*1024):
+                      h.update(b)
+              return h.hexdigest()
+          assert sha("output/nav_source_history.sqlite")==sha("output/history-staging-restored.sqlite")
+          print("STAGING_PRIVATE_HISTORY_READBACK_VERIFIED")
+          PY
+      - name: Cleanup private temporary credentials
+        if: always()
+        run: rm -f "$RUNNER_TEMP/nav-history-staging-credentials.json"

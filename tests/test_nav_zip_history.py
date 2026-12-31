@@ -188,6 +188,32 @@ class HistoryTests(unittest.TestCase):
             "SELECT COUNT(*) FROM snapshot_objects"
         ).fetchone()[0], 1)
 
+    def test_history_search_paginates_all_change_rows_and_scoped_fts(self):
+        with tempfile.TemporaryDirectory() as td:
+            path = Path(td) / "private.sqlite"
+            with sqlite3.connect(path) as db:
+                init_db(db)
+                first = archive(source(80, expression="ERROR('First');") + source(90))
+                second = archive(source(80, expression="ERROR('Second');") + source(90))
+                ingest_snapshot(db, "a"*40, None, "blob-a", first,
+                                "2026-01-01", "export", "baseline")
+                ingest_snapshot(db, "b"*40, "a"*40, "blob-b", second,
+                                "2026-01-02", "export", "changed")
+            with mock.patch.dict(os.environ, {"NAV_HISTORY_DATABASE": str(path)}):
+                first_page = search_history(object_key="Codeunit80", limit=1)
+                self.assertEqual(first_page["results"][0]["kind"], "modified")
+                self.assertTrue(first_page["truncated"])
+                self.assertEqual(first_page["next_offset"], 1)
+                second_page = search_history(object_key="Codeunit80",
+                                             limit=1, offset=1)
+                self.assertEqual(second_page["results"][0]["kind"], "baseline")
+                scoped = search_history(query="ERROR", object_key="Codeunit80",
+                                        limit=1, offset=1)
+                self.assertEqual(len(scoped["source_hits"]), 1)
+                self.assertEqual(scoped["source_hits"][0]["object_key"], "Codeunit80")
+                self.assertEqual(search_history(offset=-1)["error"]["code"],
+                                 "NAV_HISTORY_ARGUMENT")
+
     def test_original_source_is_stored_by_content_hash(self):
         a = archive(source(80))
         ingest_snapshot(self.db, "a", None, "blob", a, "2026-01-01", "export", "baseline")

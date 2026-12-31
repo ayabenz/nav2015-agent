@@ -1,5 +1,4 @@
-request: verify Railway staging private history bucket authentication read-only
-bucket-environment: staging
-no-source-upload: true
+request: retry read-only Railway staging bucket verification
+fix: supported railway link flags
 no-deployment: true
-sequence: 1
+sequence: 2

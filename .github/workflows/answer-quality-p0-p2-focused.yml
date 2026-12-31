@@ -18,6 +18,48 @@ on:
 permissions:
   contents: read
 jobs:
+  independent-baseline-ab:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[aq-baseline-ab]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Load immutable P9-P11 MCP baseline without branch modification
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 9fbb45f496c519745dfe8b221c3444cfaae250db
+          git worktree add --detach "$RUNNER_TEMP/aq-baseline" 9fbb45f496c519745dfe8b221c3444cfaae250db
+          test "$(git -C "$RUNNER_TEMP/aq-baseline" rev-parse HEAD)" = 9fbb45f496c519745dfe8b221c3444cfaae250db
+      - name: Install exact MCP + comparator dependencies
+        run: python -m pip install --disable-pip-version-check pytest cryptography 'mcp==2.3.0'
+      - name: Check same previously sealed deterministic oracle and candidate transport
+        env:
+          PYTHONPATH: 'src:.'
+        run: python -m pytest -q tests/test_aq_independent_synthetic_answer_benchmark.py
+      - name: Compare locked baseline source on SAME twelve questions
+        env:
+          PYTHONPATH: 'src:.'
+          AQ_MCP_PYTHONPATH: ${{ runner.temp }}/aq-baseline/src:.
+          AQ_MCP_REVISION: 9fbb45f496c519745dfe8b221c3444cfaae250db
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TEST_MODEL: gemini-3.5-flash-lite
+          AQ_BENCHMARK_COUNT: '12'
+          AQ_BENCHMARK_REPORT: aq-baseline-independent-synthetic.json
+        run: python scripts/workflows/aq_independent_synthetic_answer_benchmark.py
+      - name: Archive independently scored baseline without source
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: aq-independent-baseline-${{ github.run_id }}
+          path: aq-baseline-independent-synthetic.json
+          if-no-files-found: warn
+          retention-days: 30
   independent-new-answer-eval:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[aq-independent]') }}
     runs-on: ubuntu-latest
@@ -161,7 +203,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   focused:
-    if: ${{ !contains(github.event.head_commit.message, '[gemini-live]') && !contains(github.event.head_commit.message, '[gemini-explain]') && !contains(github.event.head_commit.message, '[p0-p6-remote]') && !contains(github.event.head_commit.message, '[aq-independent]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[gemini-live]') && !contains(github.event.head_commit.message, '[gemini-explain]') && !contains(github.event.head_commit.message, '[p0-p6-remote]') && !contains(github.event.head_commit.message, '[aq-independent]') && !contains(github.event.head_commit.message, '[aq-baseline-ab]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

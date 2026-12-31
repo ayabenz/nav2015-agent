@@ -419,11 +419,21 @@ async def run() -> dict:
     from mcp.client.stdio import stdio_client
     from tests.test_agent import _indexes
 
+    scenario_set = os.environ.get("AQ_BENCHMARK_SCENARIO_SET", "development")
+    if scenario_set == "sealed_holdout_v1":
+        from aq_sealed_source_holdout_v1 import SEALED_HOLDOUT_SCENARIOS
+        scenarios = SEALED_HOLDOUT_SCENARIOS
+        index_offset = 100
+    elif scenario_set == "development":
+        scenarios = SCENARIOS
+        index_offset = 0
+    else:
+        raise ValueError("Unknown frozen scenario set")
     count = int(os.environ.get("AQ_BENCHMARK_COUNT", "12"))
-    if count < 1 or count > len(SCENARIOS):
-        raise ValueError("Count must be 1..12")
-    fixture_rows = [source_and_gold(i + 1, row)
-                    for i, row in enumerate(SCENARIOS[:count])]
+    if count < 1 or count > len(scenarios):
+        raise ValueError("Count outside scenario bank")
+    fixture_rows = [source_and_gold(index_offset + i + 1, row)
+                    for i, row in enumerate(scenarios[:count])]
     gold = [row[1] for row in fixture_rows]
     gold_digest = hashlib.sha256(json.dumps(
         gold, sort_keys=True, ensure_ascii=False,
@@ -494,7 +504,9 @@ async def run() -> dict:
     fully_correct = sum(x["fully_correct"] for x in outcomes)
     return {
         "benchmark": "fresh_synthetic_original_cal_source_independent_exact_oracle_v1",
-        "cohort": "new_synthetic_source_not_datascrip_untouched_holdout",
+        "cohort": ("untouched_synthetic_holdout_v1"
+                   if scenario_set == "sealed_holdout_v1"
+                   else "known_synthetic_development_regression"),
         "candidate_model": os.environ.get("GEMINI_TEST_MODEL"),
         "candidate_commit": os.environ.get("GITHUB_SHA"),
         "mcp_revision": os.environ.get("AQ_MCP_REVISION", "current_checkout"),

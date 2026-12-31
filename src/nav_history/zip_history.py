@@ -34,7 +34,8 @@ CREATE TABLE IF NOT EXISTS object_versions(
  source_sha256 TEXT PRIMARY KEY, object_type TEXT NOT NULL, object_id INTEGER NOT NULL,
  code_sha256 TEXT NOT NULL, metadata_json TEXT NOT NULL,
  procedures_json TEXT NOT NULL, operations_json TEXT NOT NULL,
- procedure_map_json TEXT NOT NULL, field_map_json TEXT NOT NULL);
+ procedure_map_json TEXT NOT NULL, field_map_json TEXT NOT NULL,
+ source_data BLOB NOT NULL);
 CREATE TABLE IF NOT EXISTS snapshot_objects(
  commit_sha TEXT NOT NULL, object_key TEXT NOT NULL, source_sha256 TEXT NOT NULL,
  PRIMARY KEY(commit_sha, object_key),
@@ -96,7 +97,7 @@ def extract(zip_bytes: bytes) -> dict[str, dict]:
         encoded = body.encode("utf-8", "surrogateescape")
         results[key] = {
             "type": obj_type, "id": object_id,
-            "source_sha256": sha256(encoded),
+            "source_sha256": sha256(encoded), "source_data": encoded,
             "code_sha256": sha256(canonical_code(body).encode("utf-8", "surrogateescape")),
             "metadata": meta, "procedures": procedures,
             "operations": operations, "dynamic_calls": calls,
@@ -201,13 +202,14 @@ def ingest_snapshot(db: sqlite3.Connection, commit: str, parent: str | None,
         for key, record in objects.items():
             digest = record["source_sha256"]
             db.execute(
-                "INSERT OR IGNORE INTO object_versions VALUES(?,?,?,?,?,?,?,?,?)",
+                "INSERT OR IGNORE INTO object_versions VALUES(?,?,?,?,?,?,?,?,?,?)",
                 (digest, record["type"], record["id"], record["code_sha256"],
                  json.dumps(record["metadata"], sort_keys=True),
                  json.dumps(record["procedures"]),
                  json.dumps(record["operations"]),
                  json.dumps(record["procedure_map"], sort_keys=True),
-                 json.dumps(record["field_map"], sort_keys=True))
+                 json.dumps(record["field_map"], sort_keys=True),
+                 record["source_data"])
             )
             db.execute("INSERT INTO snapshot_objects VALUES(?,?,?)", (commit, key, digest))
             if key in old_map and old_map[key] != digest:

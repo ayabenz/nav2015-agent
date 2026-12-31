@@ -64,6 +64,31 @@ def synthetic_tool(name: str, args: dict) -> dict:
     raise ValueError("undeclared tool")
 
 
+class GeminiTransportError(RuntimeError):
+    """Source-free, non-secret Gemini failure receipt for offline diagnosis."""
+
+    def __init__(self, code: str, *, http_status: int | None = None,
+                 attempts: int = 1, retryable: bool = False):
+        self.code = code
+        self.http_status = http_status
+        self.attempts = attempts
+        self.retryable = retryable
+        super().__init__(code)
+
+
+def _safe_retry_delay(response_headers, attempt: int) -> float:
+    """Respect numeric Retry-After, but never hold a runner indefinitely."""
+    raw = (response_headers.get("Retry-After")
+           if response_headers is not None else None)
+    try:
+        seconds = float(raw)
+        if not (0 <= seconds <= 45):
+            raise ValueError("invalid header")
+        return seconds
+    except (ValueError, TypeError):
+        return min(2.0 * (2 ** attempt), 16.0)
+
+
 def generate(contents: list, api_key: str, *, declarations: list | None = None,
              system_instruction: str | None = None) -> dict:
     if not MODEL or any(c not in MODEL_ALLOWED for c in MODEL) or len(MODEL) > 90:
@@ -82,20 +107,35 @@ def generate(contents: list, api_key: str, *, declarations: list | None = None,
                       headers={"Content-Type": "application/json",
                                "x-goog-api-key": api_key},
                       method="POST")
-    for attempt in range(3):
+    max_attempts = 5
+    for attempt in range(max_attempts):
         try:
             with urlopen(request, timeout=22) as response:
                 return json.load(response)
         except HTTPError as error:
-            # Do not print response bodies: they can include request data.
-            # Google recommends bounded backoff for transient 503/429.
-            if error.code in (429, 503) and attempt < 2:
-                time.sleep(1.5 * (2 ** attempt))
+            # Never read/print provider response bodies: they can reflect
+            # proprietary prompts. Status + bounded retry count are sufficient
+            # to distinguish quota pressure from semantic/tool failures.
+            retryable = error.code in (429, 500, 502, 503, 504)
+            if retryable and attempt + 1 < max_attempts:
+                time.sleep(_safe_retry_delay(error.headers, attempt))
                 continue
-            raise RuntimeError(f"Gemini API request rejected (HTTP {error.code})") from None
+            code = ("GEMINI_RATE_LIMIT_EXHAUSTED" if error.code == 429
+                    else "GEMINI_TRANSIENT_HTTP_EXHAUSTED" if retryable
+                    else "GEMINI_HTTP_REJECTED")
+            raise GeminiTransportError(
+                code, http_status=error.code, attempts=attempt + 1,
+                retryable=retryable) from None
         except (URLError, TimeoutError):
-            raise RuntimeError("Gemini API connectivity failed") from None
-    raise RuntimeError("Gemini generation unavailable after bounded retries")
+            if attempt + 1 < max_attempts:
+                time.sleep(_safe_retry_delay(None, attempt))
+                continue
+            raise GeminiTransportError(
+                "GEMINI_CONNECTIVITY_EXHAUSTED",
+                attempts=attempt + 1, retryable=True) from None
+    raise GeminiTransportError(
+        "GEMINI_RETRIES_EXHAUSTED", attempts=max_attempts,
+        retryable=True)
 
 
 def run() -> dict:

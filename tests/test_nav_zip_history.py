@@ -70,6 +70,14 @@ class HistoryTests(unittest.TestCase):
             ingest_snapshot(self.db, "bad", None, "blob", a, "2026-01-01", "export", "bad")
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM snapshots").fetchone()[0], 0)
 
+    def test_stream_combined_source_larger_than_single_object_limit(self):
+        import src.nav_history.zip_history as history
+        data = archive(source(80) + source(90) + source(91))
+        individual = len(source(80))
+        with mock.patch.object(history, "MAX_MEMBER", individual + 10):
+            obj = history.extract(data)
+        self.assertEqual(set(obj), {"Codeunit80", "Codeunit90", "Codeunit91"})
+
     def test_duplicate_object_rejected(self):
         with self.assertRaisesRegex(ValueError, "Duplicate object"):
             extract(archive(source(80) + source(80)))

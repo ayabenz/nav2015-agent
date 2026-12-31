@@ -20,6 +20,7 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gemini_mcp_synthetic_smoke import generate, GeminiTransportError
+from nav_ai.analysis.source_claim_verification import attest_structured_source_claims
 
 FIELDS = ("origin", "call_guard", "by_reference", "error_guard",
           "callee_assignment", "runtime_executed")
@@ -199,7 +200,9 @@ def tool_result(name, raw: dict) -> dict:
         return {"status": raw.get("status"), "source":
                 str(payload.get("source") or payload.get("procedure_source")
                     or payload.get("raw") or "")[:8500],
-                "source_sha256": payload.get("source_sha256")}
+                "source_sha256": payload.get("source_sha256"),
+                "truncated": payload.get("truncated", True),
+                "source_line_start": payload.get("line_start")}
     evidence = payload.get("source_lineage_explanation") or {}
     return {"status": raw.get("status"), "formal_parameters":
             evidence.get("formal_parameters", []),
@@ -231,7 +234,10 @@ class BenchmarkStageError(RuntimeError):
         super().__init__(f"{stage}:{reason}")
 
 
-async def investigate(session, gold: dict, api_key: str) -> dict:
+async def investigate(
+    session, gold: dict, api_key: str, *,
+    require_source_attestation: bool = True,
+) -> dict:
     targets = {gold["caller"].replace(" ", ""),
                gold["callee"].replace(" ", "")}
     request = (
@@ -252,7 +258,10 @@ async def investigate(session, gold: dict, api_key: str) -> dict:
     answer_format = "none"
     format_recovery_attempted = False
     model_finish_reasons = []
-    for _ in range(7):
+    source_receipts = {}
+    attestation = {"accepted": False, "reasons": ["NOT_YET_EVALUATED"]}
+    attestation_retries = 0
+    for _ in range(11):
         try:
             response = generate(
                 messages, api_key, declarations=DECLARATIONS,
@@ -288,6 +297,33 @@ async def investigate(session, gold: dict, api_key: str) -> dict:
             answer = parse_structured_answer(terminal[0].get("args"))
             answer_format = ("structured_function_call" if answer
                              else "invalid_structured_result")
+            if answer and require_source_attestation:
+                attestation = attest_structured_source_claims(
+                    answer, source_receipts)
+                if not attestation["accepted"] and attestation_retries < 2:
+                    attestation_retries += 1
+                    # Reviewer does not supply the expected answer. It
+                    # explains only missing original source or unsupported
+                    # source statements, leaving AI in control of next tools.
+                    messages.append({"role": "user", "parts": [{
+                        "functionResponse": {
+                            "name": ANSWER_TOOL,
+                            "response": {
+                                "accepted": False,
+                                "source_review": {
+                                    "reasons": attestation["reasons"],
+                                    "runtime_verified": False,
+                                },
+                                "instruction": (
+                                    "Continue source-backed investigation. "
+                                    "Reinspect missing original caller/callee "
+                                    "source and verify each unsupported claim. "
+                                    "Do not infer the expected values."),
+                            },
+                        },
+                    }]})
+                    answer = {}
+                    continue
             break
         if not calls:
             text = "\n".join(str(p.get("text", "")) for p in parts)
@@ -318,6 +354,12 @@ async def investigate(session, gold: dict, api_key: str) -> dict:
                         tool_calls=len(tool_calls)) from None
                 if output.get("status") != "error":
                     visited.add(target)
+                    if name == "read_nav_procedure_cal_source":
+                        role = ("caller" if target ==
+                                gold["caller"].replace(" ", "") else "callee")
+                        # Original-source SHA and truncation remain part of
+                        # provenance; no model-derived content is authoritative.
+                        source_receipts[role] = output
             tool_calls.append({"tool": name, "success": output.get("status") != "error"})
             replies.append({"functionResponse": {
                 "name": name, "response": {"result": output}}})
@@ -361,7 +403,12 @@ async def investigate(session, gold: dict, api_key: str) -> dict:
             sum(x["success"] for x in tool_calls), "parseable": bool(answer),
             "answer_format": answer_format,
             "format_recovery_attempted": format_recovery_attempted,
-            "model_finish_reasons": model_finish_reasons}
+            "model_finish_reasons": model_finish_reasons,
+            "source_attestation_passed": (
+                attestation["accepted"] if require_source_attestation else None),
+            "source_attestation_retries": attestation_retries,
+            "source_attestation_reasons": attestation["reasons"],
+            "original_source_roles_attested": sorted(source_receipts)}
 
 
 async def run() -> dict:
@@ -412,7 +459,15 @@ async def run() -> dict:
                                      "format_recovery_attempted": answer[
                                          "format_recovery_attempted"],
                                      "model_finish_reasons": answer[
-                                         "model_finish_reasons"]})
+                                         "model_finish_reasons"],
+                                     "source_attestation_passed": answer[
+                                         "source_attestation_passed"],
+                                     "source_attestation_retries": answer[
+                                         "source_attestation_retries"],
+                                     "source_attestation_reasons": answer[
+                                         "source_attestation_reasons"],
+                                     "original_source_roles_attested": answer[
+                                         "original_source_roles_attested"]})
                 except (ValueError, RuntimeError, OSError, TimeoutError) as exc:
                     stage = (exc.stage if isinstance(exc, BenchmarkStageError)
                              else "runner_or_unclassified")
@@ -451,6 +506,10 @@ async def run() -> dict:
         "question_level_accuracy": fully_correct / count,
         "factual_field_accuracy": total_correct / (count * len(FIELDS)),
         "investigated_both_procedures": sum(x["visited_both"] for x in outcomes),
+        "original_source_attested_answers": sum(
+            x.get("source_attestation_passed") is True for x in outcomes),
+        "total_source_review_retries": sum(
+            x.get("source_attestation_retries", 0) for x in outcomes),
         "failure_counts_by_stage": {
             stage: sum(row.get("failure_stage") == stage for row in outcomes)
             for stage in sorted({row["failure_stage"] for row in outcomes

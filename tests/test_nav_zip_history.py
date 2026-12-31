@@ -159,6 +159,35 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(read_historical_source("bad", "Codeunit80")["error"]["code"],
                          "NAV_HISTORY_ARGUMENT")
 
+    def test_existing_duplicated_fts_is_migrated_without_losing_source(self):
+        ingest_snapshot(self.db, "a", None, "blob", archive(source(80)),
+                        "2026-01-01", "export", "baseline")
+        row = self.db.execute(
+            "SELECT source_sha256,source_data FROM object_versions"
+        ).fetchone()
+        self.db.execute("DROP TABLE history_source_fts")
+        self.db.execute("DROP TABLE history_fts_sources")
+        self.db.execute("""CREATE VIRTUAL TABLE history_source_fts USING fts5(
+                           object_key,source_sha256 UNINDEXED,body)""")
+        self.db.execute(
+            "INSERT INTO history_source_fts(object_key,source_sha256,body) VALUES(?,?,?)",
+            ("Codeunit80", row[0], row[1].decode("utf-8")),
+        )
+        init_db(self.db)
+        columns = {
+            r[1] for r in self.db.execute("PRAGMA table_info(history_source_fts)")
+        }
+        self.assertEqual(columns, {"body"})
+        joined = self.db.execute(
+            """SELECT m.object_key FROM history_source_fts f
+               JOIN history_fts_sources m ON m.rowid=f.rowid
+               WHERE history_source_fts MATCH 'ERROR'"""
+        ).fetchone()
+        self.assertEqual(joined, ("Codeunit80",))
+        self.assertEqual(self.db.execute(
+            "SELECT COUNT(*) FROM snapshot_objects"
+        ).fetchone()[0], 1)
+
     def test_original_source_is_stored_by_content_hash(self):
         a = archive(source(80))
         ingest_snapshot(self.db, "a", None, "blob", a, "2026-01-01", "export", "baseline")

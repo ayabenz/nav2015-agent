@@ -1,6 +1,8 @@
 request: build-ghcr-public-app-only-onnx
-scope: current P9-P11 MCP code only, no Datascrip sources, candidate SQLite, reports or private evidence
-private-evidence: mounted separately at runtime on Railway
-require: source-free privacy test, ONNX validation and RAM bound
+scope: P0-P6 latest code and P9-P11 retained, public MCP without source or SQLite
+baseline-focused-run: 52875835285
+baseline-gemini-run: 52876057327
+private-evidence: unchanged Railway staging volume and bucket
+require: source-free tests, model parity, 512MiB runtime, immutable digest, no automatic deployment
 requested-at: 2026-12-31
-sequence: 3
+sequence: 4

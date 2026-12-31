@@ -1,4 +1,5 @@
-request: P0-P6 focused strict 40 real NAV independent answer review gate, model neutral numeric contradictions and source proof, old baseline regression
-scope: source tests, immutable baseline parity; do not run all folder
+request: P0/P5 source discovery audit of 40 frozen natural-language questions on real Datascrip
+scope: authenticated read-only live staging MCP, aggregate-only provenance and retrieval latency; no answer gold and no source export
+not_an_answer_quality_acceptance: true
 requested-at: 2026-12-31
-sequence: 228
+sequence: 229

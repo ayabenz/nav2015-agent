@@ -1,5 +1,4 @@
-request: universal P0-P6 conservative CFG contradictions, immutable baseline source output and performance
-scope: source-statement, IF/ELSE numeric constraints, VAR and MCP tool contracts
-baseline-sha: c3785a7d1acce6b676da0efcd4823f17c3ebbca6
+request: P0-P6 focused strict 40 real NAV independent answer review gate, model neutral numeric contradictions and source proof, old baseline regression
+scope: source tests, immutable baseline parity; do not run all folder
 requested-at: 2026-12-31
-sequence: 227
+sequence: 228

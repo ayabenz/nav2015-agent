@@ -1,22 +1,82 @@
-## 2026-12-31 — Keputusan baseline sumber (terverifikasi)
+# NAV Source History P0–P21 — checkpoint terverifikasi 31 Desember 2026
 
-Pengguna menetapkan baseline HARUS `datascrip.zip` CURRENT yang sudah
-di-split per object. Baseline immutable saat branch dibuat:
-`9eadb760223298fd619a389d4ef7b165328026da` (HEAD `datascrip`).
-Dilarang membaca ulang ZIP dari commit sebelum baseline, termasuk export
-sebelum baseline. `original.zip` hanya opsi jika baseline utama
-tidak tersedia atau tidak layak, tidak digunakan sekarang.
+**Status keseluruhan: PARTIAL / NOT ACCEPTED.** Technical source-history staging
+telah teruji; full daily push → pembaruan SELURUH current evidence →
+authenticated Railway staging runtime → akurasi jawaban independen belum
+memenuhi acceptance. Source branch `datascrip`, production, OAuth, dan
+original evidence tidak dimodifikasi.
 
-Implementasi `index_history(... baseline_commit=...)` membaca baseline
-tersebut dan commit yang mengubah ZIP setelahnya. Workflow manual dipicu
-melalui `.github/manual-triggers/nav-zip-history.trigger`.
+## Baseline dan hasil E2E aktual
 
-**[Run #52958709028](https://github.com/ayabenz/nav2015-agent/actions/runs/52958709028):
-SUCCESS**: 11 focused tests lulus, ref sumber valid, baseline ZIP berhasil
-diindeks, 1 snapshot terindeks, SQLite integrity check lulus.
-Semantic impact masih false (structural-only); incremental updates setelah
-baseline, private storage, tool MCP, dan staging runtime belum dibuktikan.
-Status P0–P21: **PARTIAL / NOT ACCEPTED**.
+- Branch kerja: `feature/nav-source-history-20261231`.
+- Baseline immutable (snapshot pertama, bukan 4.696 object baru):
+  `9eadb760223298fd619a389d4ef7b165328026da`.
+- Original current split-per-object ZIP: **4.696 NAV object**; **1 snapshot**
+  pada baseline. Tidak membaca source dari commit sebelum baseline.
+- [GitHub staging #52964702399](https://github.com/ayabenz/nav2015-agent/actions/runs/52964702399)
+  SUCCESS: 26 indexed-source regression, 10 storage tests, 4 runtime tests;
+  S3 private `history/staging` write+readback, SHA/SQLite verified; **4
+  history tools dipanggil melalui MCP stdio** terhadap database yang dipulihkan.
+- Database awal 363.798.528 byte; optimized contentless FTS mengurangi ukuran
+  menjadi **194.314.240 byte (−46,6%)**.
+- [Optimized staging #52965258273](https://github.com/ayabenz/nav2015-agent/actions/runs/52965258273)
+  SUCCESS: 4.696 object, 1 snapshot, private S3 upload/readback, SQLite
+  integrity and four real MCP stdio tools. Tidak ada current MCP deployment.
+
+## P0–P21 status terperinci
+
+| Tahap | Status | Evidence dan pembatasan |
+|---|---|---|
+| P0 audit baseline | VERIFIED scoped | Original ZIP split object terindeks 4.696, SHA dan commit pin. |
+| P1 automatic push trigger | IMPLEMENTED / UNACTIVATED | Definisi workflow di feature branch; belum diterapkan di `datascrip`. |
+| P2 commit recovery | PARTIAL | First-parent blob transitions, S3 checkpoint dan idempotent replay ada; belum diuji beberapa ZIP nyata pasca-baseline. |
+| P3 ZIP source validation | VERIFIED scoped | Reject non-split/duplicate/corrupt, SHA identity, original source scanner. |
+| P4 historical object versions | VERIFIED scoped | Snapshot/object fingerprints, deleted source retained, original SHA. |
+| P5 modification timeline | VERIFIED scoped | NAV Date/Time/Modified/Version List dan Git metadata dibedakan. |
+| P6 semantic diff | PARTIAL | C/AL token changes vs formatting/comments; bukan semantic runtime correctness. |
+| P7 historical CFG | PARTIAL | Source-backed bounded CFG per changed procedure; unknown feasible path. |
+| P8 historical data flow | PARTIAL | Reuse bounded assignment flow; no full transitive runtime proof. |
+| P9 historical CALL graph | PARTIAL | Static calls and optional old/new graph closure; dynamic resolution incomplete. |
+| P10 change impact | PARTIAL | Conservative old+new reverse dependency graph; missing graph = full invalidation. |
+| P11 historical retrieval | PARTIAL | Original source FTS5 + metadata search; multilingual semantic embeddings absent. |
+| P12 incremental Hardened | OPEN | Belum re-integrasi Native SQLite/semantic source generation per new ZIP. |
+| P13 current evidence update | OPEN | Existing pipeline terpisah belum di-attest menjadi satu current generation. |
+| P14 historical SQLite | VERIFIED scoped | Immutable source hashes, contentless FTS, migration and SQLite integrity. |
+| P15 private publication | VERIFIED staging | S3 generation under `history/staging`, SHA readback, no source published publicly. |
+| P16 MCP runtime refresh | PARTIAL | Optional source-SHA matched installer + rollback; belum deployment Railway. |
+| P17 history MCP tools | VERIFIED local staging | Empat real MCP stdio tools dipanggil pada restored private DB. |
+| P18 recovery and rollback | PARTIAL | Corrupted download, source mismatch, CAS ancestry tested; post-baseline live failures untested. |
+| P19 change report | IMPLEMENTED / PARTIAL | Source-backed object and procedure report, no independently verified business effects. |
+| P20 independent answer quality | OPEN | Belum ada untouched real-NAV historical question cohort dan expected answers independen. |
+| P21 E2E acceptance | PARTIAL | Git source → private S3 → MCP stdio success; active Railway, production, runtime QA not verified. |
+
+## Keputusan keamanan dan data
+
+Repository public, source/SQLite proprietary. Jangan upload history SQLite
+sebagai GitHub public artifact atau ke GHCR public. Namespace staging
+`history/staging` terpisah dari `history/active.json` dan current source
+`nav2015/active.json`. Primary publication diberi gate
+`NAV_HISTORY_REQUIRE_CURRENT_SOURCE=1`: historical ZIP SHA harus sama dengan
+current evidence aktif sebelum pointer history dipublikasikan. Production tetap
+manual/disabled. Jangan menganggap static CALL edge atau git timestamp sebagai
+eksekusi NAV maupun tanggal deployment NAV.
+
+## Pekerjaan masih harus diselesaikan
+
+1. Generalized semantic and dependency impact lintas versi terhadap original
+   NAV source; bukan daftar object atau jawaban hardcoded.
+2. Private evidence pipeline untuk current NAV source, source semantic vectors,
+   Native SQLite, depgraph dan history harus satu source generation dan
+   diuji sebelum current MCP activation.
+3. Uji real push dari ZIP **baru setelah baseline**: no skipped commits,
+   actual changed procedure/field/source, fail-retry and checkpoint restore.
+4. Railway staging image baru dan authenticated MCP HTTP E2E dengan source
+   SHA attestation + rollback, tanpa mengubah production.
+5. Independent untouched NAV history questions beserta expected answers source
+   verified, semantic/causal accuracy, unsupported claims, abstention and
+   performance; threshold ditetapkan sebelum observasi.
+6. Setelah semua acceptance terpenuhi, definisi trigger push dapat dipromosikan
+   ke `datascrip` hanya dengan otorisasi branch eksplisit.
 
 ---
 

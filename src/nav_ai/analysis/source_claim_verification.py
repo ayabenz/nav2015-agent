@@ -297,6 +297,45 @@ def attest_structured_source_claims(
                 callee_role=callee_role)}
 
 
+def _guarded_source_call(
+    source: str, condition: str, statement: str,
+) -> bool:
+    """Conservative CFG association: call inside IF true branch, not execution."""
+    from .control_flow import analyze_control_flow
+
+    text = _mask_comments_and_literals(_without_line_numbers(source))
+    begin = re.search(r"\bBEGIN\b", text, re.I)
+    if begin:
+        text = text[begin.start():]
+    cfg = analyze_control_flow(text)
+    if cfg.get("diagnostics"):
+        return False
+    goal_guard, goal_call = _canonical(condition), _canonical(statement).rstrip(";")
+
+    def walk(node: Any, active: tuple[str, ...] = ()) -> bool:
+        if not isinstance(node, dict):
+            return False
+        kind = node.get("type")
+        if kind == "if":
+            guard = _canonical(str(node.get("condition") or ""))
+            return (walk(node.get("true_branch"), active + (guard,))
+                    or walk(node.get("false_branch"), active))
+        if kind == "case":
+            for arm in node.get("arms") or []:
+                if walk(arm.get("body"), active):
+                    return True
+            return walk(node.get("default"), active)
+        if kind == "block":
+            return any(walk(child, active)
+                       for child in node.get("children") or [])
+        if kind == "statement":
+            source_stmt = _canonical(str(node.get("source") or "")).rstrip(";")
+            return goal_guard in active and source_stmt == goal_call
+        return False
+
+    return any(walk(node) for node in cfg.get("nodes") or [])
+
+
 def attest_procedure_source_statements(
     claims: list[dict[str, Any]],
     sources: Mapping[str, Mapping[str, Any]],
@@ -313,7 +352,8 @@ def attest_procedure_source_statements(
     if type(claims) is not list or not 1 <= len(claims) <= max_claims:
         raise ValueError("source_claims must contain 1..16 claims")
     result = []
-    kinds = {"assignment", "if_condition", "formal_by_reference"}
+    kinds = {"assignment", "if_condition", "formal_by_reference",
+             "guarded_call", "var_assignment"}
     for position, claim in enumerate(claims):
         if not isinstance(claim, dict):
             raise ValueError("Each source claim must be an object")
@@ -343,8 +383,18 @@ def attest_procedure_source_statements(
             matches = expected in _assignment_statements(source_text)
         elif kind == "if_condition":
             matches = expected in _if_expressions(source_text)
-        else:
+        elif kind == "formal_by_reference":
             matches = expected in _formal_var_names(source_text)
+        elif kind == "var_assignment":
+            target_name = expected.split(":=", 1)[0]
+            matches = (":=" in expected
+                       and target_name in _formal_var_names(source_text)
+                       and expected in _assignment_statements(source_text))
+        else:
+            guard = claim.get("condition")
+            if not isinstance(guard, str) or not 0 < len(guard) <= 240:
+                raise ValueError("guarded_call requires a bounded condition")
+            matches = _guarded_source_call(source_text, guard, expression)
         outcome.update({
             "status": ("VerifiedSourceStatement" if matches else "Unknown"),
             "reason": ("original_source_statement_attested" if matches
@@ -352,6 +402,11 @@ def attest_procedure_source_statements(
             "source_attested": matches,
             "source_sha256": source["source_sha256"],
             "source_citation": source.get("source_citation"),
+            "guarded_call_possible": bool(matches and kind == "guarded_call"),
+            "by_reference_mutation_possible": bool(
+                matches and kind == "var_assignment"),
+            "reaching_definition_verified": False,
+            "downstream_data_mutation_verified": False,
         })
         result.append(outcome)
     return {

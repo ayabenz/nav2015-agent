@@ -102,7 +102,7 @@ def extract(zip_bytes: bytes) -> dict[str, dict]:
             "metadata": meta, "procedures": procedures,
             "operations": operations, "dynamic_calls": calls,
             "procedure_map": symbol_sections(body),
-            "field_map": field_declarations(body),
+            "field_map": field_declarations(body, obj_type),
         }
 
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as archive:

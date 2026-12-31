@@ -46,7 +46,7 @@ def test_structured_function_result_is_not_mcp_tool_call(monkeypatch):
         seen.append(kwargs)
         return candidate([terminal(EXPECTED)])
     monkeypatch.setattr(benchmark, "generate", generate)
-    result = asyncio.run(benchmark.investigate(None, GOLD, "key"))
+    result = asyncio.run(benchmark.investigate(None, GOLD, "key", require_source_attestation=False))
     assert result["answer"] == EXPECTED
     assert result["answer_format"] == "structured_function_call"
     assert result["tool_calls"] == 0
@@ -65,7 +65,7 @@ def test_invalid_free_text_gets_one_structured_format_recovery_without_gold(monk
         prompts.append(kwargs)
         return next(responses)
     monkeypatch.setattr(benchmark, "generate", generate)
-    result = asyncio.run(benchmark.investigate(None, GOLD, "key"))
+    result = asyncio.run(benchmark.investigate(None, GOLD, "key", require_source_attestation=False))
     assert result["answer"] == EXPECTED
     assert result["answer_format"] == "recovered_structured_function_call"
     assert result["format_recovery_attempted"] is True
@@ -80,7 +80,7 @@ def test_invalid_recovery_fails_closed_and_is_not_filled_from_gold(monkeypatch):
         candidate([terminal({"origin": "Input"})]),
     ])
     monkeypatch.setattr(benchmark, "generate", lambda *_a, **_kw: next(responses))
-    result = asyncio.run(benchmark.investigate(None, GOLD, "key"))
+    result = asyncio.run(benchmark.investigate(None, GOLD, "key", require_source_attestation=False))
     assert result["answer"] == {}
     assert not result["parseable"]
     assert benchmark.grade(result["answer"], EXPECTED)["correct_fields"] == 0
@@ -90,7 +90,7 @@ def test_bad_final_function_type_does_not_fake_semantic_success(monkeypatch):
     invalid = {**EXPECTED, "runtime_executed": "false"}
     responses = iter([candidate([terminal(invalid)]), candidate([terminal(invalid)])])
     monkeypatch.setattr(benchmark, "generate", lambda *_a, **_kw: next(responses))
-    result = asyncio.run(benchmark.investigate(None, GOLD, "key"))
+    result = asyncio.run(benchmark.investigate(None, GOLD, "key", require_source_attestation=False))
     assert result["answer"] == {}
     assert result["format_recovery_attempted"]
     assert benchmark.grade(result["answer"], EXPECTED)["fully_correct"] is False
@@ -104,4 +104,4 @@ def test_unrelated_model_calls_and_terminal_result_mixed_are_rejected(monkeypatc
     ])
     monkeypatch.setattr(benchmark, "generate", lambda *_a, **_kw: reply)
     with pytest.raises(benchmark.BenchmarkStageError, match="MIXED_OR_DUPLICATE"):
-        asyncio.run(benchmark.investigate(None, GOLD, "key"))
+        asyncio.run(benchmark.investigate(None, GOLD, "key", require_source_attestation=False))

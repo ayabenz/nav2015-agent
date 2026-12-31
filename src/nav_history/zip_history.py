@@ -217,10 +217,14 @@ def ingest_snapshot(db: sqlite3.Connection, commit: str, parent: str | None,
         for key in sorted(added | removed | modified):
             before_record = get_version(db, old_map.get(key))
             after_record = get_version(db, objects[key]["source_sha256"]) if key in objects else None
-            kind = "added" if key in added else "removed" if key in removed else "modified"
+            kind = ("baseline" if parent is None else
+                    "added" if key in added else "removed" if key in removed else "modified")
             code_changed = not (before_record and after_record and
                                 before_record["code_sha256"] == after_record["code_sha256"])
-            semantic_status = "unverified_structural_change" if code_changed else "metadata_only"
+            semantic_status = (
+                "verified_initial_snapshot" if kind == "baseline" else
+                "unverified_structural_change" if code_changed else "metadata_only"
+            )
             db.execute("INSERT INTO changes VALUES(?,?,?,?,?,?,?)", (
                 commit, key, kind, old_map.get(key),
                 objects.get(key, {}).get("source_sha256"),

@@ -10,6 +10,7 @@ from unittest import mock
 
 from src.nav_history.zip_history import init_db, ingest_snapshot
 from src.nav_history.private_store import publish, restore
+from src.nav_history.railway_bucket_bridge import configure
 
 
 class NoSuchKey(Exception):
@@ -64,6 +65,28 @@ CODE
         ingest_snapshot(conn, self.sha, None, "gitblob", archive.getvalue(),
                         "2026-01-01", "export", "baseline")
         conn.close()
+
+    def test_railway_bridge_rejects_wrong_bucket_identity(self):
+        credentials = Path(self.temp.name) / "bucket.json"
+        credentials.write_text(json.dumps({
+            "endpoint": "https://object-store.example.invalid",
+            "region": "auto", "bucketName": "wrong", "urlStyle": "virtual",
+            "accessKeyId": "id", "secretAccessKey": "secret"
+        }))
+        with self.assertRaisesRegex(ValueError, "Unexpected Railway"):
+            configure(credentials, "expected-private-bucket")
+
+    def test_railway_bridge_accepts_only_expected_private_bucket(self):
+        credentials = Path(self.temp.name) / "bucket.json"
+        credentials.write_text(json.dumps({
+            "endpoint": "https://object-store.example.invalid",
+            "region": "auto", "bucketName": "expected-private-bucket",
+            "urlStyle": "virtual", "accessKeyId": "id", "secretAccessKey": "secret"
+        }))
+        with mock.patch.dict("os.environ", {}, clear=True):
+            configure(credentials, "expected-private-bucket")
+            self.assertEqual(__import__("os").environ["NAV_HISTORY_S3_BUCKET"],
+                             "expected-private-bucket")
 
     def test_publish_then_restore_verified_immutable_generation(self):
         fake = FakeS3()

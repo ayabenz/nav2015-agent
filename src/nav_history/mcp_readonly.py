@@ -76,13 +76,15 @@ def search_history(query: str = "", object_key: str = "", limit: int = 20,
                 literal = (text.replace("!", "!!").replace("%", "!%")
                            .replace("_", "!_"))
                 where += (" AND (c.object_key LIKE ? ESCAPE '!' OR "
-                          "c.details_json LIKE ? ESCAPE '!')")
-                args.extend(["%" + literal + "%", "%" + literal + "%"])
+                          "c.details_json LIKE ? ESCAPE '!' OR "
+                          "v.metadata_json LIKE ? ESCAPE '!')")
+                args.extend(["%" + literal + "%"] * 3)
             rows = conn.execute(
                 """SELECT c.commit_sha,c.object_key,c.kind,c.old_sha256,
                           c.new_sha256,c.semantic_status,c.details_json,
                           s.commit_time,s.author,s.message
                      FROM changes c JOIN snapshots s ON s.commit_sha=c.commit_sha
+                     LEFT JOIN object_versions v ON v.source_sha256=c.new_sha256
                  """ + where + " ORDER BY s.rowid DESC,c.object_key LIMIT ? OFFSET ?",
                 (*args, limit + 1, offset),
             ).fetchall()

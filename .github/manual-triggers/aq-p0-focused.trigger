@@ -1,5 +1,7 @@
 request: aq-p0-focused
-scope: bounded Gemini terminal typed function output and JSON-format-only recovery with unchanged independent gold and source controls
-cohort: development regression
+scope: replay 12 prior synthetic regression questions with Gemini actual MCP and typed terminal function response; independent source oracle unchanged
+old-comparable-score-run: 52880419878
+unseen-holdout: false
+source-Datascrip-exfiltration: false
 requested-at: 2026-12-31
-sequence: 213
+sequence: 214

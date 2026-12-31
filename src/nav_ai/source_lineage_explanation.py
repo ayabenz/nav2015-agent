@@ -60,7 +60,17 @@ def explain_nav_procedure_lineage(
         raise ValueError("Invalid bounded source variable/field symbol")
     if not 0 <= max_calls <= _LIMIT:
         raise ValueError("Invalid maximum source CALL budget")
-    source = _resolve_object(Path(data_dir), company, target)
+    # Per-investigation memoization only: no cross-generation shared cache.
+    # Object identity is resolved once against this invocation's private root.
+    resolved_sources = {}
+    def resolve(identity: str):
+        canonical = canonical_nav_identity(identity)
+        if canonical not in resolved_sources:
+            resolved_sources[canonical] = _resolve_object(
+                Path(data_dir), company, canonical)
+        return resolved_sources[canonical]
+
+    source = resolve(target)
     obj, proc_name = target.split(".", 1)
     procedures = [p for p in source["parsed"]["procedures"]
                   if p["name"].casefold() == proc_name.casefold()]
@@ -105,6 +115,8 @@ def explain_nav_procedure_lineage(
     original_calls = list(_calls(proc["raw"]))
     calls = []
     unresolved = []
+    callee_analyses = {}
+    callee_cache_hits = 0
     for match, args in original_calls[:max_calls]:
         receiver = match.group("receiver").strip('"')
         callee = match.group("procedure").strip('"')
@@ -127,7 +139,7 @@ def explain_nav_procedure_lineage(
                 "status": "Unknown"}
         if resolved_obj:
             try:
-                callee_source = _resolve_object(Path(data_dir), company, resolved_obj)
+                callee_source = resolve(resolved_obj)
                 exact = [p for p in callee_source["parsed"]["procedures"]
                          if p["name"].casefold() == callee.casefold()]
                 if len(exact) == 1:
@@ -152,20 +164,29 @@ def explain_nav_procedure_lineage(
                         # Explain what the source-bound callee *may* do, not
                         # merely its name. Reuse the same CFG/data-flow/causal
                         # engine as the direct procedure analysis.
-                        callee_cfg = analyze_control_flow(
-                            exact[0]["raw"], procedure=callee,
-                            source_file=callee_source["source_file"],
-                            line_offset=item["callee_line_start"] - 1)
-                        callee_flow = analyze_assignment_flow(
-                            callee_cfg["nodes"],
-                            source_file=callee_source["source_file"],
-                            max_path_states=32)
-                        callee_effects = summarize_static_causal_evidence(
-                            callee_flow,
-                            source_file=callee_source["source_file"],
-                            source_sha256=callee_source["source_sha256"],
-                            cfg_diagnostics=callee_cfg["diagnostics"],
-                            max_chains=12)
+                        cache_key = (item["candidate_target"],
+                                     callee_source["source_sha256"])
+                        if cache_key not in callee_analyses:
+                            callee_cfg = analyze_control_flow(
+                                exact[0]["raw"], procedure=callee,
+                                source_file=callee_source["source_file"],
+                                line_offset=item["callee_line_start"] - 1)
+                            callee_flow = analyze_assignment_flow(
+                                callee_cfg["nodes"],
+                                source_file=callee_source["source_file"],
+                                max_path_states=32)
+                            callee_effects = summarize_static_causal_evidence(
+                                callee_flow,
+                                source_file=callee_source["source_file"],
+                                source_sha256=callee_source["source_sha256"],
+                                cfg_diagnostics=callee_cfg["diagnostics"],
+                                max_chains=12)
+                            callee_analyses[cache_key] = (
+                                callee_cfg, callee_flow, callee_effects)
+                        else:
+                            callee_cache_hits += 1
+                        callee_cfg, callee_flow, callee_effects = (
+                            callee_analyses[cache_key])
                         item["callee_possible_effects"] = callee_effects["chains"][:6]
                         item["callee_effects_total"] = callee_effects[
                             "total_effect_candidates"]
@@ -173,6 +194,31 @@ def explain_nav_procedure_lineage(
                             callee_effects["total_effect_candidates"] > 6)
                         item["callee_formal_parameters"] = exact[0].get(
                             "parameters", [])
+                        # A callee assignment to a by-reference formal is a
+                        # *possible* mutation reaching the caller. Guards and
+                        # early termination are preserved, never assumed feasible.
+                        bound_var_names = {
+                            str(arg.get("parameter", "")).casefold()
+                            for arg in item["binding"]
+                            if arg.get("by_reference") is True
+                        }
+                        var_candidates = [
+                            {"formal_parameter": event.get("target"),
+                             "expression": event.get("expression"),
+                             "line": event.get("line"),
+                             "path": event.get("path", []),
+                             "status": "Possible",
+                             "runtime_verified": False,
+                             "caller_value_mutated_verified": False}
+                            for event in callee_flow["events"]
+                            if event.get("kind") == "explicit_assignment"
+                            and str(event.get("target", "")).casefold()
+                            in bound_var_names
+                        ]
+                        item["callee_var_mutation_candidates"] = var_candidates[:12]
+                        item["callee_var_mutations_total"] = len(var_candidates)
+                        item["callee_var_mutations_truncated"] = len(var_candidates) > 12
+                        item["parameter_lineage_joint_path_feasibility_verified"] = False
                         item["callee_cfg_diagnostics"] = callee_cfg["diagnostics"]
                         item["related_tool_arguments"] = {
                             "read_nav_procedure_cal_source": {
@@ -200,7 +246,7 @@ def explain_nav_procedure_lineage(
         inbound = {"status": "Unknown", "caller_target": caller,
                    "runtime_verified": False, "sites": []}
         try:
-            caller_source = _resolve_object(Path(data_dir), company, caller)
+            caller_source = resolve(caller)
             caller_name = caller.split(".", 1)[1]
             caller_procs = [p for p in caller_source["parsed"]["procedures"]
                             if p["name"].casefold() == caller_name.casefold()]
@@ -238,6 +284,42 @@ def explain_nav_procedure_lineage(
         "variable_origin_candidates_total": origin_total,
         "variable_origins_truncated": origin_total > len(events),
         "calls": calls, "unresolved_calls": unresolved,
+        "investigation_coverage": {
+            "source_procedure_verified": True,
+            "original_source_sha256_verified": bool(source["source_sha256"]),
+            "calls_in_source": len(original_calls),
+            "calls_scanned": min(len(original_calls), max_calls),
+            "calls_resolved": sum(bool(item["source_bound"]) for item in calls),
+            "calls_unresolved": len(unresolved),
+            "variable_origin_candidates_total": origin_total,
+            "variable_origin_candidates_returned": len(events),
+            "path_compactions": flow.get("path_compaction_count", 0),
+            "unknown_call_invalidations": sum(
+                event.get("kind") == "unknown_call_invalidation"
+                for event in flow["events"]),
+            "loop_invalidations": flow.get("loop_unknown_iteration_count", 0),
+            "truncated": (len(original_calls) > max_calls
+                          or origin_total > len(events)),
+            "runtime_execution_verified": False,
+            "complete_interprocedural_reasoning_verified": False,
+        },
+        "investigation_continuation": {
+            "available": bool(unresolved or origin_total > len(events)
+                              or cfg.get("diagnostics")),
+            "unresolved_reasons": sorted({
+                str(x.get("reason")) for x in unresolved if x.get("reason")}),
+            "suggested_evidence_tools": [
+                "read_nav_procedure_cal_source",
+                "trace_nav_recursive_call_graph",
+                "assess_nav_evidence_sufficiency",
+            ],
+            "model_controls_next_action": True,
+        },
+        "per_request_callee_analysis_cache": {
+            "unique_callees_analyzed": len(callee_analyses),
+            "callee_analysis_reuse": callee_cache_hits,
+            "global_or_cross_generation_cache": False,
+        },
         "inbound_parameter_lineage": inbound,
         "possible_effects": causal["chains"],
         "cfg_diagnostics": cfg["diagnostics"],

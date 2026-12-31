@@ -113,9 +113,13 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(details["procedure_changes"]["modified"], ["procedure:run"])
         self.assertEqual(details["procedure_changes"]["runtime_effect"], "unknown")
 
+    def test_page_control_ids_are_not_table_fields(self):
+        control = "FIELDS\\n{\\n { 1 ; ; Label A ; Text[10] }\\n { 1 ; ; Label B ; Text[10] }\\n}"
+        self.assertEqual(field_declarations(control, "Page"), {})
+
     def test_field_declaration_change_is_detected(self):
-        a = field_declarations("{ 50001 ; ; Custom Field ; Text[10] }")
-        b = field_declarations("{ 50001 ; ; Renamed Field ; Text[10] }")
+        a = field_declarations("FIELDS\\n{\\n { 50001 ; ; Custom Field ; Text[10] }\\n}")
+        b = field_declarations("FIELDS\\n{\\n { 50001 ; ; Renamed Field ; Text[10] }\\n}")
         self.assertEqual(structural_delta(a, b)["modified"], ["50001"])
 
     def test_source_change_not_claimed_semantic_verified(self):

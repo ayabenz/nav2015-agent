@@ -129,6 +129,16 @@ jobs:
           python scripts/workflows/verify_nav_history_runtime_s3.py \
             --credentials "$RUNNER_TEMP/nav-history-staging-credentials.json" \
             --expected-bucket nav2015-private-evidence-djrjpe
+      - name: Retention inventory dry-run after verified MCP source restore
+        env:
+          NAV_HISTORY_S3_PREFIX: history/staging
+        run: |
+          set -euo pipefail
+          python -m nav_history.railway_bucket_bridge prune-plan \
+            --credentials "$RUNNER_TEMP/nav-history-staging-credentials.json" \
+            --expected-bucket nav2015-private-evidence-djrjpe \
+            --database output/nav_source_history.sqlite \
+            --retain 2
       - name: Cleanup private temporary credentials
         if: always()
         run: rm -f "$RUNNER_TEMP/nav-history-staging-credentials.json"

@@ -53,6 +53,14 @@ def test_incomplete_source_and_unattested_callee_mutation_fail_closed():
     assert not verdict["accepted"]
     assert "CALLEE_ASSIGNMENT_NOT_ATTESTED_IN_SOURCE" in verdict["reasons"]
     assert "Quantity:=Quantity+999" not in str(verdict["reasons"])
+    proof = verdict["original_source_recovery"]["callee"]
+    assert proof and len(proof) <= 8
+    assert all(item["source_sha256"] == gold["source_sha256"]["callee"]
+               for item in proof)
+    assert any("Quantity := Quantity + 1" in item["original_statement"]
+               for item in proof)
+    assert all(item["runtime_verified"] is False for item in proof)
+    assert "Quantity:=Quantity+999" not in str(proof)
     sources["callee"]["truncated"] = True
     assert not attest_structured_source_claims(
         gold["expected"], sources)["accepted"]

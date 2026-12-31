@@ -1,0 +1,55 @@
+name: NAV History Private Bucket Probe (read-only)
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - feature/nav-source-history-20261231
+    paths:
+      - '.github/manual-triggers/nav-history-storage-probe.trigger'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nav-history-storage-probe-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate read-only storage connector
+        run: |
+          python -m unittest discover -s tests -p test_nav_history_private_store.py -v
+          python -m pip install --disable-pip-version-check -q boto3
+      - name: Obtain ephemeral staging bucket credentials
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+          RAILWAY_PROJECT_ID: aef54bff-13b8-4e79-a3f2-71d13557010c
+          RAILWAY_ENVIRONMENT_ID: 8ed95478-c85a-4a7e-8665-2538d72eda3b
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN" || { echo "::error::Missing RAILWAY_STAGING_TOKEN"; exit 1; }
+          npm install -g @railway/cli
+          umask 077
+          railway bucket credentials \
+            --bucket 5ca5bdf0-5a5e-40e1-9c63-910140379457 \
+            --environment "$RAILWAY_ENVIRONMENT_ID" --json \
+            > "$RUNNER_TEMP/nav-history-credentials.json"
+      - name: Probe private bucket read access; no source or evidence upload
+        run: |
+          set -euo pipefail
+          trap 'rm -f "$RUNNER_TEMP/nav-history-credentials.json"' EXIT
+          python -m nav_history.railway_bucket_bridge probe \
+            --credentials "$RUNNER_TEMP/nav-history-credentials.json" \
+            --expected-bucket nav2015-private-evidence-djrjpe \
+            --database "$RUNNER_TEMP/unused-probe.sqlite"

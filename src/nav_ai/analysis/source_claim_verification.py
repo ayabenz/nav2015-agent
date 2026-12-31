@@ -69,6 +69,61 @@ def _formal_var_names(source: str) -> set[str]:
     return out
 
 
+def _original_source_excerpts(
+    evidence: Mapping[str, Any], operators: tuple[str, ...],
+    *, max_lines: int = 8, max_chars_per_line: int = 200,
+) -> list[dict[str, Any]]:
+    """Bounded original-source recovery; not an expected answer or execution proof."""
+    source = str(evidence.get("source", ""))
+    result = []
+    for index, line in enumerate(source.splitlines(), 1):
+        if not any(operator in line.casefold() for operator in operators):
+            continue
+        parsed = re.match(r"^\s*(\d+)\s*:\s*(.*)$", line)
+        number = int(parsed.group(1)) if parsed else index
+        raw = (parsed.group(2) if parsed else line).strip()
+        if not raw:
+            continue
+        result.append({
+            "source_sha256": evidence.get("source_sha256"),
+            "source_line": number,
+            "original_statement": raw[:max_chars_per_line],
+            "truncated": len(raw) > max_chars_per_line,
+            "runtime_verified": False,
+        })
+        if len(result) >= max_lines:
+            break
+    return result
+
+
+def _expand_missing_proofs(
+    problems: list[str],
+    sources: Mapping[str, Mapping[str, Any]],
+    *,
+    caller_role: str,
+    callee_role: str,
+) -> dict[str, list[dict[str, Any]]]:
+    """Return source receipts rather than answer or gold for unresolved claims."""
+    reasons = set(problems)
+    result = {}
+    caller = sources.get(caller_role)
+    callee = sources.get(callee_role)
+    if _source_usable(caller) and reasons.intersection({
+        "ORIGIN_ASSIGNMENT_NOT_ATTESTED_IN_CALLER",
+        "CALL_GUARD_NOT_ATTESTED_IN_CALLER",
+    }):
+        result["caller"] = _original_source_excerpts(
+            caller, (":=", "if ", "then"))
+    if _source_usable(callee) and reasons.intersection({
+        "CALLEE_ASSIGNMENT_NOT_ATTESTED_IN_SOURCE",
+        "ERROR_GUARD_NOT_ATTESTED_IN_CALLEE",
+        "BY_REFERENCE_FORMAL_MISMATCH",
+    }):
+        result["callee"] = _original_source_excerpts(
+            callee, (":=", "if ", "error(", "procedure "))
+    return result
+
+
 def attest_structured_source_claims(
     claims: Mapping[str, Any],
     sources: Mapping[str, Mapping[str, Any]],
@@ -152,4 +207,7 @@ def attest_structured_source_claims(
     return {"accepted": not problems, "reasons": problems,
             "checked": checks, "source_only": True,
             "runtime_verified": False,
-            "control_flow_feasibility_verified": False}
+            "control_flow_feasibility_verified": False,
+            "original_source_recovery": _expand_missing_proofs(
+                problems, sources, caller_role=caller_role,
+                callee_role=callee_role)}

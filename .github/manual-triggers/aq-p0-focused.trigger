@@ -1,5 +1,5 @@
-request: universal AQ P0-P6 source-backed CFG and VAR claims, baseline nonregression
-scope: focused lexical comments, IF guard-call proof boundary, VAR mutation, original NAV, MCP stdio, 42 tool contract
-production: unchanged
+request: P0-P6 immutable staging parity and source guard/VAR verification
+scope: 109 focused source original and MCP tests plus identical input/old output differential and performance
+immutable-baseline: c3785a7d1acce6b676da0efcd4823f17c3ebbca6
 requested-at: 2026-12-31
-sequence: 224
+sequence: 225

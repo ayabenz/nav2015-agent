@@ -117,6 +117,41 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check pytest
           python -m pytest -q tests/test_aq_gemini_structured_answer.py tests/test_aq_independent_synthetic_answer_benchmark.py tests/test_gemini_api_runtime_recovery.py tests/test_gemini_mcp_synthetic_smoke.py
+  independent-sealed-holdout:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[aq-holdout]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install focused source verifier, Gemini, and actual MCP dependencies
+        run: python -m pip install --disable-pip-version-check pytest cryptography 'mcp==2.3.0'
+      - name: Validate frozen holdout source and independent gold boundaries
+        env:
+          PYTHONPATH: 'src:.'
+        run: python -m pytest -q tests/test_aq_source_claim_verification.py tests/test_aq_independent_synthetic_answer_benchmark.py
+      - name: Evaluate sealed never-before-used synthetic source questions exactly once
+        env:
+          PYTHONPATH: 'src:.'
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_TEST_MODEL: gemini-3.5-flash-lite
+          AQ_BENCHMARK_SCENARIO_SET: sealed_holdout_v1
+          AQ_BENCHMARK_COUNT: '12'
+          AQ_BENCHMARK_REPORT: aq-sealed-holdout-v1.json
+        run: python scripts/workflows/aq_independent_synthetic_answer_benchmark.py
+      - name: Archive read-only independent source-oracle holdout receipt
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: aq-untouched-synthetic-holdout-${{ github.run_id }}
+          path: aq-sealed-holdout-v1.json
+          if-no-files-found: warn
+          retention-days: 30
   independent-new-answer-eval:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[aq-independent]') }}
     runs-on: ubuntu-latest
@@ -260,7 +295,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   focused:
-    if: ${{ !contains(github.event.head_commit.message, '[gemini-live]') && !contains(github.event.head_commit.message, '[gemini-explain]') && !contains(github.event.head_commit.message, '[p0-p6-remote]') && !contains(github.event.head_commit.message, '[aq-independent]') && !contains(github.event.head_commit.message, '[aq-baseline-ab]') && !contains(github.event.head_commit.message, '[gemini-runtime]') && !contains(github.event.head_commit.message, '[gemini-json]') && !contains(github.event.head_commit.message, '[claim-proof]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[gemini-live]') && !contains(github.event.head_commit.message, '[gemini-explain]') && !contains(github.event.head_commit.message, '[p0-p6-remote]') && !contains(github.event.head_commit.message, '[aq-independent]') && !contains(github.event.head_commit.message, '[aq-baseline-ab]') && !contains(github.event.head_commit.message, '[gemini-runtime]') && !contains(github.event.head_commit.message, '[gemini-json]') && !contains(github.event.head_commit.message, '[claim-proof]') && !contains(github.event.head_commit.message, '[aq-holdout]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

@@ -24,7 +24,7 @@ def configure(credentials_json: Path, expected_bucket: str) -> None:
     document = json.loads(credentials_json.read_text(encoding="utf-8"))
     if not isinstance(document, dict):
         raise ValueError("Railway bucket credentials must be an object")
-    if document.get("bucketName") != expected_bucket or document.get("urlStyle") != "virtual":
+    if document.get("bucketName") != expected_bucket or document.get("urlStyle") not in ("virtual", "virtual-host"):
         raise ValueError("Unexpected Railway staging bucket identity or addressing style")
     for key, env in REQUIRED.items():
         value = document.get(key)

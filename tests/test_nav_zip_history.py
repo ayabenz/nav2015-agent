@@ -36,6 +36,15 @@ class HistoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Malformed"):
             resolve_lfs(b"version https://git-lfs.github.com/spec/v1\n", "abc")
 
+    def test_lossless_non_utf8_source_bytes(self):
+        out = io.BytesIO()
+        raw = source(80).encode("ascii") + b"// raw NAV bytes: \\x9d \\x80\\n"
+        with zipfile.ZipFile(out, "w") as z:
+            z.writestr("object.txt", raw)
+        result = extract(out.getvalue())
+        self.assertEqual(len(result), 1)
+        self.assertIn("Codeunit80", result)
+
     def test_parse_object_metadata(self):
         obj = extract(archive(source(80)))["Codeunit80"]
         self.assertEqual(obj["metadata"]["Date"], "01/01/26")

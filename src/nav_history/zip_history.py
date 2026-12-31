@@ -241,25 +241,36 @@ def zip_commits(ref: str, path: str) -> list[str]:
               "--format=%H", ref, "--", path)
     return [x for x in raw.splitlines() if x]
 
-def index_history(db_path: Path, ref: str, zip_path: str) -> list[dict]:
+def index_history(db_path: Path, ref: str, zip_path: str,
+                  baseline_commit: str) -> list[dict]:
+    """Start at the explicitly pinned split-object baseline, never old ZIP history.
+
+    Every newer ZIP-changing commit is processed in ancestry order. Commits
+    before the baseline are excluded even if they contain a legacy export.
+    """
+    if not re.fullmatch(r"[a-f0-9]{40,64}", baseline_commit):
+        raise ValueError("Baseline must be immutable Git commit SHA")
+    # Ensure the configured baseline is on the requested source branch.
+    subprocess.run(["git", "merge-base", "--is-ancestor", baseline_commit, ref],
+                   check=True, capture_output=True)
+    raw = git("log", "--first-parent", "--reverse", "--format=%H",
+              f"{baseline_commit}..{ref}", "--", zip_path)
+    newer = [sha for sha in raw.splitlines() if sha]
+    commits = [baseline_commit] + newer
     db_path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(db_path)
     try:
         init_db(db)
-        history = zip_commits(ref, zip_path)
-        if not history:
-            raise ValueError("No Git history for " + zip_path)
         output = []
         previous = None
-        for commit in history:
+        for commit in commits:
             blob = git("rev-parse", f"{commit}:{zip_path}")
             if not re.fullmatch(r"[a-f0-9]{40,64}", blob):
                 raise ValueError("Invalid Git blob identity")
-            meta = git("show", "-s", "--format=%cI%x00%an%x00%s", commit).split("\x00")
+            meta = git("show", "-s", "--format=%cI%x00%an%x00%s", commit).split("\\x00")
             if len(meta) != 3:
                 raise ValueError("Invalid Git commit metadata")
-            data = git("show", f"{commit}:{zip_path}", binary=True)
-            data = resolve_lfs(data, commit)
+            data = resolve_lfs(git("show", f"{commit}:{zip_path}", binary=True), commit)
             output.append(ingest_snapshot(db, commit, previous, blob, data, *meta))
             previous = commit
         return output
@@ -271,9 +282,11 @@ def main():
     parser.add_argument("--ref", default="HEAD")
     parser.add_argument("--zip-path", default="data/input/datascrip/datascrip.zip")
     parser.add_argument("--database", type=Path, required=True)
+    parser.add_argument("--baseline-commit", required=True,
+                        help="Immutable Git SHA of current split-object datascrip.zip")
     parser.add_argument("--report", type=Path, required=True)
     args = parser.parse_args()
-    results = index_history(args.database, args.ref, args.zip_path)
+    results = index_history(args.database, args.ref, args.zip_path, args.baseline_commit)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(json.dumps({"snapshots": results, "evidence_status": "structural_only",
                                       "semantic_impact_verified": False}, indent=2), encoding="utf-8")

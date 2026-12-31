@@ -30,7 +30,7 @@ def test_p0_recovers_later_object_without_object_id_mapping():
     def query(name, params):
         if name == "retrieve_nav_source_body_evidence":
             return {"matches": [{"identity": f"Codeunit {n}.Inspect"}
-                                for n in range(300, 303)]} if not params["offset"] else {
+                                for n in range(300, 303)]} if not params["candidate_offset"] else {
                 "matches": [{"identity": "Codeunit 303.Run"}]}
         visits.append(params["target"])
         return dispatch(params["target"], record=params["target"].endswith("303")) if (
@@ -75,3 +75,21 @@ def test_p0_unverified_dispatch_cannot_be_promoted_to_runtime(bad):
         return value
     with pytest.raises(AssertionError):
         probe.probe_dynamic_dispatch(query, "company")
+
+
+def test_p0_recover_one_recursive_failure_then_inspect_next_source_candidate():
+    visited = []
+    def query(name, params):
+        if name.startswith("retrieve"):
+            return {"matches": [{"identity": "Codeunit 800.Open"},
+                                {"identity": "Codeunit 801.Run"}]}
+        visited.append(params["target"])
+        if params["target"] == "Codeunit 800":
+            raise ValueError("MCP remote tool returned isError")
+        return dispatch(params["target"], record=True)
+    result = probe.probe_dynamic_dispatch(query, "company")
+    assert visited == ["Codeunit 800", "Codeunit 801"]
+    assert result["status"] == "source_bound_record_origin_found"
+    assert result["unresolved_tool_errors"] >= 1
+    assert result["complete_tool_coverage_verified"] is False
+    assert result["runtime_verified"] is False

@@ -33,7 +33,7 @@ def test_public_build_context_includes_application_only(tmp_path):
     (src / "mcp_http.py").write_text("value = 'public application'\n")
     script = repo / "scripts/workflows"
     script.mkdir(parents=True)
-    for name in ("start_public_mcp.py", "verify_prebuilt_semantic.py"):
+    for name in ("start_public_mcp.py", "verify_prebuilt_semantic.py", "load_bucket_evidence.py"):
         (script / name).write_text("pass\n")
     (repo / "data/input/datascrip").mkdir(parents=True)
     (repo / "data/input/datascrip/datascrip.zip").write_bytes(b"PROPRIETARY")
@@ -60,7 +60,7 @@ def test_public_context_rejects_extra_application_binary(tmp_path):
     (repo / "Dockerfile.public.onnx").write_text("FROM scratch")
     scr = repo / "scripts/workflows"
     scr.mkdir(parents=True)
-    for name in ("start_public_mcp.py", "verify_prebuilt_semantic.py"):
+    for name in ("start_public_mcp.py", "verify_prebuilt_semantic.py", "load_bucket_evidence.py"):
         (scr / name).write_text("pass")
     src = repo / "src/nav_ai"
     src.mkdir(parents=True)
@@ -144,7 +144,7 @@ def test_public_context_ignores_only_generated_python_bytecode(tmp_path):
     (repo / "Dockerfile.public.onnx").write_text("FROM scratch")
     scripts = repo / "scripts/workflows"
     scripts.mkdir(parents=True)
-    for name in ("start_public_mcp.py", "verify_prebuilt_semantic.py"):
+    for name in ("start_public_mcp.py", "verify_prebuilt_semantic.py", "load_bucket_evidence.py"):
         (scripts / name).write_text("pass")
     app = repo / "src/nav_ai"
     app.mkdir(parents=True)

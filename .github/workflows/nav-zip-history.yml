@@ -38,7 +38,12 @@ jobs:
           fetch-depth: 0
           lfs: true
       - name: Focused tests
-        run: python -m unittest discover -s tests -p test_nav_zip_history.py -v
+        run: |
+          python -m unittest discover -s tests -p test_nav_zip_history.py -v
+          python -m unittest discover -s tests -p test_nav_history_private_store.py -v
+          python -m pip install --disable-pip-version-check -q pytest
+          python -m pytest -q tests/test_mcp_tool_description_contract.py
+          python -m py_compile src/nav_ai/mcp_server.py src/nav_history/mcp_readonly.py
       - name: Resolve history ref
         id: source
         env:
@@ -57,6 +62,17 @@ jobs:
           git fetch --no-tags origin "$SOURCE_REF"
           git update-ref refs/heads/nav-history-source FETCH_HEAD
           git cat-file -e "refs/heads/nav-history-source:data/input/datascrip/datascrip.zip"
+      - name: Restore private history checkpoint for source push
+        if: github.ref == 'refs/heads/datascrip'
+        env:
+          NAV_HISTORY_S3_ENDPOINT: ${{ secrets.NAV_HISTORY_S3_ENDPOINT }}
+          NAV_HISTORY_S3_BUCKET: ${{ secrets.NAV_HISTORY_S3_BUCKET }}
+          NAV_HISTORY_S3_REGION: ${{ secrets.NAV_HISTORY_S3_REGION }}
+          NAV_HISTORY_S3_ACCESS_KEY_ID: ${{ secrets.NAV_HISTORY_S3_ACCESS_KEY_ID }}
+          NAV_HISTORY_S3_SECRET_ACCESS_KEY: ${{ secrets.NAV_HISTORY_S3_SECRET_ACCESS_KEY }}
+        run: |
+          python -m pip install --disable-pip-version-check -q boto3
+          python -m nav_history.private_store restore --database output/nav_source_history.sqlite
       - name: Index ZIP snapshots
         env:
           SOURCE_REF: ${{ steps.source.outputs.ref }}
@@ -80,6 +96,18 @@ jobs:
           assert report["semantic_impact_verified"] is False
           print(json.dumps({"snapshots": len(report["snapshots"]), "evidence": "structural_only"}))
           PY
+      - name: Publish immutable private evidence after checks
+        if: github.ref == 'refs/heads/datascrip'
+        env:
+          NAV_HISTORY_S3_ENDPOINT: ${{ secrets.NAV_HISTORY_S3_ENDPOINT }}
+          NAV_HISTORY_S3_BUCKET: ${{ secrets.NAV_HISTORY_S3_BUCKET }}
+          NAV_HISTORY_S3_REGION: ${{ secrets.NAV_HISTORY_S3_REGION }}
+          NAV_HISTORY_S3_ACCESS_KEY_ID: ${{ secrets.NAV_HISTORY_S3_ACCESS_KEY_ID }}
+          NAV_HISTORY_S3_SECRET_ACCESS_KEY: ${{ secrets.NAV_HISTORY_S3_SECRET_ACCESS_KEY }}
+        run: |
+          python -m nav_history.private_store publish \
+            --database output/nav_source_history.sqlite \
+            --commit "$(git rev-parse refs/heads/nav-history-source)"
       - name: Report structural index summary (no private source upload)
         run: |
           python - <<'PY'

@@ -11,6 +11,7 @@ from unittest import mock
 
 from src.nav_history.zip_history import extract, init_db, ingest_snapshot, resolve_lfs, index_history
 from src.nav_history.procedure_diff import symbol_sections, field_declarations, structural_delta
+from src.nav_history.mcp_readonly import history_status, search_history, read_historical_source
 
 
 def archive(source):
@@ -117,6 +118,34 @@ class HistoryTests(unittest.TestCase):
         result = ingest_snapshot(self.db, "b", "a", "blob-b", b, "2026-01-02", "export", "b")
         self.assertEqual((result["added"], result["removed"]), (1, 1))
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM snapshot_objects WHERE commit_sha='a'").fetchone()[0], 2)
+
+    def test_history_mcp_queries_original_source_private_db(self):
+        with tempfile.TemporaryDirectory() as td:
+            db_path = Path(td) / "private.sqlite"
+            conn = sqlite3.connect(db_path)
+            init_db(conn)
+            digest = "a" * 40
+            ingest_snapshot(conn, digest, None, "blob", archive(source(80)),
+                            "2026-01-01", "export", "baseline")
+            conn.close()
+            with mock.patch.dict(os.environ, {"NAV_HISTORY_DATABASE": str(db_path)}):
+                status = history_status()
+                self.assertEqual(status["status"], "success")
+                self.assertEqual(status["last_indexed_commit"], digest)
+                query = search_history(object_key="Codeunit80")
+                self.assertEqual(query["results"][0]["kind"], "baseline")
+                read = read_historical_source(digest, "Codeunit80")
+                self.assertEqual(read["status"], "success")
+                self.assertIn("OBJECT Codeunit 80", read["result"]["source"])
+                self.assertEqual(read["result"]["evidence_status"], "verified_source_bytes")
+                self.assertFalse(read["result"]["truncated"])
+
+    def test_history_mcp_rejects_invalid_or_missing_private_db(self):
+        with mock.patch.dict(os.environ, {"NAV_HISTORY_DATABASE": "/not-here/history.sqlite"}):
+            self.assertEqual(history_status()["error"]["code"], "NAV_HISTORY_UNAVAILABLE")
+            self.assertEqual(search_history()["error"]["code"], "NAV_HISTORY_UNAVAILABLE")
+        self.assertEqual(read_historical_source("bad", "Codeunit80")["error"]["code"],
+                         "NAV_HISTORY_ARGUMENT")
 
     def test_original_source_is_stored_by_content_hash(self):
         a = archive(source(80))

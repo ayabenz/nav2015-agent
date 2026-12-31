@@ -17,6 +17,7 @@ import zipfile
 from pathlib import Path
 
 from src.nav_history.procedure_diff import (symbol_sections, field_declarations, structural_delta)
+from src.nav_history.temporal_analysis import compare_versions
 
 OBJECT = re.compile(r"(?m)^OBJECT\s+(Table|Page|Codeunit|Report|Query|XMLport|Form|Dataport|MenuSuite)\s+(\d+)\b[^\r\n]*")
 PROPERTY = re.compile(r"(?m)^\s*(Date|Time|Modified|Version List)\s*=\s*([^;\r\n]*);")
@@ -156,15 +157,27 @@ def change_details(old: dict | None, new: dict | None) -> dict:
         return {"classification": "object_added_or_removed"}
     old_procs, new_procs = set(old["procedures"]), set(new["procedures"])
     old_ops, new_ops = set(old["operations"]), set(new["operations"])
+    procedure_delta = structural_delta(old["procedure_map"], new["procedure_map"])
+    changing_symbols = (procedure_delta["added"] + procedure_delta["removed"] +
+                        procedure_delta["modified"])
+    try:
+        timeline = compare_versions(old["original_source"], new["original_source"],
+                                    changing_symbols)
+    except (ValueError, TypeError, RecursionError) as exc:
+        timeline = {
+            "partial": True, "reason": type(exc).__name__,
+            "semantic_impact_verified": False,
+        }
     return {
         "classification": "source_modified",
+        "versioned_control_dataflow": timeline,
         "procedures_added": sorted(new_procs - old_procs),
         "procedures_removed": sorted(old_procs - new_procs),
         "operations_added": sorted(new_ops - old_ops),
         "operations_removed": sorted(old_ops - new_ops),
         "metadata_before": old["metadata"],
         "metadata_after": new["metadata"],
-        "procedure_changes": structural_delta(old["procedure_map"], new["procedure_map"]),
+        "procedure_changes": procedure_delta,
         "field_changes": structural_delta(old["field_map"], new["field_map"]),
         "limitation": "Structural change hints only; behavior, callers and runtime impact unverified.",
     }
@@ -173,7 +186,7 @@ def get_version(db: sqlite3.Connection, digest: str | None) -> dict | None:
     if not digest:
         return None
     row = db.execute(
-        "SELECT code_sha256,metadata_json,procedures_json,operations_json,procedure_map_json,field_map_json FROM object_versions WHERE source_sha256=?",
+        "SELECT code_sha256,metadata_json,procedures_json,operations_json,procedure_map_json,field_map_json,source_data FROM object_versions WHERE source_sha256=?",
         (digest,),
     ).fetchone()
     if row is None:
@@ -182,6 +195,7 @@ def get_version(db: sqlite3.Connection, digest: str | None) -> dict | None:
         "code_sha256": row[0], "metadata": json.loads(row[1]),
         "procedures": json.loads(row[2]), "operations": json.loads(row[3]),
         "procedure_map": json.loads(row[4]), "field_map": json.loads(row[5]),
+        "original_source": row[6].decode("utf-8", "surrogateescape"),
     }
 
 def ingest_snapshot(db: sqlite3.Connection, commit: str, parent: str | None,

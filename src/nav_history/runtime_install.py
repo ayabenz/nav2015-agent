@@ -17,8 +17,11 @@ MAX_HISTORY_DB_BYTES = 350_000_000
 
 def install_history(client, bucket: str, private_root: Path,
                     current_source_sha256: str) -> dict:
+    from .private_store import history_prefix
     try:
-        response = client.get_object(Bucket=bucket, Key="history/active.json")
+        response = client.get_object(
+            Bucket=bucket, Key=f"{history_prefix()}/active.json"
+        )
     except Exception as exc:
         # A missing historical layer must not break existing verified MCP tools.
         # Explicit status avoids claiming temporal evidence availability.
@@ -36,7 +39,7 @@ def install_history(client, bucket: str, private_root: Path,
     expected = manifest.get("database_sha256")
     size = manifest.get("database_size")
     if (not isinstance(key, str)
-            or not key.startswith("history/generations/")
+            or not key.startswith(f"{history_prefix()}/generations/")
             or not key.endswith(".sqlite")
             or not isinstance(expected, str) or len(expected) != 64
             or any(ch not in "0123456789abcdef" for ch in expected)

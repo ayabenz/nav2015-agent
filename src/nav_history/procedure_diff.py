@@ -10,7 +10,9 @@ import re
 from collections.abc import Mapping
 
 HEADER = re.compile(
-    r"(?im)^\s*(?:LOCAL\s+)?PROCEDURE\s+([A-Za-z_][\w]*)\s*\("
+    r'(?im)^[ \\t]*(?:LOCAL[ \\t]+)?PROCEDURE[ \\t]+'
+    r'("(?:[^"]|"")*"|[A-Za-z_@][A-Za-z0-9_@.]*)'
+    r'[ \\t]*(?:@[0-9]+)?[ \\t]*\\('
 )
 TRIGGER = re.compile(r"(?im)^\s*TRIGGER\s+([A-Za-z_][\w]*)\s*\(")
 FIELD = re.compile(r"(?im)^\s*\{\s*(\d+)\s*;\s*;\s*([^;{}]+)\s*;")

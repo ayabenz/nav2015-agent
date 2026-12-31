@@ -9,7 +9,7 @@ import subprocess
 from pathlib import Path
 from unittest import mock
 
-from src.nav_history.zip_history import extract, init_db, ingest_snapshot, resolve_lfs, index_history
+from src.nav_history.zip_history import extract, init_db, ingest_snapshot, resolve_lfs, index_history, validate_split_archive
 from src.nav_history.procedure_diff import symbol_sections, field_declarations, structural_delta
 from src.nav_history.mcp_readonly import history_status, search_history, read_historical_source, source_change_report
 from src.nav_history.impact_plan import plan_change_impact
@@ -211,6 +211,20 @@ class HistoryTests(unittest.TestCase):
         ingest_snapshot(self.db, "a", None, "blob", a, "2026-01-01", "export", "a")
         duplicate = ingest_snapshot(self.db, "a", None, "blob", a, "2026-01-01", "export", "a")
         self.assertEqual(duplicate["status"], "already_indexed")
+
+    def test_split_per_object_layout_is_verified_generically(self):
+        with tempfile.TemporaryDirectory() as td:
+            out = io.BytesIO()
+            with zipfile.ZipFile(out, "w") as z:
+                z.writestr("Codeunit/Codeunit80.txt", source(80))
+                z.writestr("Table/Table90.cal", source(90).replace("Codeunit", "Table"))
+            result = validate_split_archive(out.getvalue())
+            self.assertEqual(result["layout"], "split_per_object_verified")
+            self.assertEqual(result["object_files"], 2)
+
+    def test_combined_source_member_cannot_be_a_history_baseline(self):
+        with self.assertRaisesRegex(ValueError, "split-per-object"):
+            validate_split_archive(archive(source(80) + source(90)))
 
     def test_partial_archive_rejected_without_checkpoint(self):
         a = archive("Not NAV source")

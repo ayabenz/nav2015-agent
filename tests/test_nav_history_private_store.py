@@ -88,6 +88,19 @@ CODE
             self.assertEqual(__import__("os").environ["NAV_HISTORY_S3_BUCKET"],
                              "expected-private-bucket")
 
+    def test_railway_virtual_host_alias_is_accepted(self):
+        credentials = Path(self.temp.name) / "bucket-virtual-host.json"
+        credentials.write_text(json.dumps({
+            "endpoint": "https://object-store.example.invalid",
+            "region": "auto", "bucketName": "expected-private-bucket",
+            "urlStyle": "virtual-host", "accessKeyId": "id",
+            "secretAccessKey": "secret",
+        }))
+        with mock.patch.dict("os.environ", {}, clear=True):
+            configure(credentials, "expected-private-bucket")
+            self.assertEqual(__import__("os").environ["NAV_HISTORY_S3_BUCKET"],
+                             "expected-private-bucket")
+
     def test_publish_then_restore_verified_immutable_generation(self):
         fake = FakeS3()
         with mock.patch("src.nav_history.private_store.client_and_bucket",

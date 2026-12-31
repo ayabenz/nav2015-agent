@@ -56,9 +56,20 @@ def check_simple_numeric_guard_path(
             "lower": None, "upper": None,
             "lower_closed": True, "upper_closed": True,
             "excluded": set()})
+        equality_conflict = False
         if op == "<>":
             record["excluded"].add(value)
         elif op == "=":
+            low_before, high_before = record["lower"], record["upper"]
+            equality_conflict = (
+                (low_before is not None and (
+                    value < low_before or (
+                        value == low_before and not record["lower_closed"])))
+                or (high_before is not None and (
+                    value > high_before or (
+                        value == high_before and not record["upper_closed"])))
+                or value in record["excluded"]
+            )
             record["lower"] = value
             record["upper"] = value
             record["lower_closed"] = record["upper_closed"] = True
@@ -79,7 +90,7 @@ def check_simple_numeric_guard_path(
             elif value == upper:
                 record["upper_closed"] &= inclusive
         low, high = record["lower"], record["upper"]
-        conflict = (
+        conflict = equality_conflict or (
             low is not None and high is not None and (
                 low > high or (
                     low == high and (

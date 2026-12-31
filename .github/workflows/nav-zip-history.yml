@@ -10,8 +10,10 @@ on:
   push:
     branches:
       - datascrip
+      - feature/nav-source-history-20261231
     paths:
       - 'data/input/datascrip/datascrip.zip'
+      - '.github/manual-triggers/nav-zip-history.trigger'
 
 permissions:
   contents: read
@@ -40,7 +42,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           INPUT_REF: ${{ inputs.source_ref }}
         run: |
-          if [ "$EVENT_NAME" = "push" ]; then
+          if [ "$EVENT_NAME" = "push" ] && [ "$GITHUB_REF_NAME" = "datascrip" ]; then
             echo "ref=${GITHUB_SHA}" >> "$GITHUB_OUTPUT"
           else
             echo "ref=${INPUT_REF:-datascrip}" >> "$GITHUB_OUTPUT"
@@ -49,7 +51,7 @@ jobs:
         env:
           SOURCE_REF: ${{ steps.source.outputs.ref }}
         run: |
-          git fetch --no-tags origin "$SOURCE_REF"
+          git fetch --no-tags origin "$SOURCE_REF" || git cat-file -e "$SOURCE_REF^{commit}"
           git cat-file -e "$SOURCE_REF:data/input/datascrip/datascrip.zip"
       - name: Index ZIP snapshots
         env:

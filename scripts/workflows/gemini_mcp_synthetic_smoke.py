@@ -90,7 +90,8 @@ def _safe_retry_delay(response_headers, attempt: int) -> float:
 
 
 def generate(contents: list, api_key: str, *, declarations: list | None = None,
-             system_instruction: str | None = None) -> dict:
+             system_instruction: str | None = None,
+             tool_config: dict | None = None) -> dict:
     if not MODEL or any(c not in MODEL_ALLOWED for c in MODEL) or len(MODEL) > 90:
         raise ValueError("invalid GEMINI_TEST_MODEL")
     instruction = (system_instruction if system_instruction is not None else
@@ -102,6 +103,8 @@ def generate(contents: list, api_key: str, *, declarations: list | None = None,
                "tools": [{"functionDeclarations": (
                    DECLARATIONS if declarations is None else declarations)}],
                "generationConfig": {"temperature": 0, "maxOutputTokens": 1400}}
+    if tool_config is not None:
+        payload["toolConfig"] = tool_config
     request = Request(API + MODEL + ":generateContent",
                       data=json.dumps(payload).encode("utf-8"),
                       headers={"Content-Type": "application/json",

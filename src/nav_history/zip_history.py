@@ -143,6 +143,36 @@ def extract(zip_bytes: bytes) -> dict[str, dict]:
         raise ValueError("ZIP has no recognizable NAV OBJECT source")
     return results
 
+def validate_split_archive(zip_bytes: bytes) -> dict:
+    """Require one source object per text member for current/post-baseline ZIP.
+
+    The history engine deliberately does not reconstruct older archive formats.
+    This check is independent of the member's folder naming convention.
+    """
+    count = 0
+    with zipfile.ZipFile(io.BytesIO(zip_bytes)) as archive:
+        for item in archive.infolist():
+            if item.is_dir() or not item.filename.lower().endswith((".txt", ".cal")):
+                continue
+            headings = 0
+            with archive.open(item) as reader:
+                for line in io.TextIOWrapper(
+                    reader, encoding="utf-8", errors="surrogateescape", newline=""
+                ):
+                    if OBJECT.match(line):
+                        headings += 1
+                        if headings > 1:
+                            raise ValueError(
+                                "Source ZIP member contains multiple NAV objects; "
+                                "expected split-per-object layout"
+                            )
+            if headings == 1:
+                count += 1
+    if count < 1:
+        raise ValueError("Source ZIP lacks per-object NAV TXT members")
+    return {"layout": "split_per_object_verified", "object_files": count}
+
+
 def init_db(db: sqlite3.Connection):
     db.executescript(SCHEMA)
     db.execute("PRAGMA foreign_keys=ON")
@@ -332,6 +362,7 @@ def index_history(db_path: Path, ref: str, zip_path: str,
             if len(meta) != 3:
                 raise ValueError("Invalid Git commit metadata")
             data = resolve_lfs(git("show", f"{commit}:{zip_path}", binary=True), commit)
+            validate_split_archive(data)
             output.append(ingest_snapshot(db, commit, previous, blob, data, *meta))
             previous = commit
         return output

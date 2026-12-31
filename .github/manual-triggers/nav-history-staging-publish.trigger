@@ -1,4 +1,4 @@
-request: stage private history source ZIP baseline SHA, verify S3 checksum and four real MCP tools
-namespace: history/staging (publish/readback steps only)
+request: compare real NAV history SQLite size after contentless FTS deduplication and verify private S3 SHA readback MCP
+namespace: history/staging
 primary-activation: prohibited
-sequence: 2
+sequence: 3

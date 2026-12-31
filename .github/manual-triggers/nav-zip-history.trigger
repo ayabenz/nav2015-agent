@@ -1,4 +1,4 @@
-request: focused NAV ZIP history index and regression
+request: rerun focused NAV ZIP history integration
 source-ref: datascrip
-run-scope: structural index, metadata, historical LFS, SQLite integrity
-sequence: 1
+fix: resolve fetched source ref to local named ref
+sequence: 2

@@ -74,6 +74,10 @@ def evaluate_independent_explanations(
         key = (item.get("question_id"), item.get("obligation_id"))
         if (key not in expected or key in review_map
                 or item.get("verdict") not in _ALLOWED_VERDICTS
+                or (item.get("verdict") == "appropriate_abstention"
+                    and expected.get(key) != "abstention")
+                or (item.get("verdict") == "correct"
+                    and expected.get(key) == "abstention")
                 or item.get("independent_reviewer") is not True
                 or item.get("candidate_created_review") is not False):
             raise ValueError("Incomplete provenance or invalid independent review")
@@ -97,7 +101,10 @@ def evaluate_independent_explanations(
     totals = Counter(review_map.values())
     accurate = totals["correct"] + totals["appropriate_abstention"]
     questions = len(question_ids)
-    eligible = cohort == "untouched_holdout" and questions >= min_questions
+    # A caller cannot lower the acceptance gate below forty by changing a
+    # runtime argument. Cohort identity and reviewer provenance remain external.
+    eligible = (cohort == "untouched_holdout"
+                and questions >= max(40, min_questions))
     unsupported = totals["unsupported"]
     # A question is correctly explained only when *all* its independent
     # obligations pass. Obligation accuracy alone can conceal a fatally

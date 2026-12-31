@@ -68,6 +68,14 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual((result["added"], result["removed"]), (1, 1))
         self.assertEqual(self.db.execute("SELECT COUNT(*) FROM snapshot_objects WHERE commit_sha='a'").fetchone()[0], 2)
 
+    def test_baseline_is_not_reported_as_new_business_object(self):
+        a = archive(source(80))
+        ingest_snapshot(self.db, "a", None, "blob", a, "2026-01-01", "export", "baseline")
+        row = self.db.execute(
+            "SELECT kind, semantic_status FROM changes WHERE commit_sha='a'"
+        ).fetchone()
+        self.assertEqual(row, ("baseline", "verified_initial_snapshot"))
+
     def test_identical_snapshot_is_idempotent(self):
         a = archive(source(80))
         ingest_snapshot(self.db, "a", None, "blob", a, "2026-01-01", "export", "a")

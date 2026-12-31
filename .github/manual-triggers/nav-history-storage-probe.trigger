@@ -1,4 +1,3 @@
-request: verify Railway bucket read-only with normalized virtual-host addressing
-project-targeting: explicit environment/project env IDs
+request: read-only private Railway bucket auth with virtual-host alias and no link
 no-storage-write: true
-sequence: 5
+sequence: 6

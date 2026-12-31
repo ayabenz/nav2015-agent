@@ -19,6 +19,7 @@ _ASSIGNMENT = re.compile(
 _IF_CONDITION = re.compile(
     r"\bIF\s+(.+?)\s+THEN\b", re.I | re.S)
 _CAL_SINGLE_LITERAL = re.compile(r"'(?:''|[^'])*'", re.S)
+_CAL_QUOTED_IDENTIFIER = re.compile(r'"(?:""|[^"])*"', re.S)
 
 
 def _without_line_numbers(source: str) -> str:
@@ -140,9 +141,17 @@ def _assignments_prepared(original: str, lexical: str) -> list[str]:
 
 
 def _conditions_prepared(original: str, lexical: str) -> list[str]:
+    # IF/THEN words inside a quoted NAV field identifier are not keywords.
+    # Keep source offsets by blanking only the keyword-search copy.
+    keyword_lexical = (
+        _CAL_QUOTED_IDENTIFIER.sub(
+            lambda m: "".join("\n" if c == "\n" else " "
+                              for c in m.group()), lexical)
+        if '"' in lexical else lexical
+    )
     result = []
-    for start in re.finditer(r"\bIF\b", lexical, re.I):
-        tail = lexical[start.end():start.end() + 320]
+    for start in re.finditer(r"\bIF\b", keyword_lexical, re.I):
+        tail = keyword_lexical[start.end():start.end() + 320]
         marker = re.search(r"\bTHEN\b", tail, re.I)
         if marker is None or ";" in tail[:marker.start()]:
             continue

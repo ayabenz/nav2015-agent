@@ -269,7 +269,8 @@ async def run() -> dict:
             for filename, source in files.items():
                 (source_dir / filename).write_text(source+"\n", encoding="utf-8")
         os.environ["AQ_SYNTHETIC_DATA_DIR"] = str(data)
-        env = {**os.environ, "PYTHONPATH": "src:."}
+        env = {**os.environ, "PYTHONPATH":
+               os.environ.get("AQ_MCP_PYTHONPATH", "src:.")}
         params = StdioServerParameters(command=sys.executable,
                                        args=["-m", "nav_ai.mcp_server"], env=env)
         async with (stdio_client(params) as (rd, wr),
@@ -300,6 +301,7 @@ async def run() -> dict:
         "cohort": "new_synthetic_source_not_datascrip_untouched_holdout",
         "candidate_model": os.environ.get("GEMINI_TEST_MODEL"),
         "candidate_commit": os.environ.get("GITHUB_SHA"),
+        "mcp_revision": os.environ.get("AQ_MCP_REVISION", "current_checkout"),
         "gold_digest_sealed_before_model": gold_digest,
         "gold_independent_of_candidate_answer": True,
         "gold_review": "deterministic_fixture_provenance_not_human_review",

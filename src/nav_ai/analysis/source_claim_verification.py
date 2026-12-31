@@ -211,3 +211,75 @@ def attest_structured_source_claims(
             "original_source_recovery": _expand_missing_proofs(
                 problems, sources, caller_role=caller_role,
                 callee_role=callee_role)}
+
+
+def attest_procedure_source_statements(
+    claims: list[dict[str, Any]],
+    sources: Mapping[str, Mapping[str, Any]],
+    *,
+    max_claims: int = 16,
+) -> dict[str, Any]:
+    """Optional, generic MCP claim review against original procedure source.
+
+    A verified result means the literal assignment, IF predicate or formal
+    declaration was attested in the stated original procedure. It NEVER proves
+    the branch was executed or that two separately attested lines are causally
+    reachable. Unknown is retained for missing/ambiguous source.
+    """
+    if type(claims) is not list or not 1 <= len(claims) <= max_claims:
+        raise ValueError("source_claims must contain 1..16 claims")
+    result = []
+    kinds = {"assignment", "if_condition", "formal_by_reference"}
+    for position, claim in enumerate(claims):
+        if not isinstance(claim, dict):
+            raise ValueError("Each source claim must be an object")
+        role = claim.get("source_role", "callee")
+        kind = claim.get("claim_kind")
+        expression = claim.get("expression")
+        if role not in {"caller", "callee"} or kind not in kinds:
+            raise ValueError("Unknown source role or source claim kind")
+        if not isinstance(expression, str) or not 0 < len(expression) <= 240:
+            raise ValueError("source claim expression must be 1..240 characters")
+        source = sources.get(role)
+        outcome = {
+            "index": position, "claim_kind": kind,
+            "source_role": role,
+            "status": "Unknown",
+            "source_attested": False,
+            "runtime_verified": False,
+            "causal_path_verified": False,
+        }
+        if not _source_usable(source):
+            outcome["reason"] = "original_procedure_source_unavailable_or_truncated"
+            result.append(outcome)
+            continue
+        source_text = source["source"]
+        expected = _canonical(expression)
+        if kind == "assignment":
+            matches = expected in _assignment_statements(source_text)
+        elif kind == "if_condition":
+            matches = expected in _if_expressions(source_text)
+        else:
+            matches = expected in _formal_var_names(source_text)
+        outcome.update({
+            "status": ("VerifiedSourceStatement" if matches else "Unknown"),
+            "reason": ("original_source_statement_attested" if matches
+                       else "statement_not_attested_in_bounded_procedure"),
+            "source_attested": matches,
+            "source_sha256": source["source_sha256"],
+            "source_citation": source.get("source_citation"),
+        })
+        result.append(outcome)
+    return {
+        "claims": result,
+        "verified_original_statements": sum(
+            item["source_attested"] for item in result),
+        "total_claims": len(result),
+        "source_statement_coverage_complete": all(
+            item["source_attested"] for item in result),
+        "business_semantic_correctness_verified": False,
+        "causal_path_feasibility_verified": False,
+        "runtime_verified": False,
+        "status": ("SourceStatementsAttested" if all(
+            item["source_attested"] for item in result) else "PartialOrUnknown"),
+    }

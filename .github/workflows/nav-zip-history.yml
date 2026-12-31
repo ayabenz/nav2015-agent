@@ -51,14 +51,15 @@ jobs:
         env:
           SOURCE_REF: ${{ steps.source.outputs.ref }}
         run: |
-          git fetch --no-tags origin "$SOURCE_REF" || git cat-file -e "$SOURCE_REF^{commit}"
-          git cat-file -e "$SOURCE_REF:data/input/datascrip/datascrip.zip"
+          git fetch --no-tags origin "$SOURCE_REF"
+          git update-ref refs/heads/nav-history-source FETCH_HEAD
+          git cat-file -e "refs/heads/nav-history-source:data/input/datascrip/datascrip.zip"
       - name: Index ZIP snapshots
         env:
           SOURCE_REF: ${{ steps.source.outputs.ref }}
         run: |
           python src/nav_history/zip_history.py \
-            --ref "$SOURCE_REF" \
+            --ref "refs/heads/nav-history-source" \
             --zip-path data/input/datascrip/datascrip.zip \
             --database output/nav_source_history.sqlite \
             --report output/history_report.json

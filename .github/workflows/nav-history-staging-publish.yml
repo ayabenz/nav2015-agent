@@ -24,7 +24,6 @@ jobs:
     timeout-minutes: 150
     env:
       PYTHONPATH: src:.
-      NAV_HISTORY_S3_PREFIX: history/staging
     steps:
       - uses: actions/checkout@v4
         with:
@@ -86,6 +85,8 @@ jobs:
             --environment "$RAILWAY_ENVIRONMENT_ID" --json \
             > "$RUNNER_TEMP/nav-history-staging-credentials.json"
       - name: Publish only isolated staging history generation
+        env:
+          NAV_HISTORY_S3_PREFIX: history/staging
         run: |
           set -euo pipefail
           python -m nav_history.railway_bucket_bridge publish \
@@ -94,6 +95,8 @@ jobs:
             --database output/nav_source_history.sqlite \
             --commit "$(git rev-parse refs/heads/nav-history-source)"
       - name: Read back and prove source bytes + DB integrity
+        env:
+          NAV_HISTORY_S3_PREFIX: history/staging
         run: |
           set -euo pipefail
           python -m nav_history.railway_bucket_bridge restore \

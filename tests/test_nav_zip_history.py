@@ -244,6 +244,15 @@ class HistoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Duplicate object"):
             extract(archive(source(80) + source(80)))
 
+    def test_procedure_comments_do_not_trigger_exec_token_diff(self):
+        old = source(80, expression="ERROR('A');")
+        new = source(80, expression="// developer note\\n ERROR('A');")
+        previous, current = symbol_sections(old), symbol_sections(new)
+        delta = structural_delta(previous, current)
+        self.assertEqual(delta["modified"], ["procedure:run"])
+        self.assertEqual(delta["code_token_modified"], [])
+        self.assertEqual(delta["non_token_modifications"], ["procedure:run"])
+
     def test_procedure_body_change_is_detected(self):
         old = source(80, expression="ERROR('A');")
         new = source(80, expression="ERROR('B');")

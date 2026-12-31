@@ -3,6 +3,7 @@ import io
 import sqlite3
 import unittest
 import zipfile
+from unittest import mock
 
 from src.nav_history.zip_history import extract, init_db, ingest_snapshot, resolve_lfs
 
@@ -27,8 +28,9 @@ class HistoryTests(unittest.TestCase):
 
     def test_unresolved_lfs_fails_closed(self):
         pointer = b"version https://git-lfs.github.com/spec/v1\noid sha256:" + b"0" * 64 + b"\nsize 3\n"
-        with self.assertRaisesRegex(ValueError, "cannot be resolved"):
-            resolve_lfs(pointer, "abc")
+        with mock.patch("src.nav_history.zip_history.subprocess.run", side_effect=FileNotFoundError):
+            with self.assertRaisesRegex(ValueError, "cannot be resolved"):
+                resolve_lfs(pointer, "abc")
 
     def test_malformed_lfs_rejected(self):
         with self.assertRaisesRegex(ValueError, "Malformed"):

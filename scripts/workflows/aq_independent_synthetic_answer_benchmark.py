@@ -312,6 +312,8 @@ async def investigate(
                                 "accepted": False,
                                 "source_review": {
                                     "reasons": attestation["reasons"],
+                                    "original_source_recovery": attestation.get(
+                                        "original_source_recovery", {}),
                                     "runtime_verified": False,
                                 },
                                 "instruction": (

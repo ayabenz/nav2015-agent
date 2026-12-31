@@ -106,7 +106,7 @@ CODE
         fake.corrupt_download = True
         with mock.patch("src.nav_history.private_store.client_and_bucket",
                         return_value=(fake, "private")):
-            with self.assertRaisesRegex(ValueError, "verification failed"):
+            with self.assertRaisesRegex(ValueError, "exceeds declared byte size|SHA-256"):
                 publish(self.db, self.sha)
         self.assertNotIn(("private", "history/active.json"), fake.objects)
 
@@ -136,7 +136,7 @@ CODE
                         return_value=(fake, "private")):
             publish(self.db, self.sha)
             fake.corrupt_download = True
-            with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+            with self.assertRaisesRegex(ValueError, "exceeds declared byte size|SHA-256"):
                 restore(destination)
         self.assertEqual(destination.read_bytes(), b"existing generation")
 

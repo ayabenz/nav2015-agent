@@ -95,8 +95,8 @@ def structural_delta(old: Mapping | None, new: Mapping | None) -> dict:
     modified = sorted(k for k in changed if previous[k] != current[k])
     token_modified = sorted(
         k for k in modified
-        if previous[k].get("token_sha256") != current[k].get("token_sha256")
         if isinstance(previous[k], dict) and isinstance(current[k], dict)
+        and previous[k].get("token_sha256") != current[k].get("token_sha256")
     )
     return {
         "added": sorted(b - a),

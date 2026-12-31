@@ -90,11 +90,11 @@ def extract(zip_bytes: bytes) -> dict[str, dict]:
         procedures = sorted(set(PROCEDURE.findall(body)), key=str.casefold)
         operations = sorted(set(x.upper() for x in EFFECT.findall(body)))
         calls = sorted(set(x.upper().replace(" ", "") for x in CALL.findall(body)))
-        encoded = body.encode("utf-8")
+        encoded = body.encode("utf-8", "surrogateescape")
         results[key] = {
             "type": obj_type, "id": object_id,
             "source_sha256": sha256(encoded),
-            "code_sha256": sha256(canonical_code(body).encode("utf-8")),
+            "code_sha256": sha256(canonical_code(body).encode("utf-8", "surrogateescape")),
             "metadata": meta, "procedures": procedures,
             "operations": operations, "dynamic_calls": calls,
         }
@@ -112,7 +112,7 @@ def extract(zip_bytes: bytes) -> dict[str, dict]:
             # NAV 2015 exported text commonly uses Windows encoding; stream
             # without allocating the full AllObjects.txt decompressed member.
             with archive.open(item) as stream:
-                reader = io.TextIOWrapper(stream, encoding="cp1252", newline="")
+                reader = io.TextIOWrapper(stream, encoding="utf-8", errors="surrogateescape", newline="")
                 for line in reader:
                     match = OBJECT.match(line)
                     if match:

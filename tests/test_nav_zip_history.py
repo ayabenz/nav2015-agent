@@ -246,7 +246,7 @@ class HistoryTests(unittest.TestCase):
 
     def test_procedure_comments_do_not_trigger_exec_token_diff(self):
         old = source(80, expression="ERROR('A');")
-        new = source(80, expression="// developer note\\n ERROR('A');")
+        new = source(80, expression="// developer note\n ERROR('A');")
         previous, current = symbol_sections(old), symbol_sections(new)
         delta = structural_delta(previous, current)
         self.assertEqual(delta["modified"], ["procedure:run"])

@@ -126,8 +126,8 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(field_declarations(control, "Page"), {})
 
     def test_field_declaration_change_is_detected(self):
-        a = field_declarations("FIELDS\\n{\\n { 50001 ; ; Custom Field ; Text[10] }\\n}")
-        b = field_declarations("FIELDS\\n{\\n { 50001 ; ; Renamed Field ; Text[10] }\\n}")
+        a = field_declarations("FIELDS\n{\n { 50001 ; ; Custom Field ; Text[10] }\n}")
+        b = field_declarations("FIELDS\n{\n { 50001 ; ; Renamed Field ; Text[10] }\n}")
         self.assertEqual(structural_delta(a, b)["modified"], ["50001"])
 
     def test_source_change_not_claimed_semantic_verified(self):

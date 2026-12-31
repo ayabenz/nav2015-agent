@@ -12,6 +12,7 @@ from unittest import mock
 from src.nav_history.zip_history import extract, init_db, ingest_snapshot, resolve_lfs, index_history
 from src.nav_history.procedure_diff import symbol_sections, field_declarations, structural_delta
 from src.nav_history.mcp_readonly import history_status, search_history, read_historical_source
+from src.nav_history.impact_plan import plan_change_impact
 
 
 def archive(source):
@@ -155,6 +156,36 @@ class HistoryTests(unittest.TestCase):
         ).fetchone()
         import hashlib
         self.assertEqual(row[0], hashlib.sha256(row[1]).hexdigest())
+
+    def test_impact_includes_old_and_new_dependency_graphs(self):
+        with tempfile.TemporaryDirectory() as td:
+            old = Path(td) / "old.sqlite"
+            new = Path(td) / "new.sqlite"
+            for path, edges in (
+                (old, [("Codeunit1", "Table2"), ("Codeunit3", "Codeunit1")]),
+                (new, [("Codeunit1", "Table2"), ("Codeunit4", "Table2")]),
+            ):
+                db = sqlite3.connect(path)
+                db.execute("CREATE TABLE edges(src_object TEXT,dst_object TEXT)")
+                db.executemany("INSERT INTO edges VALUES(?,?)", edges)
+                db.commit()
+                db.close()
+            report = plan_change_impact(
+                [{"object_key": "Table2", "kind": "modified"}], old, new
+            )
+            self.assertFalse(report["requires_full_analysis"])
+            self.assertEqual(
+                {x["object"] for x in report["affected_objects"]},
+                {"table2", "codeunit1", "codeunit3", "codeunit4"},
+            )
+            self.assertFalse(report["runtime_verified"])
+
+    def test_missing_graph_prevents_selective_invalidation(self):
+        report = plan_change_impact(
+            [{"object_key": "Codeunit80", "kind": "modified"}], None, None
+        )
+        self.assertEqual(report["mode"], "full_invalidation")
+        self.assertTrue(report["requires_full_analysis"])
 
     def test_baseline_is_not_reported_as_new_business_object(self):
         a = archive(source(80))

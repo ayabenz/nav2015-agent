@@ -135,6 +135,12 @@ class HistoryTests(unittest.TestCase):
                 self.assertEqual(status["last_indexed_commit"], digest)
                 query = search_history(object_key="Codeunit80")
                 self.assertEqual(query["results"][0]["kind"], "baseline")
+                by_nav_date = search_history(query="01/01/26")
+                self.assertEqual(by_nav_date["results"][0]["object_key"], "Codeunit80")
+                self.assertEqual(
+                    by_nav_date["results"][0]["details"]["metadata_after"]["Date"],
+                    "01/01/26"
+                )
                 first_report = source_change_report(digest)
                 self.assertEqual(first_report["status"], "success")
                 self.assertTrue(first_report["baseline_snapshot"])

@@ -16,6 +16,8 @@ import subprocess
 import zipfile
 from pathlib import Path
 
+from src.nav_history.procedure_diff import (symbol_sections, field_declarations, structural_delta)
+
 OBJECT = re.compile(r"(?m)^OBJECT\s+(Table|Page|Codeunit|Report|Query|XMLport|Form|Dataport|MenuSuite)\s+(\d+)\b[^\r\n]*")
 PROPERTY = re.compile(r"(?m)^\s*(Date|Time|Modified|Version List)\s*=\s*([^;\r\n]*);")
 PROCEDURE = re.compile(r"(?im)^\s*(?:LOCAL\s+)?PROCEDURE\s+([A-Za-z_][A-Za-z_0-9]*)\s*\(")
@@ -31,7 +33,8 @@ CREATE TABLE IF NOT EXISTS snapshots(
 CREATE TABLE IF NOT EXISTS object_versions(
  source_sha256 TEXT PRIMARY KEY, object_type TEXT NOT NULL, object_id INTEGER NOT NULL,
  code_sha256 TEXT NOT NULL, metadata_json TEXT NOT NULL,
- procedures_json TEXT NOT NULL, operations_json TEXT NOT NULL);
+ procedures_json TEXT NOT NULL, operations_json TEXT NOT NULL,
+ procedure_map_json TEXT NOT NULL, field_map_json TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS snapshot_objects(
  commit_sha TEXT NOT NULL, object_key TEXT NOT NULL, source_sha256 TEXT NOT NULL,
  PRIMARY KEY(commit_sha, object_key),
@@ -97,6 +100,8 @@ def extract(zip_bytes: bytes) -> dict[str, dict]:
             "code_sha256": sha256(canonical_code(body).encode("utf-8", "surrogateescape")),
             "metadata": meta, "procedures": procedures,
             "operations": operations, "dynamic_calls": calls,
+            "procedure_map": symbol_sections(body),
+            "field_map": field_declarations(body),
         }
 
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as archive:
@@ -156,6 +161,8 @@ def change_details(old: dict | None, new: dict | None) -> dict:
         "operations_removed": sorted(old_ops - new_ops),
         "metadata_before": old["metadata"],
         "metadata_after": new["metadata"],
+        "procedure_changes": structural_delta(old["procedure_map"], new["procedure_map"]),
+        "field_changes": structural_delta(old["field_map"], new["field_map"]),
         "limitation": "Structural change hints only; behavior, callers and runtime impact unverified.",
     }
 
@@ -163,7 +170,7 @@ def get_version(db: sqlite3.Connection, digest: str | None) -> dict | None:
     if not digest:
         return None
     row = db.execute(
-        "SELECT code_sha256,metadata_json,procedures_json,operations_json FROM object_versions WHERE source_sha256=?",
+        "SELECT code_sha256,metadata_json,procedures_json,operations_json,procedure_map_json,field_map_json FROM object_versions WHERE source_sha256=?",
         (digest,),
     ).fetchone()
     if row is None:
@@ -171,6 +178,7 @@ def get_version(db: sqlite3.Connection, digest: str | None) -> dict | None:
     return {
         "code_sha256": row[0], "metadata": json.loads(row[1]),
         "procedures": json.loads(row[2]), "operations": json.loads(row[3]),
+        "procedure_map": json.loads(row[4]), "field_map": json.loads(row[5]),
     }
 
 def ingest_snapshot(db: sqlite3.Connection, commit: str, parent: str | None,
@@ -193,11 +201,13 @@ def ingest_snapshot(db: sqlite3.Connection, commit: str, parent: str | None,
         for key, record in objects.items():
             digest = record["source_sha256"]
             db.execute(
-                "INSERT OR IGNORE INTO object_versions VALUES(?,?,?,?,?,?,?)",
+                "INSERT OR IGNORE INTO object_versions VALUES(?,?,?,?,?,?,?,?,?)",
                 (digest, record["type"], record["id"], record["code_sha256"],
                  json.dumps(record["metadata"], sort_keys=True),
                  json.dumps(record["procedures"]),
-                 json.dumps(record["operations"]))
+                 json.dumps(record["operations"]),
+                 json.dumps(record["procedure_map"], sort_keys=True),
+                 json.dumps(record["field_map"], sort_keys=True))
             )
             db.execute("INSERT INTO snapshot_objects VALUES(?,?,?)", (commit, key, digest))
             if key in old_map and old_map[key] != digest:

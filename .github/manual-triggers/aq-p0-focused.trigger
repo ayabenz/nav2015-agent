@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: P0-P6 final source-backed regression, P9-P11 contract preservation, tools documentation, immutable deployed-baseline differential
-baseline-image-code-sha: 9fbb45f496c519745dfe8b221c3444cfaae250db
+scope: P0 generic native dynamic RUN Record field resolver and all P0-P6 + older P9-P11 no-regression
+require: original table SHA and no runtime claims
 requested-at: 2026-12-31
-sequence: 202
+sequence: 203

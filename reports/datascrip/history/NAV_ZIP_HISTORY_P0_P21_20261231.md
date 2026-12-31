@@ -1,3 +1,25 @@
+## 2026-12-31 — Keputusan baseline sumber (terverifikasi)
+
+Pengguna menetapkan baseline HARUS `datascrip.zip` CURRENT yang sudah
+di-split per object. Baseline immutable saat branch dibuat:
+`9eadb760223298fd619a389d4ef7b165328026da` (HEAD `datascrip`).
+Dilarang membaca ulang ZIP dari commit sebelum baseline, termasuk export
+lama `AllObjects.txt`. `original.zip` hanya opsi jika baseline utama
+tidak tersedia atau tidak layak, tidak digunakan sekarang.
+
+Implementasi `index_history(... baseline_commit=...)` membaca baseline
+tersebut dan commit yang mengubah ZIP setelahnya. Workflow manual dipicu
+melalui `.github/manual-triggers/nav-zip-history.trigger`.
+
+**[Run #52958709028](https://github.com/ayabenz/nav2015-agent/actions/runs/52958709028):
+SUCCESS**: 11 focused tests lulus, ref sumber valid, baseline ZIP berhasil
+diindeks, 1 snapshot terindeks, SQLite integrity check lulus.
+Semantic impact masih false (structural-only); incremental updates setelah
+baseline, private storage, tool MCP, dan staging runtime belum dibuktikan.
+Status P0–P21: **PARTIAL / NOT ACCEPTED**.
+
+---
+
 # NAV ZIP History — status dan acceptance 2026-12-31
 
 ## Scope

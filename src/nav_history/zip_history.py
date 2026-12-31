@@ -91,7 +91,9 @@ def extract(zip_bytes: bytes) -> dict[str, dict]:
         if len(body) > MAX_MEMBER:
             raise ValueError("Oversized individual NAV object: " + key)
         meta = dict(PROPERTY.findall(body))
-        procedures = sorted(set(PROCEDURE.findall(body)), key=str.casefold)
+        sections = symbol_sections(body)
+        procedures = sorted((item["name"] for item in sections.values()
+                             if item["kind"] == "procedure"), key=str.casefold)
         operations = sorted(set(x.upper() for x in EFFECT.findall(body)))
         calls = sorted(set(x.upper().replace(" ", "") for x in CALL.findall(body)))
         encoded = body.encode("utf-8", "surrogateescape")
@@ -101,7 +103,7 @@ def extract(zip_bytes: bytes) -> dict[str, dict]:
             "code_sha256": sha256(canonical_code(body).encode("utf-8", "surrogateescape")),
             "metadata": meta, "procedures": procedures,
             "operations": operations, "dynamic_calls": calls,
-            "procedure_map": symbol_sections(body),
+            "procedure_map": sections,
             "field_map": field_declarations(body, obj_type),
         }
 

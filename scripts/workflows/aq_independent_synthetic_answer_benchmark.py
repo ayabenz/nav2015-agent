@@ -51,7 +51,47 @@ DECLARATIONS = [
         "target": {"type": "STRING"}, "include_source_lineage": {"type": "BOOLEAN"}},
         "required": ["target"]}},
 ]
+ANSWER_TOOL = "submit_source_backed_answer"
+ANSWER_DECLARATION = {
+    "name": ANSWER_TOOL,
+    "description": (
+        "Finalize investigation using structured source-backed facts. "
+        "Supply only facts actually supported by inspected source; missing "
+        "facts are omitted, not guessed. This is a result envelope, not MCP."),
+    "parameters": {
+        "type": "OBJECT",
+        "properties": {
+            "origin": {"type": "STRING"},
+            "call_guard": {"type": "STRING"},
+            "by_reference": {"type": "BOOLEAN"},
+            "error_guard": {"type": "STRING"},
+            "callee_assignment": {"type": "STRING"},
+            "runtime_executed": {"type": "BOOLEAN"},
+        },
+        "required": list(FIELDS),
+    },
+}
+ANSWER_TOOL_CONFIG = {
+    "functionCallingConfig": {
+        "mode": "ANY", "allowedFunctionNames": [ANSWER_TOOL],
+    },
+}
+DECLARATIONS.append(ANSWER_DECLARATION)
 ALLOWED = {d["name"] for d in DECLARATIONS}
+
+
+def parse_structured_answer(args: Any) -> dict:
+    """Validate a typed terminal receipt, never coerce missing or wrong facts."""
+    if not isinstance(args, dict) or set(args) != set(FIELDS):
+        return {}
+    for key in FIELDS:
+        if key in {"by_reference", "runtime_executed"}:
+            if type(args[key]) is not bool:
+                return {}
+        elif not isinstance(args[key], str) or not args[key].strip():
+            return {}
+    return dict(args)
+
 
 
 def source_and_gold(index: int, scenario: tuple) -> tuple[dict[str, str], dict]:
@@ -208,6 +248,10 @@ async def investigate(session, gold: dict, api_key: str) -> dict:
     visited = set()
     tool_calls = []
     text = ""
+    answer = {}
+    answer_format = "none"
+    format_recovery_attempted = False
+    model_finish_reasons = []
     for _ in range(7):
         try:
             response = generate(
@@ -217,22 +261,38 @@ async def investigate(session, gold: dict, api_key: str) -> dict:
                     "Do not answer from function names alone. Inspect actual caller "
                     "and callee source as needed. Use true/false only as verified "
                     "by source; no runtime execution is proved by static source. "
-                    "Return strict JSON facts with keys requested by user."))
+                    "When enough evidence is available, call "
+                    "submit_source_backed_answer with exactly the six typed "
+                    "fields. Never invent a field or claim runtime execution "
+                    "based only on static C/AL."))
         except GeminiTransportError as error:
             raise BenchmarkStageError(
                 "gemini_api", error.code, attempts=error.attempts,
                 status=error.http_status,
                 tool_calls=len(tool_calls)) from None
-        parts = ((response.get("candidates") or [{}])[0]
-                 .get("content") or {}).get("parts") or []
+        candidate = (response.get("candidates") or [{}])[0]
+        model_finish_reasons.append(str(candidate.get("finishReason") or "UNKNOWN"))
+        parts = (candidate.get("content") or {}).get("parts") or []
         if not parts:
             raise BenchmarkStageError(
                 "model_response", "EMPTY_CANDIDATE_PARTS",
                 tool_calls=len(tool_calls))
         messages.append({"role": "model", "parts": parts})
         calls = [p["functionCall"] for p in parts if "functionCall" in p]
+        terminal = [call for call in calls if call.get("name") == ANSWER_TOOL]
+        if terminal:
+            if len(terminal) != 1 or len(calls) != 1:
+                raise BenchmarkStageError(
+                    "model_tool_protocol", "MIXED_OR_DUPLICATE_TERMINAL_RESULT",
+                    tool_calls=len(tool_calls))
+            answer = parse_structured_answer(terminal[0].get("args"))
+            answer_format = ("structured_function_call" if answer
+                             else "invalid_structured_result")
+            break
         if not calls:
             text = "\n".join(str(p.get("text", "")) for p in parts)
+            answer = parse_answer(text)
+            answer_format = "valid_text_json" if answer else "invalid_text_json"
             break
         replies = []
         for call in calls:
@@ -262,9 +322,46 @@ async def investigate(session, gold: dict, api_key: str) -> dict:
             replies.append({"functionResponse": {
                 "name": name, "response": {"result": output}}})
         messages.append({"role": "user", "parts": replies})
-    return {"answer": parse_answer(text), "visited_both": targets.issubset(visited),
+    if not answer and answer_format in {"invalid_text_json", "invalid_structured_result"}:
+        # A single generic, bounded format-recovery request; the model sees
+        # only its existing investigation context, never gold, and must return
+        # an explicit typed receipt. No regex salvage, guessed defaults, or
+        # question-specific response reconstruction is permitted.
+        format_recovery_attempted = True
+        try:
+            response = generate(
+                messages, api_key, declarations=[ANSWER_DECLARATION],
+                system_instruction=(
+                    "This is FORMAT RECOVERY, not a new investigation. "
+                    "Using only evidence already present in the conversation, "
+                    "call submit_source_backed_answer with the six typed "
+                    "source facts. Do not guess unknown values. An incomplete "
+                    "receipt must remain incomplete."),
+                tool_config=ANSWER_TOOL_CONFIG)
+            candidate = (response.get("candidates") or [{}])[0]
+            model_finish_reasons.append(
+                str(candidate.get("finishReason") or "UNKNOWN"))
+            parts = (candidate.get("content") or {}).get("parts") or []
+            terminal = [part.get("functionCall") for part in parts
+                        if isinstance(part, dict)
+                        and isinstance(part.get("functionCall"), dict)
+                        and part["functionCall"].get("name") == ANSWER_TOOL]
+            if len(terminal) == 1:
+                recovered = parse_structured_answer(terminal[0].get("args"))
+                if recovered:
+                    answer = recovered
+                    answer_format = "recovered_structured_function_call"
+        except GeminiTransportError as error:
+            # Retain the original invalid answer and error category. A
+            # formatting retry is not evidence of correctness.
+            answer_format = "format_recovery_api_failure_" + error.code
+
+    return {"answer": answer, "visited_both": targets.issubset(visited),
             "tool_calls": len(tool_calls), "tool_successes":
-            sum(x["success"] for x in tool_calls), "parseable": bool(parse_answer(text))}
+            sum(x["success"] for x in tool_calls), "parseable": bool(answer),
+            "answer_format": answer_format,
+            "format_recovery_attempted": format_recovery_attempted,
+            "model_finish_reasons": model_finish_reasons}
 
 
 async def run() -> dict:
@@ -310,7 +407,12 @@ async def run() -> dict:
                                      "domain": case["domain"], **reviewed,
                                      "visited_both": answer["visited_both"],
                                      "tool_calls": answer["tool_calls"],
-                                     "parseable": answer["parseable"]})
+                                     "parseable": answer["parseable"],
+                                     "answer_format": answer["answer_format"],
+                                     "format_recovery_attempted": answer[
+                                         "format_recovery_attempted"],
+                                     "model_finish_reasons": answer[
+                                         "model_finish_reasons"]})
                 except (ValueError, RuntimeError, OSError, TimeoutError) as exc:
                     stage = (exc.stage if isinstance(exc, BenchmarkStageError)
                              else "runner_or_unclassified")

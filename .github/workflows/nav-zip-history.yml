@@ -86,7 +86,7 @@ jobs:
         run: |
           test -n "$RAILWAY_TOKEN" || { echo "::error::Missing RAILWAY_STAGING_TOKEN"; exit 1; }
           npm install -g @railway/cli
-          railway link --project aef54bff-13b8-4e79-a3f2-71d13557010c --environment 8ed95478-c85a-4a7e-8665-2538d72eda3b --yes > /dev/null
+          railway link --project aef54bff-13b8-4e79-a3f2-71d13557010c --environment 8ed95478-c85a-4a7e-8665-2538d72eda3b > /dev/null
           umask 077
           railway bucket credentials --bucket 5ca5bdf0-5a5e-40e1-9c63-910140379457 --environment 8ed95478-c85a-4a7e-8665-2538d72eda3b --json > "$RUNNER_TEMP/nav-history-credentials.json"
       - name: Verify private bucket permissions without writing

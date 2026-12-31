@@ -207,11 +207,21 @@ class HistoryTests(unittest.TestCase):
             "SELECT details_json FROM changes WHERE commit_sha='b'"
         ).fetchone()[0])
         self.assertEqual(details["procedure_changes"]["modified"], ["procedure:run"])
+        timeline = details["versioned_control_dataflow"]
+        self.assertFalse(timeline["partial"])
+        self.assertEqual(timeline["analyzed"], 1)
+        self.assertTrue(timeline["symbols"]["procedure:run"]["cfg_changed"])
+        self.assertFalse(timeline["interprocedural_runtime_verified"])
         self.assertEqual(details["procedure_changes"]["runtime_effect"], "unknown")
 
     def test_page_control_ids_are_not_table_fields(self):
         control = "FIELDS\\n{\\n { 1 ; ; Label A ; Text[10] }\\n { 1 ; ; Label B ; Text[10] }\\n}"
         self.assertEqual(field_declarations(control, "Page"), {})
+
+    def test_quoted_annotated_procedure_names(self):
+        block = 'PROCEDURE "Special Post"@100000();\\nBEGIN\\n EXIT;\\nEND;'
+        named = symbol_sections(block)
+        self.assertIn('procedure:"special post"', named)
 
     def test_field_declaration_change_is_detected(self):
         a = field_declarations("FIELDS\n{\n { 50001 ; ; Custom Field ; Text[10] }\n}")

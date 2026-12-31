@@ -3,9 +3,13 @@ import io
 import sqlite3
 import unittest
 import zipfile
+import tempfile
+import os
+import subprocess
+from pathlib import Path
 from unittest import mock
 
-from src.nav_history.zip_history import extract, init_db, ingest_snapshot, resolve_lfs
+from src.nav_history.zip_history import extract, init_db, ingest_snapshot, resolve_lfs, index_history
 from src.nav_history.procedure_diff import symbol_sections, field_declarations, structural_delta
 
 
@@ -26,6 +30,52 @@ class HistoryTests(unittest.TestCase):
     def setUp(self):
         self.db = sqlite3.connect(":memory:")
         init_db(self.db)
+
+    def test_git_snapshots_after_baseline_only(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            prior = Path.cwd()
+            try:
+                os.chdir(root)
+                def git(*args):
+                    return subprocess.check_output(
+                        ["git", *args], stderr=subprocess.DEVNULL
+                    ).decode().strip()
+                git("init", "-q")
+                git("config", "user.name", "NAV Test")
+                git("config", "user.email", "test@example.invalid")
+                source_dir = root / "data/input/datascrip"
+                source_dir.mkdir(parents=True)
+                zip_path = source_dir / "datascrip.zip"
+                zip_path.write_bytes(archive(source(80, expression="ERROR('Legacy');")))
+                git("add", ".")
+                git("commit", "-qm", "legacy")
+                legacy = git("rev-parse", "HEAD")
+                zip_path.write_bytes(archive(source(80, expression="ERROR('Baseline');")))
+                git("add", ".")
+                git("commit", "-qm", "baseline")
+                baseline = git("rev-parse", "HEAD")
+                zip_path.write_bytes(archive(source(80, expression="ERROR('New');")))
+                git("add", ".")
+                git("commit", "-qm", "new snapshot")
+                latest = git("rev-parse", "HEAD")
+                db_path = root / "history.sqlite"
+                results = index_history(
+                    db_path, "HEAD", "data/input/datascrip/datascrip.zip", baseline
+                )
+                self.assertEqual([x["commit"] for x in results], [baseline, latest])
+                conn = sqlite3.connect(db_path)
+                rows = conn.execute("SELECT commit_sha,kind FROM changes ORDER BY rowid").fetchall()
+                self.assertEqual(rows, [(baseline, "baseline"), (latest, "modified")])
+                self.assertEqual(conn.execute("SELECT count(*) FROM snapshots").fetchone()[0], 2)
+                self.assertNotIn(legacy, [row[0] for row in rows])
+                again = index_history(
+                    db_path, "HEAD", "data/input/datascrip/datascrip.zip", baseline
+                )
+                self.assertEqual([x["status"] for x in again],
+                                 ["already_indexed", "already_indexed"])
+            finally:
+                os.chdir(prior)
 
     def test_unresolved_lfs_fails_closed(self):
         pointer = b"version https://git-lfs.github.com/spec/v1\noid sha256:" + b"0" * 64 + b"\nsize 3\n"

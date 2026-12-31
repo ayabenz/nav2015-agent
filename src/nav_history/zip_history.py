@@ -176,8 +176,36 @@ def validate_split_archive(zip_bytes: bytes) -> dict:
 
 
 def init_db(db: sqlite3.Connection):
+    """Create or upgrade content-addressed history FTS without losing snapshots."""
+    columns = {
+        row[1] for row in db.execute("PRAGMA table_info(history_source_fts)")
+    }
+    if columns and columns != {"body"}:
+        # The old FTS stored the complete source body a second time.
+        # Object versions remain immutable; rebuild only the FTS derivative.
+        db.execute("DROP TABLE history_source_fts")
+        db.execute("DROP TABLE IF EXISTS history_fts_sources")
     db.executescript(SCHEMA)
     db.execute("PRAGMA foreign_keys=ON")
+    current = db.execute("SELECT COUNT(*) FROM history_fts_sources").fetchone()[0]
+    total = db.execute("SELECT COUNT(*) FROM object_versions").fetchone()[0]
+    if current != total:
+        db.execute("DELETE FROM history_fts_sources")
+        db.execute("DELETE FROM history_source_fts")
+        for object_type, object_id, source_sha, original in db.execute(
+            "SELECT object_type,object_id,source_sha256,source_data FROM object_versions"
+        ):
+            key = f"{object_type}{object_id}"
+            row = db.execute(
+                "INSERT INTO history_fts_sources(object_key,source_sha256) VALUES(?,?)",
+                (key, source_sha),
+            )
+            db.execute(
+                "INSERT INTO history_source_fts(rowid,body) VALUES(?,?)",
+                (row.lastrowid, original.decode("utf-8", errors="replace")),
+            )
+    db.execute("PRAGMA user_version=2")
+    db.commit()
 
 def snapshot_map(db: sqlite3.Connection, commit: str | None):
     if not commit:

@@ -137,9 +137,29 @@ def _check_active_ancestor(database: Path, manifest: dict, previous: dict | None
         if not db.execute("SELECT 1 FROM snapshots WHERE commit_sha=?", (old,)).fetchone():
             raise ValueError("New history generation does not contain active checkpoint")
 
+def verify_current_source_generation(s3, bucket: str, expected_source_sha: str):
+    """Require the already-active full MCP evidence to match the new ZIP."""
+    try:
+        body = s3.get_object(Bucket=bucket, Key="nav2015/active.json")["Body"].read(
+            MANIFEST_BYTES + 1
+        )
+    except Exception as exc:
+        raise ValueError("Current NAV evidence manifest could not be read") from exc
+    if len(body) > MANIFEST_BYTES:
+        raise ValueError("Current NAV evidence manifest oversized")
+    current = json.loads(body)
+    if (not isinstance(current, dict) or current.get("status") != "VERIFIED"
+            or current.get("source_sha256") != expected_source_sha):
+        raise ValueError("Current MCP evidence generation source mismatch")
+    return {"current_source_sha256": current["source_sha256"],
+            "full_generation_status": "verified_source_match"}
+
+
 def publish(db_path: Path, expected_commit: str) -> dict:
     manifest = verify_source_database(db_path, expected_commit)
     s3, bucket = client_and_bucket()
+    if os.environ.get("NAV_HISTORY_REQUIRE_CURRENT_SOURCE") == "1":
+        verify_current_source_generation(s3, bucket, manifest["source_zip_sha256"])
     previous = active_manifest(s3, bucket)
     _check_active_ancestor(db_path, manifest, previous)
     key = f"{history_prefix()}/generations/{expected_commit}/{manifest['database_sha256']}.sqlite"

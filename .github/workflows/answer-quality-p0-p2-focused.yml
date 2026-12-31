@@ -147,6 +147,14 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m pytest -q tests/test_aq_dynamic_dispatch_probe.py tests/test_aq_p0_p6_nonregression.py tests/test_aq_p4_question_quality.py tests/test_source_lineage_explanation.py tests/test_independent_explanation_evaluation.py tests/test_investigation_policy.py tests/test_dynamic_dispatch.py tests/test_assignment_flow.py tests/test_interprocedural.py tests/test_evidence_sufficiency.py tests/test_mcp_source_lineage_stdio.py tests/test_source_lineage_original_archive.py
+      - name: Lock P9-P11 immutable deployed-baseline source explanation output
+        if: ${{ contains(github.event.head_commit.message, '[p0-p6]') }}
+        env:
+          PYTHONPATH: src
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 9fbb45f496c519745dfe8b221c3444cfaae250db
+          python scripts/workflows/compare_p0_p6_lineage_baseline.py
       - name: Compile P9-P11 source explanation and reviewed evaluation
         if: ${{ contains(github.event.head_commit.message, '[p9-p11]') }}
         run: python -m py_compile src/nav_ai/investigation_policy.py src/nav_ai/source_lineage_explanation.py src/nav_ai/independent_explanation_evaluation.py src/nav_ai/mcp_server.py scripts/workflows/gemini_real_mcp_sanitized_probe.py tests/test_source_lineage_explanation.py tests/test_independent_explanation_evaluation.py tests/test_investigation_policy.py

@@ -9,7 +9,7 @@ from pathlib import Path
 from unittest import mock
 
 from src.nav_history.zip_history import init_db, ingest_snapshot
-from src.nav_history.private_store import publish, restore
+from src.nav_history.private_store import publish, restore, plan_generation_retention, prune_generations
 from src.nav_history.railway_bucket_bridge import configure
 
 
@@ -26,6 +26,22 @@ class FakeS3:
 
     def put_object(self, *, Bucket, Key, Body, **kwargs):
         self.objects[(Bucket, Key)] = Body.read() if hasattr(Body, "read") else bytes(Body)
+
+    def list_objects_v2(self, *, Bucket, Prefix, MaxKeys=1000, ContinuationToken=None):
+        objects = [
+            {"Key": key, "Size": len(data), "LastModified": "2026-12-31T00:00:00Z"}
+            for (bucket, key), data in sorted(self.objects.items())
+            if bucket == Bucket and key.startswith(Prefix)
+        ]
+        offset = int(ContinuationToken or 0)
+        chunk = objects[offset:offset + MaxKeys]
+        next_offset = offset + len(chunk)
+        return {"Contents": chunk, "IsTruncated": next_offset < len(objects),
+                "NextContinuationToken": str(next_offset) if next_offset < len(objects) else None}
+
+    def delete_object(self, *, Bucket, Key):
+        del self.objects[(Bucket, Key)]
+        return {}
 
     def get_object(self, *, Bucket, Key):
         value = self.objects.get((Bucket, Key))
@@ -65,6 +81,70 @@ CODE
         ingest_snapshot(conn, self.sha, None, "gitblob", archive.getvalue(),
                         "2026-01-01", "export", "baseline")
         conn.close()
+
+    def test_staging_retention_removes_only_unreferenced_generation(self):
+        fake = FakeS3()
+        prefix = "history/staging"
+        keys = [
+            f"{prefix}/generations/{commit * 40}/{digest * 64}.sqlite"
+            for commit, digest in (("a", "1"), ("b", "2"), ("c", "3"), ("d", "4"))
+        ]
+        for index, key in enumerate(keys):
+            fake.objects[("private", key)] = b"db-" + bytes([index])
+        # Two protected generations, one newest unrelated and one disposable.
+        manifests = {
+            "active": {"database_key": keys[3], "previous_database_key": keys[2]},
+            "checkpoint": {"database_key": keys[3]},
+        }
+        for name, value in manifests.items():
+            fake.objects[("private", f"{prefix}/{name}.json")] = json.dumps(value).encode()
+        fake.objects[("private", f"{prefix}/generations/readme.txt")] = b"other"
+        with mock.patch("src.nav_history.private_store.client_and_bucket",
+                        return_value=(fake, "private")):
+            with mock.patch.dict("os.environ", {"NAV_HISTORY_S3_PREFIX": prefix,
+                                                "NAV_HISTORY_PRUNE_ENABLED": "1"}):
+                planned = prune_generations(keep=2)
+                self.assertEqual(set(planned["delete_keys"]), set(keys[:2]))
+                self.assertIn(("private", keys[0]), fake.objects)
+                completed = prune_generations(keep=2, execute=True)
+                self.assertTrue(completed["executed"])
+                self.assertNotIn(("private", keys[0]), fake.objects)
+                self.assertNotIn(("private", keys[1]), fake.objects)
+                for key in keys[2:]:
+                    self.assertIn(("private", key), fake.objects)
+                self.assertIn(("private", f"{prefix}/generations/readme.txt"), fake.objects)
+                self.assertEqual(prune_generations(keep=2)["delete_keys"], [])
+
+    def test_retention_fails_closed_for_primary_or_missing_manifests(self):
+        fake = FakeS3()
+        with mock.patch("src.nav_history.private_store.client_and_bucket",
+                        return_value=(fake, "private")):
+            with mock.patch.dict("os.environ", {"NAV_HISTORY_S3_PREFIX": "history",
+                                                "NAV_HISTORY_PRUNE_ENABLED": "1"}):
+                with self.assertRaisesRegex(ValueError, "primary"):
+                    prune_generations(2, execute=True)
+            with mock.patch.dict("os.environ", {"NAV_HISTORY_S3_PREFIX": "history/staging"}):
+                with self.assertRaisesRegex(ValueError, "manifests"):
+                    prune_generations(2, execute=True)
+
+    def test_retention_requires_explicit_apply_and_preserves_all_when_disabled(self):
+        fake = FakeS3()
+        prefix = "history/staging"
+        for name in ("active", "checkpoint"):
+            fake.objects[("private", f"{prefix}/{name}.json")] = json.dumps({
+                "database_key": f"{prefix}/generations/{'a' * 40}/{'1' * 64}.sqlite"
+            }).encode()
+        for commit, digit in (("a", "1"), ("b", "2"), ("c", "3")):
+            fake.objects[("private", f"{prefix}/generations/{commit * 40}/{digit * 64}.sqlite")] = b"sqlite"
+        with mock.patch("src.nav_history.private_store.client_and_bucket",
+                        return_value=(fake, "private")):
+            with mock.patch.dict("os.environ", {"NAV_HISTORY_S3_PREFIX": prefix,
+                                                "NAV_HISTORY_PRUNE_ENABLED": "0"}):
+                plan = prune_generations(keep=2)
+                self.assertEqual(len(plan["delete_keys"]), 1)
+                with self.assertRaisesRegex(ValueError, "Explicit"):
+                    prune_generations(keep=2, execute=True)
+                self.assertEqual(sum(key.endswith(".sqlite") for _, key in fake.objects), 3)
 
     def test_railway_bridge_rejects_wrong_bucket_identity(self):
         credentials = Path(self.temp.name) / "bucket.json"

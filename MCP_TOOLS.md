@@ -544,7 +544,7 @@ find_nav_table_references(company: str, target: str, data_dir: str = "data") -> 
 **Signature:**
 
 ```python
-analyze_nav_procedure_conditions(company: str, target: str, data_dir: str = "data") -> dict[str, Any]
+analyze_nav_procedure_conditions(company: str, target: str, data_dir: str = "data", include_source_lineage: bool = False, focus_symbol: str | None = None, caller_target: str | None = None) -> dict[str, Any]
 ```
 
 **Parameter:**
@@ -554,6 +554,9 @@ analyze_nav_procedure_conditions(company: str, target: str, data_dir: str = "dat
 | `company` | `str` | Wajib | Dataset NAV/company (umumnya `datascrip`). |
 | `target` | `str` | Wajib | Canonical object/procedure atau indexed name; identitas ambigu perlu di-resolve. |
 | `data_dir` | `str` | `"data"` | Root data source/index; immutable generation membatasi path override. |
+| `include_source_lineage` | `bool` | `False` | Aktifkan pemeriksaan original-source assignment, CALL, parameter VAR, guard dan potensi efek tanpa mengubah jalur default. |
+| `focus_symbol` | `str \\| None` | `None` | Opsional: batasi penjelasan asal nilai pada simbol/field yang relevan. |
+| `caller_target` | `str \\| None` | `None` | Opsional: identitas caller berbasis original source untuk binding argumen ke formal callee. |
 
 **Output / respons:** Envelope umum, `result`: static IF/ELSE/CASE observations pada procedure; kondisi eksekusi perlu dibuktikan.
 

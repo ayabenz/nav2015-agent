@@ -118,6 +118,29 @@ CODE
             with self.assertRaisesRegex(ValueError, "namespace"):
                 history_prefix()
 
+    def test_primary_activation_requires_matching_current_source_generation(self):
+        fake = FakeS3()
+        with mock.patch("src.nav_history.private_store.client_and_bucket",
+                        return_value=(fake, "private")):
+            with mock.patch.dict(__import__("os").environ,
+                                 {"NAV_HISTORY_REQUIRE_CURRENT_SOURCE": "1"}):
+                with self.assertRaisesRegex(ValueError, "could not be read"):
+                    publish(self.db, self.sha)
+                from src.nav_history.private_store import verify_source_database
+                expected = verify_source_database(self.db, self.sha)["source_zip_sha256"]
+                fake.objects[("private", "nav2015/active.json")] = json.dumps({
+                    "status": "VERIFIED", "source_sha256": "0" * 64
+                }).encode()
+                with self.assertRaisesRegex(ValueError, "source mismatch"):
+                    publish(self.db, self.sha)
+                self.assertNotIn(("private", "history/active.json"), fake.objects)
+                fake.objects[("private", "nav2015/active.json")] = json.dumps({
+                    "status": "VERIFIED", "source_sha256": expected
+                }).encode()
+                published = publish(self.db, self.sha)
+                self.assertEqual(published["source_zip_sha256"], expected)
+                self.assertIn(("private", "history/active.json"), fake.objects)
+
     def test_publish_then_restore_verified_immutable_generation(self):
         fake = FakeS3()
         with mock.patch("src.nav_history.private_store.client_and_bucket",

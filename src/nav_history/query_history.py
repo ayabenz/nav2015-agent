@@ -63,13 +63,20 @@ def get_original_object_source(database: Path, commit_sha: str, object_key: str)
         digest, payload, zip_blob, commit_time = row
         if hashlib.sha256(payload).hexdigest() != digest:
             raise ValueError("Original historical source SHA mismatch")
+        try:
+            decoded = payload.decode("utf-8")
+            encoding = "utf-8"
+        except UnicodeDecodeError:
+            decoded = payload.decode("cp1252", errors="replace")
+            encoding = "cp1252_with_replacement"
         return {
+            "source_decoding": encoding,
             "commit_sha": commit_sha,
             "object_key": object_key,
             "source_sha256": digest,
             "zip_git_blob": zip_blob,
             "commit_time": commit_time,
-            "source": payload.decode("utf-8", "surrogateescape"),
+            "source": decoded,
             "evidence_status": "verified_source_bytes",
             "runtime_execution_status": "unknown",
         }

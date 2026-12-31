@@ -25,7 +25,7 @@ class FakeS3:
         self.corrupt_download = False
 
     def put_object(self, *, Bucket, Key, Body, **kwargs):
-        self.objects[(Bucket, Key)] = bytes(Body)
+        self.objects[(Bucket, Key)] = Body.read() if hasattr(Body, "read") else bytes(Body)
 
     def get_object(self, *, Bucket, Key):
         value = self.objects.get((Bucket, Key))
@@ -109,6 +109,24 @@ CODE
             with self.assertRaisesRegex(ValueError, "verification failed"):
                 publish(self.db, self.sha)
         self.assertNotIn(("private", "history/active.json"), fake.objects)
+
+    def test_publish_rejects_non_descendant_checkpoint(self):
+        fake = FakeS3()
+        with mock.patch("src.nav_history.private_store.client_and_bucket",
+                        return_value=(fake, "private")):
+            publish(self.db, self.sha)
+            previous = dict(__import__("json").loads(
+                fake.objects[("private", "history/active.json")]))
+            previous["source_commit"] = "d"*40
+            fake.objects[("private", "history/active.json")] = (
+                json.dumps(previous).encode()
+            )
+            with self.assertRaisesRegex(ValueError, "does not contain active checkpoint"):
+                publish(self.db, self.sha)
+            self.assertEqual(
+                json.loads(fake.objects[("private", "history/active.json")])["source_commit"],
+                "d"*40,
+            )
 
     def test_corrupt_restore_preserves_existing_database(self):
         fake = FakeS3()

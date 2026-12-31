@@ -67,7 +67,7 @@ def probe_dynamic_dispatch(
                 try:
                     traced = query("trace_nav_recursive_call_graph", {
                         "company": company, "target": target,
-                        "max_depth": 1, "max_nodes": 32, "max_chars": 32000,
+                        "max_depth": 1, "max_nodes": 32, "max_chars": 16000,
                         "timeout_seconds": 45, "include_dynamic_calls": True,
                         "reuse_checkpoint": True,
                     })

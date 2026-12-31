@@ -74,7 +74,7 @@ def segments(source: str):
 def extract(zip_bytes: bytes) -> dict[str, dict]:
     """Stream large combined NAV source members, bounding peak object memory.
 
-    Archive members can contain multiple OBJECT blocks (e.g. AllObjects.txt).
+    Archive members can contain one or more OBJECT blocks.
     Do not stage the decompressed entire file in memory.
     """
     results = {}
@@ -110,7 +110,7 @@ def extract(zip_bytes: bytes) -> dict[str, dict]:
             current = None
             current_size = 0
             # NAV 2015 exported text commonly uses Windows encoding; stream
-            # without allocating the full AllObjects.txt decompressed member.
+            # without allocating the full decompressed member.
             with archive.open(item) as stream:
                 reader = io.TextIOWrapper(stream, encoding="utf-8", errors="surrogateescape", newline="")
                 for line in reader:

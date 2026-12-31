@@ -161,74 +161,21 @@ def main() -> None:
     assert all(edge.get("runtime_evaluated") is False
                and edge.get("causal_claim_verified") is False
                for edge in var_trace.get("edges", []))
-    # Source-discovered indirect RUN sites (not hardcoded object IDs).
-    # This is an existing integration regression, not independent answer gold.
-    import re
-    dispatch_hits = query("retrieve_nav_source_body_evidence", {
-        "company": "datascrip",
-        "query": "C/AL indirect CODEUNIT.RUN or REPORT.EXECUTE dispatch",
-        "search_terms": ["CODEUNIT.RUN", "REPORT.EXECUTE"],
-        "limit": 12, "max_objects": 18,
-    })
-    inspected_dispatch_targets = set()
-    selected_dispatch = None
-    for hit in (dispatch_hits.get("matches") or [])[:9]:
-        identity = str(hit.get("identity", ""))
-        object_name = identity.split(".", 1)[0]
-        if not re.fullmatch(r"(?:Table|Codeunit|Report|Page|XMLport|Query) \d+",
-                            object_name, re.I):
-            continue
-        if object_name in inspected_dispatch_targets:
-            continue
-        inspected_dispatch_targets.add(object_name)
-        observed = query("trace_nav_recursive_call_graph", {
-            "company": "datascrip", "target": object_name,
-            "max_depth": 1, "max_nodes": 16, "max_chars": 16000,
-            "timeout_seconds": 45, "include_dynamic_calls": True,
-            "reuse_checkpoint": True,
-        })
-        if observed.get("status") != "success":
-            continue
-        dispatch = (observed.get("result") or {}).get(
-            "source_bound_dynamic_dispatch") or {}
-        if dispatch.get("candidate_count", 0) < 1:
-            continue
-        assert dispatch.get("analysis") == (
-            "bounded_original_source_dynamic_dispatch_candidates"
-        )
-        assert dispatch.get("runtime_evaluated") is False
-        assert dispatch.get("indirect_calls_executed_verified") is False
-        assert all(
-            entry.get("source_file") and entry.get("source_sha256")
-            and entry.get("candidate_executed") is False
-            and entry.get("target_invocation_verified") is False
-            for entry in dispatch.get("candidates", [])
-        ), "Indirect dynamic RUN was promoted beyond source-only status"
-        record_id_origins = [
-            item["runtime_record_field_origin"]
-            for item in dispatch.get("candidates", [])
-            if isinstance(item.get("runtime_record_field_origin"), dict)
-        ]
-        if not record_id_origins:
-            continue
-        assert all(origin.get("source_sha256")
-                   and origin.get("source_file")
-                   and isinstance(origin.get("field_id"), int)
-                   and origin.get("runtime_value_known") is False
-                   and origin.get("runtime_dispatch_verified") is False
-                   for origin in record_id_origins), (
-            "Dynamic RUN runtime field origin lacks independent Table evidence"
-        )
-        selected_dispatch = {
-            "record_field_origins_attested": len(record_id_origins),
-            "object": object_name,
-            "source_bound_candidates": dispatch["candidate_count"],
-            "unresolved_candidates": len(dispatch.get("unresolved", [])),
-            "coverage_gaps": dispatch.get("coverage_gaps", []),
-        }
-        break
+    # Source-discovered dynamic RUN candidates, with bounded recovery across
+    # retrieval pages. Preserve the original strict Record field origin check.
+    from aq_dynamic_dispatch_probe import probe_dynamic_dispatch
+    dispatch_diagnostic = probe_dynamic_dispatch(query, "datascrip")
+    selected_dispatch = dispatch_diagnostic["selected_dispatch"]
     assert selected_dispatch is not None, (
-        "MCP did not expose any original-source dynamic RUN candidate"
+        "MCP dynamic RUN Record origin not verified; bounded diagnosis: "
+        + json.dumps({
+            "status": dispatch_diagnostic["status"],
+            "counts": dispatch_diagnostic["counts"],
+            "objects": dispatch_diagnostic["distinct_objects_inspected"],
+            "budget_exhausted": dispatch_diagnostic["budget_exhausted"],
+            "other_attested_dispatch": bool(
+                dispatch_diagnostic["other_attested_dispatch"]),
+        }, sort_keys=True)
     )
     catalog = query("search_native_candidate_catalog", {"query": "posting", "limit": 5})
     assert catalog.get("status") == "ok" and catalog.get("results"), (

@@ -32,6 +32,10 @@ Tidak ada hardcode pertanyaan bisnis, object ID/procedure produksi, jawaban, ata
 
 Pengujian tersebut membuktikan tidak adanya penurunan **pada kontrak yang diuji**, bukan peningkatan semantic-answer accuracy pada pertanyaan NAV baru.
 
+## Pengujian Gemini terhadap versi kode baru
+
+[Gemini real MCP local stdio #52876057327](https://github.com/ayabenz/nav2015-agent/actions/runs/52876057327) **SUCCESS: 4/4 integration/security tests**, Gemini memanggil tiga tool asli dan membaca kedua procedure sintetik, sama seperti tes sebelumnya. Artifact [jawaban sumber sintetik](https://github.com/ayabenz/nav2015-agent/actions/runs/52876057327/artifacts/18292903478). Pemeriksaan isi artifact menunjukkan enam fakta utama source tercakup: asal `Amount := Input`, guard `Amount > 0`, parameter formal `VAR`, guard `Amount = 0` menuju `ERROR`, assignment `Amount := Amount + 1`, dan pembeda source statis/runtimenya. Ada risiko perumusan klaim runtime yang terlalu kuat; ini bukan independent source-reviewed semantic accuracy. Original Datascrip tidak dikirim ke Gemini.
+
 ## Batasan saat ini dan acceptance
 
 - **P0 live acceptance BELUM terpenuhi**: perbaikan typed Record field dan output compaction baru diuji dengan synthetic source/integrasi lokal, belum dipromosikan dan diuji melawan seluruh staging asli. Nilai runtime Record tetap **Unknown**, bukan diprediksi.

@@ -23,6 +23,8 @@ Setelah cleanup, dry-run menghasilkan `delete_keys=[]` dengan dua generation
 yang masih dirujuk/ditahan; primary `history/`, current NAV evidence dan
 production tidak disentuh. ZIP tidak diunggah ke bucket history oleh pipeline ini.
 
+[Focused safety probe #52987759945](https://github.com/ayabenz/nav2015-agent/actions/runs/52987759945) **SUCCESS**: 16 relevant storage tests including namespace isolation and damaged-history rejection, Railway bucket read-only probe success. Latest patch tidak mengubah source NAV atau history manifests.
+
 Ini **bounded full-generation retention**, **belum content-addressed delta-only
 publishing**: upload satu SQLite lengkap saat update masih terjadi, tetapi
 replika lama yang tidak dirujuk tidak lagi bertumbuh tanpa batas di namespace

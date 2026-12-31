@@ -1,6 +1,6 @@
 request: aq-p0-focused
-scope: 12 new synthetic NAV original-source questions across Sales Purchase Inventory Finance Transfer Warehouse; independent deterministic gold and exact semantic score; Gemini actual MCP stdio
-private-Datascrip-source: not sent
-cohort: fresh synthetic development; NOT untouched private NAV holdout
+scope: rerun fresh multi-domain synthetic original source independent answer oracle after fixing pytest import path
+candidate: Gemini actual MCP stdio
+gold: deterministic SHA sealed before model; not private Datascrip holdout
 requested-at: 2026-12-31
-sequence: 208
+sequence: 209

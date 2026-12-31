@@ -141,6 +141,23 @@ CODE
                 with self.assertRaisesRegex(ValueError, "manifests"):
                     prune_generations(2, execute=True)
 
+    def test_retention_does_not_accept_staging_prefix_lookalikes(self):
+        fake = FakeS3()
+        prefix = "history/staging-other"
+        key = f"{prefix}/generations/{'a' * 40}/{'1' * 64}.sqlite"
+        fake.objects[("private", key)] = b"sqlite"
+        for name in ("active", "checkpoint"):
+            fake.objects[("private", f"{prefix}/{name}.json")] = json.dumps({
+                "database_key": key,
+            }).encode()
+        with mock.patch("src.nav_history.private_store.client_and_bucket",
+                        return_value=(fake, "private")):
+            with mock.patch.dict("os.environ", {"NAV_HISTORY_S3_PREFIX": prefix,
+                                                "NAV_HISTORY_PRUNE_ENABLED": "1"}):
+                with self.assertRaisesRegex(ValueError, "staging-only"):
+                    prune_generations(2, execute=True)
+        self.assertIn(("private", key), fake.objects)
+
     def test_retention_requires_explicit_apply_and_preserves_all_when_disabled(self):
         fake = FakeS3()
         prefix = "history/staging"

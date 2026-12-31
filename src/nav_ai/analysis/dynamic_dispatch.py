@@ -175,7 +175,7 @@ def resolve_runtime_record_field_origin(
     else:
         types = _record_types(parsed, block, callsite_line)
         typed = types.get(receiver.casefold())
-        match = re.fullmatch(r"Record\s+(\d+)", typed or "", re.I)
+        match = re.fullmatch(r"(?:Record|Table)\s+(\d+)", typed or "", re.I)
         if not match:
             return {**unknown, "reason": "receiver_record_type_unresolved"}
         table_number = int(match.group(1))
@@ -183,9 +183,15 @@ def resolve_runtime_record_field_origin(
         table = read_table(f"Table {table_number}")
         metadata = parse_table_metadata(
             table["object_text"], table["source_file"])
-        field = metadata["fields"].get(field_name.casefold())
-        if field is None:
-            return {**unknown, "reason": "field_not_found_in_original_table"}
+        fields = [
+            entry for name, entry in metadata["fields"].items()
+            if name.strip().strip('"').casefold() == field_name.casefold()
+        ]
+        if len(fields) != 1:
+            return {**unknown, "reason": (
+                "field_not_found_in_original_table" if not fields
+                else "ambiguous_original_table_field")}
+        field = fields[0]
         return {
             "status": "Possible",
             "source": ("TableNo_Rec_field_candidate"

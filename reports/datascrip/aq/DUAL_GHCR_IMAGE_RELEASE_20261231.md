@@ -25,6 +25,11 @@ Tidak ada auto-promote, service source mutation, atau deployment production dala
 
 Perbedaan trigger SHA hanya karena perubahan file pemicu kedua; kode MCP/ Dockerfile sama. **Jangan menganggap image berhasil dipush hanya berdasarkan status job berjalan.** Pastikan kedua workflow sukses, digest immutable `sha256:`, paket private masih private, scan public tidak memiliki source/DB, image public gagal tertutup bila private evidence tidak tersedia.
 
+## Hasil build yang telah terverifikasi
+
+- **Public ONNX GHCR: SUCCESS**, run #52871673808. Tag `ghcr.io/ayabenz/nav2015-agent-mcp-public:onnx-9fbb45f496c519745dfe8b221c3444cfaae250db`, immutable digest `sha256:c219f2b8a2d832822d9fbc482b6f8872313f8dde73daeb3776db768bcb77afeb`. Public image size **640801888 bytes** (uncompressed), package `public`. **8/8** source-free tests pass, no C/AL source/SQLite, 512MiB ONNX inference pass, SHA-verified private evidence still mandatory at runtime.
+- **Private GHCR:** workflow #52871687087 menjalankan verifikasi image lengkap dan build; status akhir wajib dilihat di GitHub Actions sebelum dianggap tersedia. Tag target `ghcr.io/ayabenz/nav2015-agent-mcp-private:aq-semantic-db837acffb9041be923ff9aafd5ab7b550285d7c`. Jangan menyatakan sukses/pullable sebelum run dan digest lulus.
+
 ## Isolasi dan validasi
 
 - Public ONNX workflow menjalankan `tests/test_public_mcp_source_free.py` sebelum proses build; fix fixture menyelaraskan allowlist `load_bucket_evidence.py` dengan implementasi aktual.

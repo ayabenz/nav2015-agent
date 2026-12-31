@@ -1,8 +1,20 @@
 # NAV2015 MCP — Complete Tool Reference (`MCP_TOOLS.md`)
 
-**Sumber:** `src/nav_ai/mcp_server.py` pada branch `aq-universal-p0-p2-20261221`. **Diperbarui:** 29 Desember 2026.
+**Sumber:** `src/nav_ai/mcp_server.py` pada branch `feature/nav-source-history-20261231`. **Diperbarui:** 31 Desember 2026.
 
-**Cakupan:** 42 implementasi tools: 25 terlihat oleh AI dan 17 hanya internal. Empat pembaca knowledge index monolitik tetap internal sampai dependensinya tersedia. Koneksi MCP yang sedang berjalan mungkin memakai versi deployment lebih lama; selalu verifikasi `tools/list` yang sesungguhnya.
+**Cakupan branch ini:** 45 implementasi tools: 28 terlihat oleh AI dan 17 hanya internal. Empat pembaca knowledge index monolitik tetap internal sampai dependensinya tersedia. Koneksi MCP yang sedang berjalan mungkin memakai versi deployment lebih lama; selalu verifikasi `tools/list` yang sesungguhnya.
+
+## Temporal NAV source tools (branch ini — staging)
+
+| Tool | Parameter | Fungsi dan batas verifikasi |
+|---|---|---|
+| `get_nav_source_history_status` | Tidak ada | Menampilkan database history privat, jumlah snapshot dan commit terakhir yang terindeks. Tidak mengklaim cocok dengan HEAD GitHub tanpa pembandingan langsung. |
+| `search_nav_source_history` | `query?: str`, `object_key?: str`, `limit?: int` | Mencari metadata perubahan dan delta procedure/field secara tekstual. Bukan semantic retrieval penuh dan bukan bukti efek bisnis. |
+| `read_nav_historical_object_source` | `commit_sha: str`, `object_key: str`, `offset?: int`, `max_chars?: int` | Membaca C/AL original dari snapshot spesifik, memverifikasi hash source bytes, mengembalikan offset berikutnya jika dipotong. |
+
+History database dikonfigurasi dari server melalui `NAV_HISTORY_DATABASE`; client MCP tidak boleh menentukan path filesystem. Sumber harus dipublikasikan ke storage privat dan hanya dapat dibaca oleh MCP yang telah terautentikasi. Jika belum dikonfigurasi, tools mengembalikan `NAV_HISTORY_UNAVAILABLE` (bukan berpura-pura source tersedia).
+
+Snapshot pertama merupakan **baseline**, bukan perubahan object yang terjadi pada tanggal commit awal. Snapshot berikutnya dibaca dari ZIP Git commit sesudah baseline. Runtime execution, deployment, dan efek bisnis bersifat **Unknown** kecuali ditopang evidence tambahan.
 
 ## Prinsip desain
 

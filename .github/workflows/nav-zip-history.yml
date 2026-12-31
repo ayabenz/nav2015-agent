@@ -117,6 +117,8 @@ jobs:
           PY
       - name: Publish immutable private evidence after checks
         if: github.ref == 'refs/heads/datascrip'
+        env:
+          NAV_HISTORY_REQUIRE_CURRENT_SOURCE: '1'
         run: |
           python -m nav_history.railway_bucket_bridge publish \
             --credentials "$RUNNER_TEMP/nav-history-credentials.json" \

@@ -3041,6 +3041,28 @@
       "new_unseen_holdout_verified": false,
       "production_promotion": false,
       "report": "reports/datascrip/aq/GEMINI_RUNTIME_ERROR_ROOT_CAUSE_20261231.md"
+    },
+    "gemini_json_format_fix": {
+      "date": "2026-12-31",
+      "status": "FOCUSED_AND_REAL_MODEL_VERIFIED",
+      "root_cause": "UNCONSTRAINED_FREE_TEXT_JSON_EXPECTATION",
+      "strategy": "TYPED_TERMINAL_FUNCTION_CALL_WITH_BOUNDED_FORMAT_ONLY_RECOVERY",
+      "focused_run": 52881611204,
+      "focused_tests_passed": 18,
+      "real_model_run": 52881806307,
+      "real_model_questions": 12,
+      "real_model_valid_structured_answers": 12,
+      "real_model_invalid_json": 0,
+      "real_model_runtime_errors": 0,
+      "real_model_facts_correct": 69,
+      "real_model_facts_total": 72,
+      "real_model_fully_correct_questions": 10,
+      "real_model_format_recoveries": 0,
+      "real_model_wrong_semantics_questions": 2,
+      "source_gold_changed": false,
+      "independent_real_nav_holdout_status": "NOT_MEASURED",
+      "railway_deployment_changed": false,
+      "report": "reports/datascrip/aq/GEMINI_STRUCTURED_JSON_FORMAT_FIX_20261231.md"
     }
   }
 }

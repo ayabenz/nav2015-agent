@@ -156,6 +156,27 @@ def create_server() -> MCPServer:
         return discover()
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_nav_source_history_status() -> dict[str, Any]:
+        """Inspect private historical evidence availability, last indexed ZIP snapshot and source freshness limits. Current Git HEAD is not checked by this tool: do not equate last indexed commit with latest pushed version. Use when: Investigating whether temporal NAV evidence exists and its snapshot coverage. Inputs: None. Returns: Snapshot count, last indexed commit, recorded date and conservative freshness status; missing private DB is an explicit error."""
+        from nav_history.mcp_readonly import history_status
+        return history_status()
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def search_nav_source_history(query: str = "", object_key: str = "",
+                                  limit: int = 20) -> dict[str, Any]:
+        """Search recorded object, field and procedure change metadata across indexed ZIP snapshots. Use when: Find when a source symbol changed, including changes identified without known object ID. This is textual metadata search, not complete semantic retrieval. Inputs: Optional source term, canonical ObjectTypeID, result limit 1..100. Returns: Commit SHA, dates, before/after source hashes, structured textual deltas and status. Never infer runtime execution or deployment from a Git commit."""
+        from nav_history.mcp_readonly import search_history
+        return search_history(query=query, object_key=object_key, limit=limit)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def read_nav_historical_object_source(commit_sha: str, object_key: str,
+                                          offset: int = 0, max_chars: int = 4000) -> dict[str, Any]:
+        """Read bounded, SHA-256-verified original C/AL object source at an exact indexed Git snapshot. Use when: Verify a before/after change with original source rather than change metadata. Inputs: Full commit SHA, canonical ObjectTypeID, optional offset and character budget. Returns: Original source excerpt, full source SHA, Git ZIP blob identity, total characters and continuation offset. This attests bytes, not branch execution or business impact."""
+        from nav_history.mcp_readonly import read_historical_source
+        return read_historical_source(commit_sha=commit_sha, object_key=object_key,
+                                      offset=offset, max_chars=max_chars)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def assess_nav_evidence_sufficiency(
         company: str, requirements: list[dict], observations: list[dict],
         unresolved: list[dict] | None = None, data_dir: str = "data",

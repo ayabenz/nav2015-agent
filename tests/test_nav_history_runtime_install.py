@@ -81,10 +81,19 @@ class RuntimeHistoryTests(unittest.TestCase):
         dest = root/"data/history/nav_source_history.sqlite"
         dest.parent.mkdir(parents=True)
         dest.write_bytes(b"prior-good-database")
+        tampered = bytearray(self.dbbytes)
+        tampered[len(tampered)//2] ^= 1
         with self.assertRaisesRegex(ValueError, "checksum"):
-            install_history(Client(self.manifest, self.dbbytes+b"corrupt"),
+            install_history(Client(self.manifest, bytes(tampered)),
                             "private", root, self.zipsha)
         self.assertEqual(dest.read_bytes(), b"prior-good-database")
+
+    def test_oversized_download_fails_before_activation(self):
+        root = Path(self.temp.name)/"oversized-runtime"
+        with self.assertRaisesRegex(ValueError, "bounded bytes"):
+            install_history(Client(self.manifest, self.dbbytes+b"extra"),
+                            "private", root, self.zipsha)
+        self.assertFalse((root/"data/history/nav_source_history.sqlite").exists())
 
 
 if __name__ == "__main__":

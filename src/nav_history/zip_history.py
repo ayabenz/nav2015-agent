@@ -47,6 +47,8 @@ CREATE TABLE IF NOT EXISTS changes(
  details_json TEXT NOT NULL, PRIMARY KEY(commit_sha, object_key));
 CREATE TABLE IF NOT EXISTS checkpoints(
  name TEXT PRIMARY KEY, commit_sha TEXT NOT NULL);
+CREATE VIRTUAL TABLE IF NOT EXISTS history_source_fts USING fts5(
+ object_key, source_sha256 UNINDEXED, body, tokenize='unicode61');
 """
 
 def sha256(data: bytes) -> str:
@@ -217,7 +219,7 @@ def ingest_snapshot(db: sqlite3.Connection, commit: str, parent: str | None,
         ))
         for key, record in objects.items():
             digest = record["source_sha256"]
-            db.execute(
+            inserted = db.execute(
                 "INSERT OR IGNORE INTO object_versions VALUES(?,?,?,?,?,?,?,?,?,?)",
                 (digest, record["type"], record["id"], record["code_sha256"],
                  json.dumps(record["metadata"], sort_keys=True),
@@ -227,6 +229,13 @@ def ingest_snapshot(db: sqlite3.Connection, commit: str, parent: str | None,
                  json.dumps(record["field_map"], sort_keys=True),
                  record["source_data"])
             )
+            if inserted.rowcount:
+                # FTS is textual retrieval evidence, not proof of business logic.
+                searchable = record["source_data"].decode("utf-8", errors="replace")
+                db.execute(
+                    "INSERT INTO history_source_fts(object_key,source_sha256,body) VALUES(?,?,?)",
+                    (key, digest, searchable),
+                )
             db.execute("INSERT INTO snapshot_objects VALUES(?,?,?)", (commit, key, digest))
             if key in old_map and old_map[key] != digest:
                 modified.add(key)

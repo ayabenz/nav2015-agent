@@ -294,10 +294,20 @@ def index_history(db_path: Path, ref: str, zip_path: str,
     # Ensure the configured baseline is on the requested source branch.
     subprocess.run(["git", "merge-base", "--is-ancestor", baseline_commit, ref],
                    check=True, capture_output=True)
-    raw = git("log", "--first-parent", "--reverse", "--format=%H",
-              f"{baseline_commit}..{ref}", "--", zip_path)
-    newer = [sha for sha in raw.splitlines() if sha]
-    commits = [baseline_commit] + newer
+    # Walk every first-parent revision after baseline and inspect ZIP *blob*
+    # identity. This avoids path-limited Git log simplification around merges
+    # and prevents silently dropping a snapshot that changed on a merge.
+    raw = git("rev-list", "--first-parent", "--reverse",
+              f"{baseline_commit}..{ref}")
+    commits = [baseline_commit]
+    last_blob = git("rev-parse", f"{baseline_commit}:{zip_path}")
+    for revision in raw.splitlines():
+        if not revision:
+            continue
+        blob = git("rev-parse", f"{revision}:{zip_path}")
+        if blob != last_blob:
+            commits.append(revision)
+            last_blob = blob
     db_path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(db_path)
     try:

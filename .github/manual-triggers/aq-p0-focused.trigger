@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: P0-P6 final scoped regressions and immutable deployed P9-P11 source lineage differential
-baseline-pinned-commit: 9fbb45f496c519745dfe8b221c3444cfaae250db
+scope: P0 remote dynamic dispatch partial-tool-failure recovery and corrected source candidate pagination
+railway-image: sha256:c219f2b8a2d832822d9fbc482b6f8872313f8dde73daeb3776db768bcb77afeb
 requested-at: 2026-12-31
-sequence: 198
+sequence: 199

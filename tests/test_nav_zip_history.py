@@ -135,6 +135,10 @@ class HistoryTests(unittest.TestCase):
                 self.assertEqual(status["last_indexed_commit"], digest)
                 query = search_history(object_key="Codeunit80")
                 self.assertEqual(query["results"][0]["kind"], "baseline")
+                source_search = search_history(query="ERROR")
+                self.assertEqual(source_search["source_hits"][0]["object_key"], "Codeunit80")
+                self.assertEqual(source_search["source_hits"][0]["evidence_status"],
+                                 "fulltext_candidate_not_semantic_proof")
                 read = read_historical_source(digest, "Codeunit80")
                 self.assertEqual(read["status"], "success")
                 self.assertIn("OBJECT Codeunit 80", read["result"]["source"])

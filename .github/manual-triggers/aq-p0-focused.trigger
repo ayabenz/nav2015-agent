@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: authenticated MCP dynamic RUN retrieval plus strict schema-bound max_chars and source field origin
-railway-staging-digest: sha256:c219f2b8a2d832822d9fbc482b6f8872313f8dde73daeb3776db768bcb77afeb
+scope: P0-P6 final source-backed regression, P9-P11 contract preservation, tools documentation, immutable deployed-baseline differential
+baseline-image-code-sha: 9fbb45f496c519745dfe8b221c3444cfaae250db
 requested-at: 2026-12-31
-sequence: 201
+sequence: 202

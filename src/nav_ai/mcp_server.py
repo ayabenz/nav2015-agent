@@ -437,8 +437,9 @@ def create_server() -> MCPServer:
     def analyze_nav_procedure_conditions(company: str, target: str, data_dir: str = "data",
                                          include_source_lineage: bool = False,
                                          focus_symbol: str | None = None,
-                                         caller_target: str | None = None) -> dict[str, Any]:
-        """Statically explain IF/ELSE/CASE structure for one procedure. Use when: Inspect static IF/ELSE/CASE paths of an identified NAV procedure. Contrast: Unlike read_nav_procedure_cal_source it provides interpreted control structure rather than the raw exact body. Inputs: Pass canonical procedure target; obtain it from source/symbol discovery. Returns: Condition branches and static control-flow observations, plus a bounded source-backed explanation showing assignment origins, input parameters, possible CALL target/bindings, branch guards and potential effects. Set include_source_lineage=true to request deeper bounded evidence without changing the normal fast condition response; optional focus_symbol restricts variable/field origin evidence; optional caller_target requests original-source argument binding from a specified caller Object.Procedure. The model chooses investigation depth and whether other tools are necessary. Evidence boundary: The tool cannot know live values or which branch executed. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. NAV identity syntax: compact/spaced type-number identifiers are equivalent (e.g. Table291 = Table 291; Codeunit80.Post = Codeunit 80.Post). Unresolved business names still require source-index discovery; candidate_id is a separate storage key."""
+                                         caller_target: str | None = None,
+                                         source_claims: list[dict] | None = None) -> dict[str, Any]:
+        """Statically explain IF/ELSE/CASE structure for one procedure. Use when: Inspect static IF/ELSE/CASE paths of an identified NAV procedure. Contrast: Unlike read_nav_procedure_cal_source it provides interpreted control structure rather than the raw exact body. Inputs: Pass canonical procedure target; obtain it from source/symbol discovery. Returns: Condition branches and static control-flow observations, plus a bounded source-backed explanation showing assignment origins, input parameters, possible CALL target/bindings, branch guards and potential effects. Set include_source_lineage=true to request deeper bounded evidence without changing the normal fast condition response; optional focus_symbol restricts variable/field origin evidence; optional caller_target requests original-source argument binding from a specified caller Object.Procedure. Optional source_claims is a list of 1..16 arbitrary procedure-level claims, each with claim_kind=assignment|if_condition|formal_by_reference, source_role=caller|callee and expression. They are checked against independently reread original caller/callee procedure sources and SHA-256. A VerifiedSourceStatement means the literal C/AL statement was found, never that its path is feasible, it executed, or the business conclusion is correct. The model chooses investigation depth and whether other tools are necessary. Evidence boundary: The tool cannot know live values or which branch executed. Storage configuration: data_dir is an optional server-side source/index root defaulting to 'data', not an NAV field; clients normally omit it. Immutable knowledge snapshots restrict overrides. NAV identity syntax: compact/spaced type-number identifiers are equivalent (e.g. Table291 = Table 291; Codeunit80.Post = Codeunit 80.Post). Unresolved business names still require source-index discovery; candidate_id is a separate storage key."""
         response = invoke("analyze_nav_procedure_conditions", {"company": company, "target": target, "data_dir": data_dir})
         if response.get("status") != "error":
             from .source_lineage_explanation import explain_nav_procedure_lineage
@@ -462,6 +463,33 @@ def create_server() -> MCPServer:
                         "source_lineage_explanation": {
                             "status": "Unknown", "reason": "source_lineage_unavailable",
                             "runtime_verified": False, "business_answer_verified": False}}
+            if source_claims is not None:
+                from .analysis.source_claim_verification import (
+                    attest_procedure_source_statements)
+                # Validate the supplied claim shape before accessing source.
+                if (type(source_claims) is not list
+                        or not 1 <= len(source_claims) <= 16):
+                    raise ValueError("source_claims must contain 1..16 claims")
+                sources = {}
+                for role, reference in (("callee", target),
+                                        ("caller", caller_target)):
+                    if not reference:
+                        continue
+                    try:
+                        raw = invoke("read_nav_procedure_cal_source", {
+                            "company": company, "target": reference,
+                            "data_dir": data_dir, "max_chars": 16000})
+                        if raw.get("status") in {"success", "answered"} and isinstance(
+                            raw.get("result"), dict
+                        ):
+                            sources[role] = raw["result"]
+                    except (ValueError, OSError, KeyError, TypeError):
+                        # Source absence is Unknown, never a guessed claim.
+                        pass
+                review = attest_procedure_source_statements(
+                    source_claims, sources)
+                response["result"] = {**response["result"],
+                    "original_source_claim_review": review}
         return response
 
     @tool(expose=False, annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))

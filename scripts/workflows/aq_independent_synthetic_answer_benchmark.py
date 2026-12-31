@@ -18,6 +18,7 @@ import sys
 import tempfile
 from typing import Any
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gemini_mcp_synthetic_smoke import generate
 
 FIELDS = ("origin", "call_guard", "by_reference", "error_guard",

@@ -267,7 +267,7 @@ def index_history(db_path: Path, ref: str, zip_path: str,
             blob = git("rev-parse", f"{commit}:{zip_path}")
             if not re.fullmatch(r"[a-f0-9]{40,64}", blob):
                 raise ValueError("Invalid Git blob identity")
-            meta = git("show", "-s", "--format=%cI%x00%an%x00%s", commit).split("\\x00")
+            meta = git("show", "-s", "--format=%cI%n%an%n%s", commit).splitlines()
             if len(meta) != 3:
                 raise ValueError("Invalid Git commit metadata")
             data = resolve_lfs(git("show", f"{commit}:{zip_path}", binary=True), commit)

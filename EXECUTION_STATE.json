@@ -3090,6 +3090,45 @@
       "staging_deployed": false,
       "production_deployed": false,
       "report": "reports/datascrip/aq/P0_P6_CAUSAL_REASONING_SOURCE_ATTESTATION_20261231.md"
+    },
+    "universal_p0_p6_next": {
+      "branch": "aq-universal-p0-p2-20261221",
+      "scope": "REAL_NAV_DISCOVERY_AND_SOURCE_CLAIM_PATH_CONTRADICTION_GENERALIZATION",
+      "development_technical_status": "FOCUSED_VERIFIED",
+      "real_original_nav_discovery_run": 52913140330,
+      "real_question_bank_count": 40,
+      "real_domain_count": 8,
+      "real_source_index_verified": 40,
+      "real_source_candidate_queries": 40,
+      "real_source_procedure_handoffs": 39,
+      "real_source_business_answers_independently_reviewed": 0,
+      "real_source_semantic_accuracy": "NOT_MEASURED",
+      "source_bank_sha256": "c18a98c299bfd68f1a226bf4c70405725b2cb63d3c231152c1577682904b546b",
+      "real_source_retrieval_median_ms": 2858.6,
+      "real_source_retrieval_p95_ms": 4078.4,
+      "source_scan_exhaustive_queries": 0,
+      "focused_regression_run": 52913616568,
+      "focused_regression_passed": 124,
+      "baseline_source_sha": "c3785a7d1acce6b676da0efcd4823f17c3ebbca6",
+      "baseline_output_parity": true,
+      "baseline_source_cases": 12,
+      "baseline_timing_iterations": 840,
+      "baseline_time_ms": 54.37,
+      "candidate_time_ms": 55.23,
+      "relative_time": 1.02,
+      "source_claim_kinds": [
+        "assignment",
+        "if_condition",
+        "formal_by_reference",
+        "guarded_call",
+        "var_assignment"
+      ],
+      "numeric_guard_conflict_only_sound_subset": true,
+      "runtime_executed_verified": false,
+      "transitive_var_feasibility_verified": false,
+      "production_promotion": false,
+      "staging_deployment_changed": false,
+      "report": "reports/datascrip/aq/P0_P6_REAL_SOURCE_EVIDENCE_NONREGRESSION_20261231.md"
     }
   }
 }

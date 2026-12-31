@@ -6,6 +6,7 @@ import zipfile
 from unittest import mock
 
 from src.nav_history.zip_history import extract, init_db, ingest_snapshot, resolve_lfs
+from src.nav_history.procedure_diff import symbol_sections, field_declarations, structural_delta
 
 
 def archive(source):
@@ -90,6 +91,32 @@ class HistoryTests(unittest.TestCase):
     def test_duplicate_object_rejected(self):
         with self.assertRaisesRegex(ValueError, "Duplicate object"):
             extract(archive(source(80) + source(80)))
+
+    def test_procedure_body_change_is_detected(self):
+        old = source(80, expression="ERROR('A');")
+        new = source(80, expression="ERROR('B');")
+        a = symbol_sections(old)
+        b = symbol_sections(new)
+        delta = structural_delta(a, b)
+        self.assertEqual(delta["modified"], ["procedure:run"])
+        self.assertEqual(delta["runtime_effect"], "unknown")
+
+    def test_procedure_change_in_database_evidence(self):
+        a = archive(source(80, expression="ERROR('A');"))
+        b = archive(source(80, expression="ERROR('B');"))
+        ingest_snapshot(self.db, "a", None, "blob-a", a, "2026-01-01", "export", "a")
+        ingest_snapshot(self.db, "b", "a", "blob-b", b, "2026-01-02", "export", "b")
+        import json
+        details = json.loads(self.db.execute(
+            "SELECT details_json FROM changes WHERE commit_sha='b'"
+        ).fetchone()[0])
+        self.assertEqual(details["procedure_changes"]["modified"], ["procedure:run"])
+        self.assertEqual(details["procedure_changes"]["runtime_effect"], "unknown")
+
+    def test_field_declaration_change_is_detected(self):
+        a = field_declarations("{ 50001 ; ; Custom Field ; Text[10] }")
+        b = field_declarations("{ 50001 ; ; Renamed Field ; Text[10] }")
+        self.assertEqual(structural_delta(a, b)["modified"], ["50001"])
 
     def test_source_change_not_claimed_semantic_verified(self):
         a = archive(source(80))

@@ -124,21 +124,27 @@ CODE
                         return_value=(fake, "private")):
             with mock.patch.dict(__import__("os").environ,
                                  {"NAV_HISTORY_REQUIRE_CURRENT_SOURCE": "1"}):
-                with self.assertRaisesRegex(ValueError, "could not be read"):
-                    publish(self.db, self.sha)
+                pending = publish(self.db, self.sha)
+                self.assertEqual(pending["activation_status"], "pending_full_evidence")
+                self.assertIn(("private", "history/checkpoint.json"), fake.objects)
+                self.assertNotIn(("private", "history/active.json"), fake.objects)
+                checkpointed = Path(self.temp.name) / "pending-checkpoint.sqlite"
+                restore(checkpointed)
+                self.assertEqual(checkpointed.read_bytes(), self.db.read_bytes())
                 from src.nav_history.private_store import verify_source_database
                 expected = verify_source_database(self.db, self.sha)["source_zip_sha256"]
                 fake.objects[("private", "nav2015/active.json")] = json.dumps({
                     "status": "VERIFIED", "source_sha256": "0" * 64
                 }).encode()
-                with self.assertRaisesRegex(ValueError, "source mismatch"):
-                    publish(self.db, self.sha)
+                still_pending = publish(self.db, self.sha)
+                self.assertEqual(still_pending["activation_status"], "pending_full_evidence")
                 self.assertNotIn(("private", "history/active.json"), fake.objects)
                 fake.objects[("private", "nav2015/active.json")] = json.dumps({
                     "status": "VERIFIED", "source_sha256": expected
                 }).encode()
                 published = publish(self.db, self.sha)
                 self.assertEqual(published["source_zip_sha256"], expected)
+                self.assertEqual(published["activation_status"], "active")
                 self.assertIn(("private", "history/active.json"), fake.objects)
 
     def test_publish_then_restore_verified_immutable_generation(self):

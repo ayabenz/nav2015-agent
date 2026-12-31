@@ -2915,7 +2915,7 @@
   "answer_quality_checkpoint": {
     "date": "2026-12-31",
     "branch": "aq-universal-p0-p2-20261221",
-    "stage": "P9-P11 investigation source explanation and independent evaluation",
+    "stage": "P0-P6 system-wide source reasoning and no-regression",
     "status": "PARTIAL_NOT_ACCEPTED",
     "latest_focused_test_run_id": 52784045498,
     "focused_baseline_run_id": 52783423335,
@@ -2966,6 +2966,23 @@
     "p9_p11_gemini_real_mcp_regressions_passed": 4,
     "p9_p11_gemini_real_mcp_status": "SYNTHETIC_SOURCE_EXPLANATION_VERIFIED",
     "p9_p11_gemini_real_mcp_artifact_id": 18260688711,
-    "p9_p11_independent_semantic_answer_accuracy": "NOT_MEASURED"
+    "p9_p11_independent_semantic_answer_accuracy": "NOT_MEASURED",
+    "p0_dynamic_run": "GENERIC_SOURCE_TYPED_RECORD_IMPLEMENTED_LIVE_ACCEPTANCE_PENDING",
+    "p1_variable_origin": "SOURCE_METADATA_FOCUSED_TESTED",
+    "p2_interprocedural": "VAR_BINDINGS_CONDITIONAL_EFFECTS_FOCUSED_TESTED",
+    "p3_completeness": "EXPLICIT_UNRESOLVED_TRUNCATION_RECOVERY_FOCUSED_TESTED",
+    "p4_independent_scorer": "CONTRACT_VERIFIED_UNTOUCHED_NOT_SCORED",
+    "p5_retrieval": "BOUNDED_PAGINATION_RECOVERY_FOCUSED_TESTED",
+    "p6_performance": "PER_REQUEST_MEMO_TESTED_AB_BENCHMARK_NOT_MEASURED",
+    "p0_p6_final_run_id": 52875835285,
+    "p0_p6_tests_passed": 150,
+    "p0_p6_baseline_sha": "9fbb45f496c519745dfe8b221c3444cfaae250db",
+    "p0_p6_baseline_legacy_fields_preserved": 19,
+    "p0_p6_baseline_cases": 2,
+    "p0_p6_remote_dynamic_run_id": 52874892401,
+    "p0_p6_remote_dynamic_status": "SOURCE_BOUND_DISPATCH_FOUND_RECORD_FIELD_ORIGIN_NOT_VERIFIED_ON_OLD_STAGING_IMAGE",
+    "p0_p6_semantic_accuracy": "NOT_MEASURED",
+    "p0_p6_report": "reports/datascrip/aq/P0_P6_NONREGRESSION_20261231.md",
+    "staging_promotion": false
   }
 }

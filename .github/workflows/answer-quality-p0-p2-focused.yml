@@ -174,12 +174,12 @@ jobs:
           retention-days: 14
       - name: Compile P0-P6 generic recovery, lineage, reviewer and locked baseline contracts
         if: ${{ contains(github.event.head_commit.message, '[p0-p6]') }}
-        run: python -m py_compile scripts/workflows/aq_dynamic_dispatch_probe.py scripts/workflows/aq_verify_bucket_staging.py src/nav_ai/source_lineage_explanation.py src/nav_ai/independent_explanation_evaluation.py tests/test_aq_dynamic_dispatch_probe.py tests/test_aq_p0_p6_nonregression.py tests/test_aq_p4_question_quality.py
+        run: python -m py_compile scripts/workflows/aq_dynamic_dispatch_probe.py scripts/workflows/aq_verify_bucket_staging.py src/nav_ai/source_lineage_explanation.py src/nav_ai/independent_explanation_evaluation.py tests/test_aq_dynamic_dispatch_probe.py tests/test_aq_p0_record_field_origin.py tests/test_aq_p0_p6_nonregression.py tests/test_aq_p4_question_quality.py
       - name: Run P0-P6 scoped regression plus previously passing P9-P11 source/MCP contracts
         if: ${{ contains(github.event.head_commit.message, '[p0-p6]') }}
         env:
           PYTHONPATH: src
-        run: python -m pytest -q tests/test_aq_dynamic_dispatch_probe.py tests/test_aq_p0_p6_nonregression.py tests/test_aq_p4_question_quality.py tests/test_source_lineage_explanation.py tests/test_independent_explanation_evaluation.py tests/test_investigation_policy.py tests/test_dynamic_dispatch.py tests/test_assignment_flow.py tests/test_interprocedural.py tests/test_evidence_sufficiency.py tests/test_mcp_source_lineage_stdio.py tests/test_source_lineage_original_archive.py tests/test_mcp_ai_tool_discoverability.py
+        run: python -m pytest -q tests/test_aq_dynamic_dispatch_probe.py tests/test_aq_p0_record_field_origin.py tests/test_aq_p0_p6_nonregression.py tests/test_aq_p4_question_quality.py tests/test_source_lineage_explanation.py tests/test_independent_explanation_evaluation.py tests/test_investigation_policy.py tests/test_dynamic_dispatch.py tests/test_assignment_flow.py tests/test_interprocedural.py tests/test_evidence_sufficiency.py tests/test_mcp_source_lineage_stdio.py tests/test_source_lineage_original_archive.py tests/test_mcp_ai_tool_discoverability.py
       - name: Lock P9-P11 immutable deployed-baseline source explanation output
         if: ${{ contains(github.event.head_commit.message, '[p0-p6]') }}
         env:

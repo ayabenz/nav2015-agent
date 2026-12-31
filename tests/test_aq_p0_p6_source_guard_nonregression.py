@@ -156,4 +156,4 @@ END;'''
     matches = _if_expressions(src)
     assert "imaginary" not in str(matches)
     assert len(matches) == 1
-    assert matches[0] == 'rec."documentno."<>'''
+    assert matches[0] == "rec.\"documentno.\"<>''"

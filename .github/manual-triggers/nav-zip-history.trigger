@@ -1,4 +1,4 @@
-request: rerun focused NAV ZIP history integration
+request: rerun NAV source history integration
 source-ref: datascrip
-fix: resolve fetched source ref to local named ref
-sequence: 2
+fix: stream large AllObjects.txt per NAV object
+sequence: 3

@@ -122,6 +122,13 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check -q -e '.[mcp]'
           python scripts/workflows/verify_nav_history_mcp_stdio.py output/history-staging-restored.sqlite
+      - name: Verify actual private S3 runtime installation and four MCP tools
+        env:
+          NAV_HISTORY_S3_PREFIX: history/staging
+        run: |
+          python scripts/workflows/verify_nav_history_runtime_s3.py \
+            --credentials "$RUNNER_TEMP/nav-history-staging-credentials.json" \
+            --expected-bucket nav2015-private-evidence-djrjpe
       - name: Cleanup private temporary credentials
         if: always()
         run: rm -f "$RUNNER_TEMP/nav-history-staging-credentials.json"

@@ -42,6 +42,40 @@ def query_history(database: Path, object_key: str | None = None,
     finally:
         conn.close()
 
+def get_original_object_source(database: Path, commit_sha: str, object_key: str) -> dict:
+    """Resolve an exact historical object and attest its stored source SHA.
+
+    This must only be exposed on authenticated/private MCP surfaces.
+    """
+    import hashlib
+    conn = sqlite3.connect(f"file:{database.resolve()}?mode=ro", uri=True)
+    try:
+        row = conn.execute(
+            """SELECT o.source_sha256, v.source_data, s.zip_blob, s.commit_time
+                 FROM snapshot_objects o
+                 JOIN object_versions v ON v.source_sha256=o.source_sha256
+                 JOIN snapshots s ON s.commit_sha=o.commit_sha
+                 WHERE o.commit_sha=? AND o.object_key=?""",
+            (commit_sha, object_key),
+        ).fetchone()
+        if row is None:
+            raise LookupError("Historical object not indexed at supplied commit")
+        digest, payload, zip_blob, commit_time = row
+        if hashlib.sha256(payload).hexdigest() != digest:
+            raise ValueError("Original historical source SHA mismatch")
+        return {
+            "commit_sha": commit_sha,
+            "object_key": object_key,
+            "source_sha256": digest,
+            "zip_git_blob": zip_blob,
+            "commit_time": commit_time,
+            "source": payload.decode("utf-8", "surrogateescape"),
+            "evidence_status": "verified_source_bytes",
+            "runtime_execution_status": "unknown",
+        }
+    finally:
+        conn.close()
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--database", required=True, type=Path)

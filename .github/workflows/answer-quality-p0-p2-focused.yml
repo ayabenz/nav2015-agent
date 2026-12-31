@@ -79,6 +79,7 @@ jobs:
         run: python scripts/workflows/gemini_real_mcp_sanitized_probe.py
       - name: Audit real source evidence locally without sending to Gemini
         env:
+          PYTHONPATH: src
           NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
           MCP_COVERAGE_REPORT: mcp-source-coverage-diagnostics.json
         run: python scripts/workflows/gemini_real_mcp_evidence_diagnostics.py

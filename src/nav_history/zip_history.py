@@ -218,6 +218,8 @@ def index_history(db_path: Path, ref: str, zip_path: str) -> list[dict]:
             if len(meta) != 3:
                 raise ValueError("Invalid Git commit metadata")
             data = git("show", f"{commit}:{zip_path}", binary=True)
+            if data.startswith(b"version https://git-lfs.github.com/spec/v1"):
+                raise ValueError("Historical ZIP uses Git LFS pointer; historical LFS blob resolution is required before indexing commit " + commit)
             output.append(ingest_snapshot(db, commit, previous, blob, data, *meta))
             previous = commit
         return output

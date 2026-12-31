@@ -99,7 +99,7 @@ def test_p0_tool_arguments_always_respect_authoritative_recursive_tool_contract(
     from nav_ai.agent_contract import TOOL_DEFINITIONS
     recursive = next(x for x in TOOL_DEFINITIONS
                      if x["name"] == "trace_nav_recursive_call_graph")
-    schema = recursive["inputSchema"]
+    schema = recursive["input_schema"]
     observed = []
     def query(name, params):
         if name.startswith("retrieve"):

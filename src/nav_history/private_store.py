@@ -237,7 +237,7 @@ def plan_generation_retention(s3, bucket: str, keep: int = 2) -> dict:
         page = s3.list_objects_v2(**kwargs)
         for item in page.get("Contents", []):
             key = item.get("Key", "")
-            if not re.fullmatch(re.escape(prefix) + r"/generations/[a-f0-9]{40,64}/[a-f0-9]{64}\\.sqlite", key):
+            if not re.fullmatch(re.escape(prefix) + r"/generations/[a-f0-9]{40,64}/[a-f0-9]{64}\.sqlite", key):
                 # Other files under this prefix are not ours to delete.
                 continue
             if "LastModified" not in item or "Size" not in item:

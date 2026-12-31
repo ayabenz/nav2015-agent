@@ -79,6 +79,24 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check pytest
           python -m pytest -q tests/test_gemini_api_runtime_recovery.py tests/test_gemini_mcp_synthetic_smoke.py tests/test_aq_independent_synthetic_answer_benchmark.py
+  source-claim-staging:
+    if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[source-claim-staging]') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Compile exact source-claim staging smoke
+        run: python -m py_compile scripts/workflows/aq_verify_remote_source_claims.py scripts/workflows/aq_verify_remote_semantic.py
+      - name: Authenticated live original-source claim boundary
+        env:
+          NAV_MCP_BEARER_TOKEN: ${{ secrets.NAV_MCP_BEARER_TOKEN }}
+        run: python scripts/workflows/aq_verify_remote_source_claims.py --url https://nav2015-agent-staging.up.railway.app/
   source-claim-focused:
     if: ${{ github.event_name == 'push' && contains(github.event.head_commit.message, '[claim-proof]') }}
     runs-on: ubuntu-latest
@@ -295,7 +313,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
   focused:
-    if: ${{ !contains(github.event.head_commit.message, '[gemini-live]') && !contains(github.event.head_commit.message, '[gemini-explain]') && !contains(github.event.head_commit.message, '[p0-p6-remote]') && !contains(github.event.head_commit.message, '[aq-independent]') && !contains(github.event.head_commit.message, '[aq-baseline-ab]') && !contains(github.event.head_commit.message, '[gemini-runtime]') && !contains(github.event.head_commit.message, '[gemini-json]') && !contains(github.event.head_commit.message, '[claim-proof]') && !contains(github.event.head_commit.message, '[aq-holdout]') && !contains(github.event.head_commit.message, '[aq-holdout-v2]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[gemini-live]') && !contains(github.event.head_commit.message, '[gemini-explain]') && !contains(github.event.head_commit.message, '[p0-p6-remote]') && !contains(github.event.head_commit.message, '[aq-independent]') && !contains(github.event.head_commit.message, '[aq-baseline-ab]') && !contains(github.event.head_commit.message, '[gemini-runtime]') && !contains(github.event.head_commit.message, '[gemini-json]') && !contains(github.event.head_commit.message, '[claim-proof]') && !contains(github.event.head_commit.message, '[aq-holdout]') && !contains(github.event.head_commit.message, '[aq-holdout-v2]') && !contains(github.event.head_commit.message, '[source-claim-staging]') }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:

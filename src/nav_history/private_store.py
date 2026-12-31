@@ -53,9 +53,16 @@ def client_and_bucket():
     bucket = opts.pop("bucket")
     return boto3.client("s3", config=Config(s3={"addressing_style": "virtual"}), **opts), bucket
 
+def history_prefix() -> str:
+    """Restrict generation namespaces to the NAV history hierarchy."""
+    prefix = os.environ.get("NAV_HISTORY_S3_PREFIX", "history")
+    if not re.fullmatch(r"history(?:/[a-z0-9_-]+)*", prefix):
+        raise ValueError("Invalid private history namespace")
+    return prefix
+
 def active_manifest(s3, bucket: str) -> dict | None:
     try:
-        value = s3.get_object(Bucket=bucket, Key="history/active.json")["Body"].read(MANIFEST_BYTES + 1)
+        value = s3.get_object(Bucket=bucket, Key=f"{history_prefix()}/active.json")["Body"].read(MANIFEST_BYTES + 1)
     except Exception as exc:
         if (getattr(exc, "response", {}).get("Error", {}).get("Code")
                 in {"NoSuchKey", "404", "NotFound"}
@@ -135,7 +142,7 @@ def publish(db_path: Path, expected_commit: str) -> dict:
     s3, bucket = client_and_bucket()
     previous = active_manifest(s3, bucket)
     _check_active_ancestor(db_path, manifest, previous)
-    key = f"history/generations/{expected_commit}/{manifest['database_sha256']}.sqlite"
+    key = f"{history_prefix()}/generations/{expected_commit}/{manifest['database_sha256']}.sqlite"
     if hasattr(s3, "upload_file"):
         s3.upload_file(str(db_path), bucket, key,
                        ExtraArgs={"Metadata": {"sha256": manifest["database_sha256"]}})
@@ -155,7 +162,7 @@ def publish(db_path: Path, expected_commit: str) -> dict:
         manifest["previous_source_commit"] = previous.get("source_commit")
         manifest["previous_database_key"] = previous.get("database_key")
     # Publish only after immutable data, ancestry and remote SHA are confirmed.
-    s3.put_object(Bucket=bucket, Key="history/active.json",
+    s3.put_object(Bucket=bucket, Key=f"{history_prefix()}/active.json",
                   Body=json.dumps(manifest, sort_keys=True).encode("utf-8"),
                   ContentType="application/json")
     return manifest
@@ -169,7 +176,7 @@ def restore(destination: Path) -> dict | None:
     expected_sha = manifest.get("database_sha256")
     size = manifest.get("database_size")
     if (not isinstance(key, str)
-            or not key.startswith("history/generations/")
+            or not key.startswith(f"{history_prefix()}/generations/")
             or not key.endswith(".sqlite")):
         raise ValueError("Invalid private history manifest key")
     destination.parent.mkdir(parents=True, exist_ok=True)

@@ -39,19 +39,103 @@ def _source_usable(evidence: Mapping[str, Any] | None) -> bool:
     )
 
 
+def _mask_comments_and_literals(
+    text: str, *, literals: bool = False,
+) -> str:
+    """Mask C/AL comments and optionally quoted values without shifting offsets.
+
+    Preserve newlines and character positions so source spans remain stable.
+    Brace-delimited NAV object bodies are deliberately not treated as comments:
+    original-source envelopes can include an OBJECT/CODE tree. Unknown lexical
+    forms must not be promoted to a verified causal effect.
+    """
+    chars = list(text)
+    position = 0
+    length = len(text)
+    while position < length:
+        start = position
+        if text.startswith("//", position):
+            end = text.find("\n", position)
+            position = length if end < 0 else end
+            for i in range(start, position):
+                if chars[i] != "\n":
+                    chars[i] = " "
+            continue
+        if text.startswith("(*", position):
+            position += 2
+            depth = 1
+            while position < length and depth:
+                if text.startswith("(*", position):
+                    depth += 1
+                    position += 2
+                elif text.startswith("*)", position):
+                    depth -= 1
+                    position += 2
+                else:
+                    position += 1
+            for i in range(start, position):
+                if chars[i] != "\n":
+                    chars[i] = " "
+            continue
+        if text[position] == "'":
+            position += 1
+            while position < length:
+                if text[position] == "'":
+                    if position + 1 < length and text[position + 1] == "'":
+                        position += 2
+                        continue
+                    position += 1
+                    break
+                position += 1
+            if literals:
+                for i in range(start, position):
+                    if chars[i] != "\n":
+                        chars[i] = " "
+            continue
+        if text[position] == '"':
+            position += 1
+            while position < length:
+                if text[position] == '"':
+                    if position + 1 < length and text[position + 1] == '"':
+                        position += 2
+                        continue
+                    position += 1
+                    break
+                position += 1
+            continue
+        position += 1
+    return "".join(chars)
+
+
 def _assignment_statements(source: str) -> list[str]:
-    return [
-        _canonical(f"{lhs}:={rhs}")
-        for lhs, rhs in _ASSIGNMENT.findall(_without_line_numbers(source))
-    ]
+    original = _mask_comments_and_literals(_without_line_numbers(source))
+    lexical = _mask_comments_and_literals(original, literals=True)
+    result = []
+    for found in _ASSIGNMENT.finditer(original):
+        # The left-hand expression cannot originate inside a quoted literal.
+        if not lexical[found.start():found.start() + len(found.group(1))].strip():
+            continue
+        result.append(_canonical(f"{found.group(1)}:={found.group(2)}"))
+    return result
 
 
 def _if_expressions(source: str) -> list[str]:
-    return [
-        _canonical(expr)
-        for expr in _IF_CONDITION.findall(_without_line_numbers(source))
-        if "\n" not in expr or len(expr) < 320
-    ]
+    original = _mask_comments_and_literals(_without_line_numbers(source))
+    lexical = _mask_comments_and_literals(original, literals=True)
+    result = []
+    for start in re.finditer(r"\bIF\b", lexical, re.I):
+        tail = lexical[start.end():start.end() + 320]
+        marker = re.search(r"\bTHEN\b", tail, re.I)
+        if not marker:
+            continue
+        # A semicolon terminates a preceding statement; refuse to join
+        # unrelated IF and THEN lines across an unparsed source boundary.
+        if ";" in tail[:marker.start()]:
+            continue
+        condition = original[start.end():start.end() + marker.start()]
+        if condition.strip():
+            result.append(_canonical(condition))
+    return result
 
 
 def _formal_var_names(source: str) -> set[str]:

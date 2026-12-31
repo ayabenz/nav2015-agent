@@ -3014,6 +3014,33 @@
       "original_datascrip_source_sent_external": false
     },
     "semantic_accuracy": "NOT_MEASURED_ON_REAL_NAV",
-    "untouched_holdout_status": "NOT_ACCEPTED"
+    "untouched_holdout_status": "NOT_ACCEPTED",
+    "gemini_runtime_fix": {
+      "date": "2026-12-31",
+      "status": "GENERIC_RETRY_AND_ERROR_CLASSIFICATION_FOCUSED_VERIFIED",
+      "root_cause_historical_specific": "UNKNOWN_LEGACY_RUNTIMEERROR_DETAIL_DISCARDED",
+      "systemic_root_causes": [
+        "HETEROGENEOUS_ERRORS_COLLAPSED_TO_RUNTIMEERROR",
+        "RETRY_429_503_TOO_SHORT_AND_NO_RETRY_AFTER"
+      ],
+      "new_error_codes": [
+        "GEMINI_RATE_LIMIT_EXHAUSTED",
+        "GEMINI_TRANSIENT_HTTP_EXHAUSTED",
+        "GEMINI_HTTP_REJECTED",
+        "GEMINI_CONNECTIVITY_EXHAUSTED"
+      ],
+      "focused_run": 52880252609,
+      "focused_tests_passed": 12,
+      "real_replay_run": 52880419878,
+      "replay_questions": 12,
+      "replay_runtime_errors": 0,
+      "replay_full_correct": 10,
+      "replay_factual_accuracy": 0.8333333333333334,
+      "replay_invalid_json_answers": 2,
+      "real_datascrip_semantic_accuracy": "NOT_MEASURED",
+      "new_unseen_holdout_verified": false,
+      "production_promotion": false,
+      "report": "reports/datascrip/aq/GEMINI_RUNTIME_ERROR_ROOT_CAUSE_20261231.md"
+    }
   }
 }

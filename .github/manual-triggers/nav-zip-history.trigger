@@ -1,3 +1,3 @@
-request: validate deduplicated contentless source FTS5, schema migration, exact SHA source and MCP
+request: pagination of all history changes and scope FTS results with object identity
 baseline-commit: 9eadb760223298fd619a389d4ef7b165328026da
-sequence: 24
+sequence: 25

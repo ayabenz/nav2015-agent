@@ -109,13 +109,13 @@ jobs:
         with:
           python-version: '3.11'
       - name: Compile general C/AL source evidence and unchanged MCP contracts
-        run: python -m py_compile src/nav_ai/analysis/source_claim_verification.py src/nav_ai/mcp_server.py tests/test_aq_p0_p6_source_guard_nonregression.py
+        run: python -m py_compile src/nav_ai/analysis/source_claim_verification.py src/nav_ai/analysis/static_guard_constraints.py src/nav_ai/mcp_server.py tests/test_aq_p0_p6_source_guard_nonregression.py tests/test_aq_p1_static_guard_constraints.py
       - name: Run exact P0-P6 and previously verified critical reasoning tests
         env:
           PYTHONPATH: 'src:.'
         run: |
           python -m pip install --disable-pip-version-check pytest cryptography 'mcp==2.3.0'
-          python -m pytest -q tests/test_aq_p0_p6_source_guard_nonregression.py tests/test_aq_source_claim_verification.py tests/test_mcp_source_lineage_stdio.py tests/test_mcp_ai_tool_discoverability.py tests/test_assignment_flow.py tests/test_control_flow.py tests/test_interprocedural.py tests/test_aq_gemini_structured_answer.py tests/test_source_lineage_original_archive.py
+          python -m pytest -q tests/test_aq_p0_p6_source_guard_nonregression.py tests/test_aq_p1_static_guard_constraints.py tests/test_aq_source_claim_verification.py tests/test_mcp_source_lineage_stdio.py tests/test_mcp_ai_tool_discoverability.py tests/test_assignment_flow.py tests/test_control_flow.py tests/test_interprocedural.py tests/test_aq_gemini_structured_answer.py tests/test_source_lineage_original_archive.py
       - name: Compare preserved source-claim evidence and timing against immutable staging image
         env:
           PYTHONPATH: 'src:.'

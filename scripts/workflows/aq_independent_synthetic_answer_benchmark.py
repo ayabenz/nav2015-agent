@@ -19,7 +19,7 @@ import tempfile
 from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gemini_mcp_synthetic_smoke import generate
+from gemini_mcp_synthetic_smoke import generate, GeminiTransportError
 
 FIELDS = ("origin", "call_guard", "by_reference", "error_guard",
           "callee_assignment", "runtime_executed")
@@ -180,6 +180,17 @@ def parse_answer(answer: str) -> dict:
         return {}
 
 
+class BenchmarkStageError(RuntimeError):
+    """Failure category without private source, tokens, or provider body."""
+
+    def __init__(self, stage: str, reason: str, *, attempts: int = 0,
+                 status: int | None = None, tool_calls: int = 0):
+        self.stage, self.reason = stage, reason
+        self.attempts, self.status, self.tool_calls = (
+            attempts, status, tool_calls)
+        super().__init__(f"{stage}:{reason}")
+
+
 async def investigate(session, gold: dict, api_key: str) -> dict:
     targets = {gold["caller"].replace(" ", ""),
                gold["callee"].replace(" ", "")}
@@ -198,18 +209,26 @@ async def investigate(session, gold: dict, api_key: str) -> dict:
     tool_calls = []
     text = ""
     for _ in range(7):
-        response = generate(
-            messages, api_key, declarations=DECLARATIONS,
-            system_instruction=(
-                "You autonomously investigate original synthetic NAV source. "
-                "Do not answer from function names alone. Inspect actual caller "
-                "and callee source as needed. Use true/false only as verified "
-                "by source; no runtime execution is proved by static source. "
-                "Return strict JSON facts with keys requested by user."))
+        try:
+            response = generate(
+                messages, api_key, declarations=DECLARATIONS,
+                system_instruction=(
+                    "You autonomously investigate original synthetic NAV source. "
+                    "Do not answer from function names alone. Inspect actual caller "
+                    "and callee source as needed. Use true/false only as verified "
+                    "by source; no runtime execution is proved by static source. "
+                    "Return strict JSON facts with keys requested by user."))
+        except GeminiTransportError as error:
+            raise BenchmarkStageError(
+                "gemini_api", error.code, attempts=error.attempts,
+                status=error.http_status,
+                tool_calls=len(tool_calls)) from None
         parts = ((response.get("candidates") or [{}])[0]
                  .get("content") or {}).get("parts") or []
         if not parts:
-            raise RuntimeError("Candidate returned no answer/tool parts")
+            raise BenchmarkStageError(
+                "model_response", "EMPTY_CANDIDATE_PARTS",
+                tool_calls=len(tool_calls))
         messages.append({"role": "model", "parts": parts})
         calls = [p["functionCall"] for p in parts if "functionCall" in p]
         if not calls:
@@ -219,7 +238,9 @@ async def investigate(session, gold: dict, api_key: str) -> dict:
         for call in calls:
             name, args = call.get("name"), call.get("args") or {}
             if name not in ALLOWED or not isinstance(args, dict):
-                raise RuntimeError("Candidate called unauthorized tool")
+                raise BenchmarkStageError(
+                    "model_tool_protocol", "UNDECLARED_OR_MALFORMED_TOOL",
+                    tool_calls=len(tool_calls))
             target = str(args.get("target", "")).replace(" ", "")
             if target not in targets:
                 output = {"status": "error", "reason": "outside_sealed_source"}
@@ -228,8 +249,13 @@ async def investigate(session, gold: dict, api_key: str) -> dict:
                 arguments["data_dir"] = os.environ["AQ_SYNTHETIC_DATA_DIR"]
                 if name == "analyze_nav_procedure_conditions":
                     arguments["include_source_lineage"] = True
-                output = tool_result(name, unpack(
-                    await session.call_tool(name, arguments)))
+                try:
+                    output = tool_result(name, unpack(
+                        await session.call_tool(name, arguments)))
+                except (OSError, RuntimeError, TimeoutError, ValueError):
+                    raise BenchmarkStageError(
+                        "mcp_transport", "TOOL_INVOCATION_FAILED",
+                        tool_calls=len(tool_calls)) from None
                 if output.get("status") != "error":
                     visited.add(target)
             tool_calls.append({"tool": name, "success": output.get("status") != "error"})
@@ -286,11 +312,24 @@ async def run() -> dict:
                                      "tool_calls": answer["tool_calls"],
                                      "parseable": answer["parseable"]})
                 except (ValueError, RuntimeError, OSError, TimeoutError) as exc:
-                    outcomes.append({"question_id": case["question_id"],
-                                     "domain": case["domain"], "fully_correct": False,
-                                     "correct_fields": 0, "total_fields": len(FIELDS),
-                                     "visited_both": False, "tool_calls": 0,
-                                     "parseable": False, "error_class": type(exc).__name__})
+                    stage = (exc.stage if isinstance(exc, BenchmarkStageError)
+                             else "runner_or_unclassified")
+                    reason = (exc.reason if isinstance(exc, BenchmarkStageError)
+                              else type(exc).__name__)
+                    outcomes.append({
+                        "question_id": case["question_id"],
+                        "domain": case["domain"], "fully_correct": False,
+                        "correct_fields": 0, "total_fields": len(FIELDS),
+                        "visited_both": False,
+                        "tool_calls": (exc.tool_calls
+                                       if isinstance(exc, BenchmarkStageError)
+                                       else 0),
+                        "parseable": False, "error_class": type(exc).__name__,
+                        "failure_stage": stage, "failure_code": reason,
+                        "http_status": (exc.status if isinstance(
+                            exc, BenchmarkStageError) else None),
+                        "attempts": (exc.attempts if isinstance(
+                            exc, BenchmarkStageError) else 0)})
                 print(f"AQ_SEALED_CASE {case['question_id']}: "
                       f"complete={outcomes[-1]['fully_correct']}, "
                       f"fields={outcomes[-1]['correct_fields']}/6", flush=True)
@@ -310,6 +349,16 @@ async def run() -> dict:
         "question_level_accuracy": fully_correct / count,
         "factual_field_accuracy": total_correct / (count * len(FIELDS)),
         "investigated_both_procedures": sum(x["visited_both"] for x in outcomes),
+        "failure_counts_by_stage": {
+            stage: sum(row.get("failure_stage") == stage for row in outcomes)
+            for stage in sorted({row["failure_stage"] for row in outcomes
+                                 if "failure_stage" in row})
+        },
+        "failure_counts_by_code": {
+            code: sum(row.get("failure_code") == code for row in outcomes)
+            for code in sorted({row["failure_code"] for row in outcomes
+                                if "failure_code" in row})
+        },
         "candidate_created_expected_answer": False,
         "datascrip_source_sent_to_provider": False,
         "real_mcp_stdio": True,

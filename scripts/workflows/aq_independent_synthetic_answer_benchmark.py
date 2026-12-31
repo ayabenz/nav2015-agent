@@ -426,6 +426,10 @@ async def run() -> dict:
         from aq_sealed_source_holdout_v1 import SEALED_HOLDOUT_SCENARIOS
         scenarios = SEALED_HOLDOUT_SCENARIOS
         index_offset = 100
+    elif scenario_set == "sealed_holdout_v2":
+        from aq_sealed_source_holdout_v2 import SEALED_HOLDOUT_SCENARIOS
+        scenarios = SEALED_HOLDOUT_SCENARIOS
+        index_offset = 200
     elif scenario_set == "development":
         scenarios = SCENARIOS
         index_offset = 0
@@ -506,7 +510,9 @@ async def run() -> dict:
     fully_correct = sum(x["fully_correct"] for x in outcomes)
     return {
         "benchmark": "fresh_synthetic_original_cal_source_independent_exact_oracle_v1",
-        "cohort": ("untouched_synthetic_holdout_v1"
+        "cohort": ("untouched_synthetic_holdout_v2"
+                   if scenario_set == "sealed_holdout_v2"
+                   else "untouched_synthetic_holdout_v1"
                    if scenario_set == "sealed_holdout_v1"
                    else "known_synthetic_development_regression"),
         "candidate_model": os.environ.get("GEMINI_TEST_MODEL"),

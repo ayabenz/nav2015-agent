@@ -4,7 +4,7 @@ Pengguna menetapkan baseline HARUS `datascrip.zip` CURRENT yang sudah
 di-split per object. Baseline immutable saat branch dibuat:
 `9eadb760223298fd619a389d4ef7b165328026da` (HEAD `datascrip`).
 Dilarang membaca ulang ZIP dari commit sebelum baseline, termasuk export
-lama `AllObjects.txt`. `original.zip` hanya opsi jika baseline utama
+sebelum baseline. `original.zip` hanya opsi jika baseline utama
 tidak tersedia atau tidak layak, tidak digunakan sekarang.
 
 Implementasi `index_history(... baseline_commit=...)` membaca baseline

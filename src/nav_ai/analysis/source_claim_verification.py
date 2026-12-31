@@ -1,0 +1,155 @@
+"""Conservative source-to-claim attestation for C/AL investigation results.
+
+This module checks that proposed source-level facts are lexically supported by
+the *original procedure* source, never by an AI answer or an index summary.
+It does not prove path feasibility, runtime execution, value provenance through
+indirect calls, or semantic correctness beyond the checked source statements.
+
+Rules are domain-agnostic and reusable across independently discovered objects.
+"""
+from __future__ import annotations
+
+import re
+from typing import Any, Mapping
+
+_NUMBERED_SOURCE_LINE = re.compile(r"(?m)^\s*\d+\s*:\s?")
+_CAL_PROCEDURE = re.compile(r"\bPROCEDURE\s+[^\s(]+\s*\(([^)]*)\)", re.I | re.S)
+_ASSIGNMENT = re.compile(
+    r"(?<![\w])([\w\".]+)\s*:=\s*([^;\n]+)\s*;", re.I)
+_IF_CONDITION = re.compile(
+    r"\bIF\s+(.+?)\s+THEN\b", re.I | re.S)
+
+
+def _without_line_numbers(source: str) -> str:
+    return _NUMBERED_SOURCE_LINE.sub("", source.replace("\r\n", "\n"))
+
+
+def _canonical(text: str) -> str:
+    return re.sub(r"\s+", "", text).casefold()
+
+
+def _source_usable(evidence: Mapping[str, Any] | None) -> bool:
+    return bool(
+        isinstance(evidence, Mapping)
+        and isinstance(evidence.get("source"), str)
+        and evidence["source"].strip()
+        and isinstance(evidence.get("source_sha256"), str)
+        and re.fullmatch(r"[0-9a-f]{64}", evidence["source_sha256"], re.I)
+        and evidence.get("truncated") is not True
+    )
+
+
+def _assignment_statements(source: str) -> list[str]:
+    return [
+        _canonical(f"{lhs}:={rhs}")
+        for lhs, rhs in _ASSIGNMENT.findall(_without_line_numbers(source))
+    ]
+
+
+def _if_expressions(source: str) -> list[str]:
+    return [
+        _canonical(expr)
+        for expr in _IF_CONDITION.findall(_without_line_numbers(source))
+        if "\n" not in expr or len(expr) < 320
+    ]
+
+
+def _formal_var_names(source: str) -> set[str]:
+    """Resolve formal-by-reference names from the exact procedure signature."""
+    match = _CAL_PROCEDURE.search(_without_line_numbers(source))
+    if not match:
+        return set()
+    out = set()
+    for item in match.group(1).split(";"):
+        part = item.strip()
+        found = re.match(
+            r"^VAR\s+([\w\"]+)(?:@\d+)?\s*:", part, re.I)
+        if found:
+            out.add(_canonical(found.group(1)))
+    return out
+
+
+def attest_structured_source_claims(
+    claims: Mapping[str, Any],
+    sources: Mapping[str, Mapping[str, Any]],
+    *,
+    caller_role: str = "caller",
+    callee_role: str = "callee",
+) -> dict[str, Any]:
+    """Return bounded verification findings; no expected answer is provided.
+
+    Checks declarations/source statements for generic variable origins, IF
+    predicates, parameter VAR, ERROR predicates, and explicit callee mutation.
+    Exact source-text attestation is deliberately conservative; unknowns must
+    be revisited, not promoted to business correctness.
+    """
+    problems: list[str] = []
+    checks: dict[str, str] = {}
+    caller = sources.get(caller_role)
+    callee = sources.get(callee_role)
+    if not _source_usable(caller):
+        problems.append("CALLER_ORIGINAL_SOURCE_NOT_ATTESTED")
+    if not _source_usable(callee):
+        problems.append("CALLEE_ORIGINAL_SOURCE_NOT_ATTESTED")
+    if problems:
+        return {"accepted": False, "reasons": problems,
+                "checked": checks, "source_only": True,
+                "runtime_verified": False}
+
+    caller_text = caller["source"]
+    callee_text = callee["source"]
+    assignments = _assignment_statements(callee_text)
+    caller_assignments = _assignment_statements(caller_text)
+    caller_ifs = _if_expressions(caller_text)
+    callee_ifs = _if_expressions(callee_text)
+
+    origin = claims.get("origin")
+    if isinstance(origin, str) and any(
+        entry.endswith(":=" + _canonical(origin))
+        for entry in caller_assignments
+    ):
+        checks["origin"] = "source_attested"
+    else:
+        problems.append("ORIGIN_ASSIGNMENT_NOT_ATTESTED_IN_CALLER")
+
+    guard = claims.get("call_guard")
+    if isinstance(guard, str) and _canonical(guard) in caller_ifs:
+        checks["call_guard"] = "source_attested"
+    else:
+        problems.append("CALL_GUARD_NOT_ATTESTED_IN_CALLER")
+
+    error_guard = claims.get("error_guard")
+    if isinstance(error_guard, str) and _canonical(error_guard) in callee_ifs:
+        checks["error_guard"] = "source_attested"
+    else:
+        problems.append("ERROR_GUARD_NOT_ATTESTED_IN_CALLEE")
+
+    callee_assignment = claims.get("callee_assignment")
+    assignment_normalized = (_canonical(callee_assignment)
+                             if isinstance(callee_assignment, str) else "")
+    if assignment_normalized in assignments:
+        checks["callee_assignment"] = "source_attested"
+    else:
+        problems.append("CALLEE_ASSIGNMENT_NOT_ATTESTED_IN_SOURCE")
+
+    lhs = assignment_normalized.split(":=", 1)[0]
+    if lhs:
+        declared_var = lhs in _formal_var_names(callee_text)
+        if type(claims.get("by_reference")) is bool and (
+            claims["by_reference"] == declared_var
+        ):
+            checks["by_reference"] = "source_attested"
+        else:
+            problems.append("BY_REFERENCE_FORMAL_MISMATCH")
+    else:
+        problems.append("BY_REFERENCE_FORMAL_UNRESOLVED")
+
+    if claims.get("runtime_executed") is False:
+        checks["runtime_executed"] = "no_runtime_claim"
+    else:
+        problems.append("RUNTIME_EXECUTION_NOT_SOURCE_VERIFIED")
+
+    return {"accepted": not problems, "reasons": problems,
+            "checked": checks, "source_only": True,
+            "runtime_verified": False,
+            "control_flow_feasibility_verified": False}

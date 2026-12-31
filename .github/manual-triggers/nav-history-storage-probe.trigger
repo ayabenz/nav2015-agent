@@ -1,3 +1,3 @@
-request: read-only private Railway bucket auth with virtual-host alias and no link
-no-storage-write: true
-sequence: 6
+request: isolated Railway staging S3 read-only probe; no artifacts uploaded
+schema: virtual or virtual-host
+sequence: 7

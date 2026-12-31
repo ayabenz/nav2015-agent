@@ -3,11 +3,6 @@
 from __future__ import annotations
 import argparse, hashlib, re, zipfile, time
 from pathlib import Path
-import pandas as pd
-from openpyxl import Workbook
-from openpyxl.styles import Font, PatternFill, Alignment
-from openpyxl.worksheet.table import Table, TableStyleInfo
-from openpyxl.utils import get_column_letter
 
 HEADER = re.compile(r'^OBJECT\s+(Table|Page|Report|Codeunit|Query|XMLport|MenuSuite)\s+(\d+)\s+([^\r\n]+)', re.M)
 PROC = re.compile(r'(?mi)^\s*(?:(LOCAL)\s+)?PROCEDURE\s+("(?:[^"]|"")+"|[A-Za-z_@][\w.]*)\s*(?:@\d+)?\s*\(')
@@ -213,6 +208,7 @@ def metadata(block, key):
     return m.group(1).strip() if m else ""
 
 def analyze(original, company):
+    import pandas as pd  # Only the tabular diff needs the optional dependency.
     start = time.perf_counter()
     object_rows, procedure_rows, section_rows = [], [], []
     for key in sorted(set(original) & set(company)):
@@ -256,6 +252,10 @@ def analyze(original, company):
     return pd.DataFrame(object_rows), pd.DataFrame(procedure_rows), pd.DataFrame(section_rows)
 
 def add_table(wb, name, frame, table_name):
+    import pandas as pd
+    from openpyxl.styles import Font, PatternFill, Alignment
+    from openpyxl.worksheet.table import Table, TableStyleInfo
+    from openpyxl.utils import get_column_letter
     sh = wb.create_sheet(name)
     sh.append(list(frame.columns))
     for row in frame.itertuples(index=False, name=None):
@@ -275,6 +275,8 @@ def add_table(wb, name, frame, table_name):
         sh.add_table(t)
 
 def write_report(out, objects, procs, sections):
+    from openpyxl import Workbook
+    from openpyxl.styles import Font, PatternFill
     wb = Workbook(); ws = wb.active; ws.title = "Dashboard"
     ws["A1"] = "NAV C/AL Semantic Source Diff"
     ws["A1"].font = Font(size=16,bold=True,color="FFFFFF")

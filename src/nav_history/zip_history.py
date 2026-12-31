@@ -218,7 +218,12 @@ def snapshot_map(db: sqlite3.Connection, commit: str | None):
 
 def change_details(old: dict | None, new: dict | None) -> dict:
     if old is None or new is None:
-        return {"classification": "object_added_or_removed"}
+        return {
+            "classification": "object_added_or_removed",
+            "metadata_before": old["metadata"] if old is not None else None,
+            "metadata_after": new["metadata"] if new is not None else None,
+            "date_provenance": "NAV_OBJECT_PROPERTIES_not_Git_commit_or_deployment",
+        }
     old_procs, new_procs = set(old["procedures"]), set(new["procedures"])
     old_ops, new_ops = set(old["operations"]), set(new["operations"])
     procedure_delta = structural_delta(old["procedure_map"], new["procedure_map"])

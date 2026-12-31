@@ -22,7 +22,7 @@ PROCEDURE = re.compile(r"(?im)^\s*(?:LOCAL\s+)?PROCEDURE\s+([A-Za-z_][A-Za-z_0-9
 CALL = re.compile(r"\b(?:CODEUNIT|REPORT|PAGE|XMLPORT)\s*\.\s*(?:RUN|RUNMODAL|EXECUTE|PRINT|SAVEAS)\s*\(", re.I)
 EFFECT = re.compile(r"\b(?:ERROR|TESTFIELD|VALIDATE|INSERT|MODIFY|DELETE|COMMIT|SETRANGE|SETFILTER)\s*\(", re.I)
 MAX_MEMBER = 100 * 1024 * 1024
-MAX_TOTAL = 2 * 1024 * 1024 * 1024
+MAX_TOTAL = 8 * 1024 * 1024 * 1024
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS snapshots(
  commit_sha TEXT PRIMARY KEY, parent_snapshot TEXT, zip_blob TEXT NOT NULL,
@@ -72,38 +72,62 @@ def segments(source: str):
         yield match.group(1), int(match.group(2)), source[match.start():end]
 
 def extract(zip_bytes: bytes) -> dict[str, dict]:
+    """Stream large combined NAV source members, bounding peak object memory.
+
+    Archive members can contain multiple OBJECT blocks (e.g. AllObjects.txt).
+    Do not stage the decompressed entire file in memory.
+    """
     results = {}
     total = 0
+
+    def record(body: str, obj_type: str, object_id: int):
+        key = f"{obj_type}{object_id}"
+        if key in results:
+            raise ValueError("Duplicate object identity: " + key)
+        if len(body) > MAX_MEMBER:
+            raise ValueError("Oversized individual NAV object: " + key)
+        meta = dict(PROPERTY.findall(body))
+        procedures = sorted(set(PROCEDURE.findall(body)), key=str.casefold)
+        operations = sorted(set(x.upper() for x in EFFECT.findall(body)))
+        calls = sorted(set(x.upper().replace(" ", "") for x in CALL.findall(body)))
+        encoded = body.encode("utf-8")
+        results[key] = {
+            "type": obj_type, "id": object_id,
+            "source_sha256": sha256(encoded),
+            "code_sha256": sha256(canonical_code(body).encode("utf-8")),
+            "metadata": meta, "procedures": procedures,
+            "operations": operations, "dynamic_calls": calls,
+        }
+
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as archive:
         for item in archive.infolist():
             if item.is_dir() or not item.filename.lower().endswith((".txt", ".cal")):
                 continue
-            if item.file_size > MAX_MEMBER:
-                raise ValueError("Oversized source member: " + item.filename)
             total += item.file_size
             if total > MAX_TOTAL:
-                raise ValueError("Uncompressed source exceeds safety limit")
-            # Do not extract to filesystem: prevent ZIP path traversal.
-            raw = archive.read(item)
-            if len(raw) != item.file_size:
-                raise ValueError("Unexpected extracted size: " + item.filename)
-            source = decode_source(raw)
-            for obj_type, object_id, body in segments(source):
-                key = f"{obj_type}{object_id}"
-                if key in results:
-                    raise ValueError("Duplicate object identity: " + key)
-                meta = dict(PROPERTY.findall(body))
-                procedures = sorted(set(PROCEDURE.findall(body)), key=str.casefold)
-                operations = sorted(set(x.upper() for x in EFFECT.findall(body)))
-                calls = sorted(set(x.upper().replace(" ", "") for x in CALL.findall(body)))
-                encoded = body.encode("utf-8")
-                results[key] = {
-                    "type": obj_type, "id": object_id,
-                    "source_sha256": sha256(encoded),
-                    "code_sha256": sha256(canonical_code(body).encode("utf-8")),
-                    "metadata": meta, "procedures": procedures,
-                    "operations": operations, "dynamic_calls": calls,
-                }
+                raise ValueError("Total uncompressed source exceeds safety limit")
+            lines = []
+            current = None
+            current_size = 0
+            # NAV 2015 exported text commonly uses Windows encoding; stream
+            # without allocating the full AllObjects.txt decompressed member.
+            with archive.open(item) as stream:
+                reader = io.TextIOWrapper(stream, encoding="cp1252", newline="")
+                for line in reader:
+                    match = OBJECT.match(line)
+                    if match:
+                        if current is not None:
+                            record("".join(lines), *current)
+                        current = (match.group(1), int(match.group(2)))
+                        lines = [line]
+                        current_size = len(line)
+                    elif current is not None:
+                        lines.append(line)
+                        current_size += len(line)
+                        if current_size > MAX_MEMBER:
+                            raise ValueError("Oversized individual NAV object: " + str(current))
+            if current is not None:
+                record("".join(lines), *current)
     if not results:
         raise ValueError("ZIP has no recognizable NAV OBJECT source")
     return results

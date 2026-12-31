@@ -203,6 +203,94 @@ def publish(db_path: Path, expected_commit: str) -> dict:
                   ContentType="application/json")
     return manifest
 
+def plan_generation_retention(s3, bucket: str, keep: int = 2) -> dict:
+    """Dry-run bounded retention of immutable history SQLite files.
+
+    Full history stays in the newest database; older full SQLite files are
+    recovery replicas, not distinct historical data. Never delete anything
+    referenced by current active/checkpoint manifests or their prior keys.
+    Unknown files, ambiguous listings and primary namespace are fail-closed.
+    """
+    if type(keep) is not int or not 2 <= keep <= 10:
+        raise ValueError("Retention requires 2..10 verified generations")
+    prefix = history_prefix()
+    if prefix == "history":
+        raise ValueError("Refusing automatic pruning of primary history namespace")
+    active = active_manifest(s3, bucket, "active")
+    checkpoint = active_manifest(s3, bucket, "checkpoint")
+    if not active or not checkpoint:
+        raise ValueError("Cannot prune without active and checkpoint manifests")
+    protected = set()
+    for manifest in (active, checkpoint):
+        for field in ("database_key", "previous_database_key"):
+            key = manifest.get(field)
+            if key:
+                if not isinstance(key, str) or not key.startswith(prefix + "/generations/"):
+                    raise ValueError("Unexpected history manifest storage key")
+                protected.add(key)
+    objects = []
+    token = None
+    while True:
+        kwargs = {"Bucket": bucket, "Prefix": prefix + "/generations/", "MaxKeys": 1000}
+        if token:
+            kwargs["ContinuationToken"] = token
+        page = s3.list_objects_v2(**kwargs)
+        for item in page.get("Contents", []):
+            key = item.get("Key", "")
+            if not re.fullmatch(re.escape(prefix) + r"/generations/[a-f0-9]{40,64}/[a-f0-9]{64}\\.sqlite", key):
+                # Other files under this prefix are not ours to delete.
+                continue
+            if "LastModified" not in item or "Size" not in item:
+                raise ValueError("Object inventory lacks stable ordering/size")
+            objects.append(item)
+        if not page.get("IsTruncated", False):
+            break
+        new_token = page.get("NextContinuationToken")
+        if not new_token or new_token == token:
+            raise ValueError("Invalid paginated history storage inventory")
+        token = new_token
+    keys = {item["Key"] for item in objects}
+    if not protected.issubset(keys):
+        raise ValueError("Manifest references absent history generation")
+    ordered = sorted(objects, key=lambda item: (str(item["LastModified"]), item["Key"]), reverse=True)
+    retained = protected | {item["Key"] for item in ordered[:keep]}
+    removal = [item for item in ordered if item["Key"] not in retained]
+    return {
+        "prefix": prefix,
+        "keep": keep,
+        "active": active["database_key"],
+        "checkpoint": checkpoint["database_key"],
+        "retain_keys": sorted(retained),
+        "delete_keys": [item["Key"] for item in removal],
+        "reclaim_bytes": sum(item["Size"] for item in removal),
+        "total_bytes": sum(item["Size"] for item in ordered),
+    }
+
+
+def prune_generations(keep: int = 2, execute: bool = False) -> dict:
+    """Explicit staging-only cleanup after end-to-end restore and MCP verification.
+
+    No object is removed in dry-run mode. For apply, manifests are rechecked
+    before *each* deletion. Workflows must serialize publication and cleanup.
+    """
+    s3, bucket = client_and_bucket()
+    plan = plan_generation_retention(s3, bucket, keep)
+    if not execute:
+        return {**plan, "executed": False}
+    if os.environ.get("NAV_HISTORY_PRUNE_ENABLED") != "1":
+        raise ValueError("Explicit NAV_HISTORY_PRUNE_ENABLED=1 is required")
+    if not history_prefix().startswith("history/staging"):
+        raise ValueError("Cleanup is staging-only until production acceptance")
+    for key in plan["delete_keys"]:
+        current = plan_generation_retention(s3, bucket, keep)
+        if key not in current["delete_keys"]:
+            raise ValueError("History generation changed during cleanup")
+        if (current["active"] != plan["active"] or
+                current["checkpoint"] != plan["checkpoint"]):
+            raise ValueError("History manifest changed during cleanup")
+        s3.delete_object(Bucket=bucket, Key=key)
+    return {**plan, "executed": True}
+
 def restore(destination: Path) -> dict | None:
     s3, bucket = client_and_bucket()
     manifest = active_manifest(s3, bucket, "checkpoint") or active_manifest(s3, bucket)
@@ -227,11 +315,14 @@ def restore(destination: Path) -> dict | None:
 def main() -> None:
     import argparse
     p = argparse.ArgumentParser(description="NAV private history storage")
-    p.add_argument("operation", choices=["restore", "publish"])
+    p.add_argument("operation", choices=["restore", "publish", "prune-plan", "prune-apply"])
     p.add_argument("--database", required=True, type=Path)
     p.add_argument("--commit")
+    p.add_argument("--retain", type=int, default=2)
     args = p.parse_args()
-    if args.operation == "restore":
+    if args.operation in ("prune-plan", "prune-apply"):
+        result = prune_generations(args.retain, execute=args.operation == "prune-apply")
+    elif args.operation == "restore":
         result = restore(args.database)
     else:
         if not args.commit:

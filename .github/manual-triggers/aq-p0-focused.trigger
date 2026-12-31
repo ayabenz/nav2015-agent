@@ -1,5 +1,4 @@
-request: one-time sealed synthetic holdout after generic original source causal claim verification
-scope: 12 previously unseen synthetic C/AL case identities values and predicates, same independently SHA-sealed scorer; no code repair after grading
-real-datascrip-source: never sent
+request: source-claim-focused
+scope: bounded original source receipts, citation SHA, no expected answer injection, generic source feedback and known P9-P11 compatibility
 requested-at: 2026-12-31
-sequence: 218
+sequence: 219

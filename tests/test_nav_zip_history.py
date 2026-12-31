@@ -11,7 +11,7 @@ from unittest import mock
 
 from src.nav_history.zip_history import extract, init_db, ingest_snapshot, resolve_lfs, index_history
 from src.nav_history.procedure_diff import symbol_sections, field_declarations, structural_delta
-from src.nav_history.mcp_readonly import history_status, search_history, read_historical_source
+from src.nav_history.mcp_readonly import history_status, search_history, read_historical_source, source_change_report
 from src.nav_history.impact_plan import plan_change_impact
 
 
@@ -135,6 +135,13 @@ class HistoryTests(unittest.TestCase):
                 self.assertEqual(status["last_indexed_commit"], digest)
                 query = search_history(object_key="Codeunit80")
                 self.assertEqual(query["results"][0]["kind"], "baseline")
+                first_report = source_change_report(digest)
+                self.assertEqual(first_report["status"], "success")
+                self.assertTrue(first_report["baseline_snapshot"])
+                self.assertEqual(first_report["counts"]["baseline"], 1)
+                self.assertEqual(first_report["counts"]["added"], 0)
+                self.assertEqual(first_report["deployed_to_production"],
+                                 "unknown_without_deployment_record")
                 source_search = search_history(query="ERROR")
                 self.assertEqual(source_search["source_hits"][0]["object_key"], "Codeunit80")
                 self.assertEqual(source_search["source_hits"][0]["evidence_status"],

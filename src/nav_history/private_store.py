@@ -115,3 +115,23 @@ def restore(destination: Path) -> dict | None:
     finally:
         temp.unlink(missing_ok=True)
     return manifest
+
+def main() -> None:
+    import argparse
+    p = argparse.ArgumentParser(description="NAV private history storage")
+    p.add_argument("operation", choices=["restore", "publish"])
+    p.add_argument("--database", required=True, type=Path)
+    p.add_argument("--commit")
+    args = p.parse_args()
+    if args.operation == "restore":
+        result = restore(args.database)
+    else:
+        if not args.commit:
+            p.error("--commit is required for publish")
+        result = publish(args.database, args.commit)
+    # Only the metadata manifest is printed; no original source or credentials.
+    print(json.dumps({"status": "success", "manifest": result},
+                     ensure_ascii=True, sort_keys=True))
+
+if __name__ == "__main__":
+    main()

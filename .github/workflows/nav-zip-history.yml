@@ -73,11 +73,12 @@ jobs:
           assert report["semantic_impact_verified"] is False
           print(json.dumps({"snapshots": len(report["snapshots"]), "evidence": "structural_only"}))
           PY
-      - name: Stage audit artifacts only (not production)
-        uses: actions/upload-artifact@v4
-        with:
-          name: nav-history-staging-${{ github.sha }}
-          path: |
-            output/nav_source_history.sqlite
-            output/history_report.json
-          retention-days: 7
+      - name: Report structural index summary (no private source upload)
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("output/history_report.json").read_text())
+          print("Indexed snapshot count:", len(data["snapshots"]))
+          print("Semantic impact verified:", data["semantic_impact_verified"])
+          PY

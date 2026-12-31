@@ -98,6 +98,20 @@ def search_history(query: str = "", object_key: str = "", limit: int = 20) -> di
     except (sqlite3.DatabaseError, OSError, ValueError) as exc:
         return _error(type(exc).__name__, "NAV_HISTORY_READ_ERROR")
 
+def source_change_report(commit_sha: str = "", limit: int = 50) -> dict:
+    from .change_report import report
+    db = _database()
+    if not db.is_file():
+        return _error("Private NAV history database is not configured", "NAV_HISTORY_UNAVAILABLE")
+    try:
+        return report(db, commit_sha or None, limit)
+    except LookupError:
+        return _error("Snapshot not indexed", "NAV_HISTORY_SNAPSHOT_NOT_FOUND")
+    except (ValueError, TypeError):
+        return _error("Invalid commit SHA or limit", "NAV_HISTORY_ARGUMENT")
+    except (sqlite3.DatabaseError, OSError):
+        return _error("History report cannot be read", "NAV_HISTORY_READ_ERROR")
+
 def read_historical_source(commit_sha: str, object_key: str,
                            offset: int = 0, max_chars: int = 4000) -> dict:
     if not isinstance(commit_sha, str) or not _SHA.fullmatch(commit_sha):

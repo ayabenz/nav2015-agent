@@ -1,5 +1,5 @@
 request: aq-p0-focused
-scope: P0 generic native dynamic RUN Record field resolver and all P0-P6 + older P9-P11 no-regression
-require: original table SHA and no runtime claims
+scope: final P0 typed Record dynamic field resolver P3 source receipt compaction all P0-P6 + P9-P11 baseline regression
+baseline-commit: 9fbb45f496c519745dfe8b221c3444cfaae250db
 requested-at: 2026-12-31
-sequence: 203
+sequence: 204

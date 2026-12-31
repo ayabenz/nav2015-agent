@@ -84,12 +84,15 @@ jobs:
         if: github.ref == 'refs/heads/datascrip' || steps.mode.outputs.probe == 'true'
         env:
           RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+          RAILWAY_PROJECT_ID: aef54bff-13b8-4e79-a3f2-71d13557010c
+          RAILWAY_ENVIRONMENT_ID: 8ed95478-c85a-4a7e-8665-2538d72eda3b
         run: |
           test -n "$RAILWAY_TOKEN" || { echo "::error::Missing RAILWAY_STAGING_TOKEN"; exit 1; }
           npm install -g @railway/cli
-          railway link --project aef54bff-13b8-4e79-a3f2-71d13557010c --environment 8ed95478-c85a-4a7e-8665-2538d72eda3b > /dev/null
+          # Explicit project/environment targeting avoids a project-token link
+          # that requires broader account permissions in headless CI.
           umask 077
-          railway bucket credentials --bucket 5ca5bdf0-5a5e-40e1-9c63-910140379457 --environment 8ed95478-c85a-4a7e-8665-2538d72eda3b --json > "$RUNNER_TEMP/nav-history-credentials.json"
+          railway bucket credentials --bucket 5ca5bdf0-5a5e-40e1-9c63-910140379457 --environment "$RAILWAY_ENVIRONMENT_ID" --json > "$RUNNER_TEMP/nav-history-credentials.json"
       - name: Verify private bucket permissions without writing
         if: steps.mode.outputs.probe == 'true'
         run: |

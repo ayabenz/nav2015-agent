@@ -283,6 +283,16 @@ def index_history(db_path: Path, ref: str, zip_path: str,
             blob = git("rev-parse", f"{commit}:{zip_path}")
             if not re.fullmatch(r"[a-f0-9]{40,64}", blob):
                 raise ValueError("Invalid Git blob identity")
+            existing = db.execute(
+                "SELECT parent_snapshot, zip_blob FROM snapshots WHERE commit_sha=?",
+                (commit,),
+            ).fetchone()
+            if existing is not None:
+                if existing != (previous, blob):
+                    raise ValueError("Persisted snapshot ancestry or blob mismatch")
+                output.append({"commit": commit, "status": "already_indexed"})
+                previous = commit
+                continue
             meta = git("show", "-s", "--format=%cI%n%an%n%s", commit).splitlines()
             if len(meta) != 3:
                 raise ValueError("Invalid Git commit metadata")

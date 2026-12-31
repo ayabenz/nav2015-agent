@@ -92,6 +92,7 @@ def mock_gemini_responses(monkeypatch, responses):
 def test_controller_rejects_early_final_then_rechecks_callee_from_original_source(
     monkeypatch,
 ):
+    monkeypatch.setenv("AQ_SYNTHETIC_DATA_DIR", "/tmp/isolated-source-fixture")
     sources, gold = sources_for(bench.SCENARIOS[0], 1)
     missing = {**gold["expected"],
                "callee_assignment": "Quantity:=Quantity+777"}
@@ -115,6 +116,7 @@ def test_controller_rejects_early_final_then_rechecks_callee_from_original_sourc
 
 
 def test_wrong_assignment_after_complete_source_never_accepted(monkeypatch):
+    monkeypatch.setenv("AQ_SYNTHETIC_DATA_DIR", "/tmp/isolated-source-fixture")
     sources, gold = sources_for(bench.SCENARIOS[0], 1)
     fake = FakeSession(sources)
     incorrect = {**gold["expected"],

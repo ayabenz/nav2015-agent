@@ -1,5 +1,4 @@
-request: isolated private history staging publication and SHA readback
-source: current split-object datascrip.zip pinned baseline
-namespace: history/staging
-modify-primary-current-generation: false
-sequence: 1
+request: stage private history source ZIP baseline SHA, verify S3 checksum and four real MCP tools
+namespace: history/staging (publish/readback steps only)
+primary-activation: prohibited
+sequence: 2

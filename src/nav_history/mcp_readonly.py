@@ -71,13 +71,23 @@ def search_history(query: str = "", object_key: str = "", limit: int = 20) -> di
             expression = " OR ".join('"' + token + '"' for token in tokens)
             with sqlite3.connect(f"file:{db.resolve()}?mode=ro", uri=True) as conn:
                 rows = conn.execute(
-                    """SELECT object_key,source_sha256,
-                              snippet(history_source_fts,2,'[',']','...',14)
-                         FROM history_source_fts
+                    """SELECT m.object_key,m.source_sha256,v.source_data
+                         FROM history_source_fts f
+                         JOIN history_fts_sources m ON m.rowid=f.rowid
+                         JOIN object_versions v ON v.source_sha256=m.source_sha256
                         WHERE history_source_fts MATCH ? LIMIT ?""",
                     (expression, limit),
                 ).fetchall()
-                for key, source_sha, excerpt in rows:
+                for key, source_sha, original_bytes in rows:
+                    # Construct a bounded source excerpt on demand, rather
+                    # than storing the full proprietary NAV source twice.
+                    body = original_bytes.decode("utf-8", errors="replace")
+                    positions = [body.casefold().find(t.casefold()) for t in tokens]
+                    positions = [p for p in positions if p >= 0]
+                    center = min(positions) if positions else 0
+                    excerpt = ("..." if center > 0 else "") + body[
+                        max(0, center - 64): center + 176
+                    ] + ("..." if center + 176 < len(body) else "")
                     if object_key and object_key != key:
                         continue
                     commits = [v[0] for v in conn.execute(

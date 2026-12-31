@@ -191,7 +191,7 @@ def change_details(old: dict | None, new: dict | None) -> dict:
     old_ops, new_ops = set(old["operations"]), set(new["operations"])
     procedure_delta = structural_delta(old["procedure_map"], new["procedure_map"])
     changing_symbols = (procedure_delta["added"] + procedure_delta["removed"] +
-                        procedure_delta["modified"])
+                        procedure_delta["code_token_modified"])
     try:
         timeline = compare_versions(old["original_source"], new["original_source"],
                                     changing_symbols)

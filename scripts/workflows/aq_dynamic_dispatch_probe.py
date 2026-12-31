@@ -44,7 +44,7 @@ def probe_dynamic_dispatch(
                 "query": " ".join(term_group) + " indirect native dispatch",
                 "search_terms": list(term_group),
                 "limit": page_size,
-                "offset": page * page_size,
+                "candidate_offset": page * page_size,
                 "max_objects": max_distinct_objects,
             })
             hits = evidence.get("matches") or []
@@ -63,13 +63,20 @@ def probe_dynamic_dispatch(
                     exhausted = True
                     break
                 visited.add(target)
-                traced = query("trace_nav_recursive_call_graph", {
-                    "company": company, "target": target,
-                    "max_depth": 1, "max_nodes": 32, "max_chars": 32000,
-                    "timeout_seconds": 45, "include_dynamic_calls": True,
-                    "reuse_checkpoint": True,
-                })
                 counts["trace_requests"] += 1
+                try:
+                    traced = query("trace_nav_recursive_call_graph", {
+                        "company": company, "target": target,
+                        "max_depth": 1, "max_nodes": 32, "max_chars": 32000,
+                        "timeout_seconds": 45, "include_dynamic_calls": True,
+                        "reuse_checkpoint": True,
+                    })
+                except (ValueError, OSError, TimeoutError, RuntimeError):
+                    # A read-only tool failure on one source candidate must
+                    # not suppress independent alternatives. The failure
+                    # still counts against completeness and acceptance.
+                    counts["trace_tool_error"] += 1
+                    continue
                 if traced.get("status") != "success":
                     counts["trace_unavailable"] += 1
                     continue
@@ -134,6 +141,8 @@ def probe_dynamic_dispatch(
         "distinct_objects_inspected": len(visited),
         "budget_exhausted": exhausted,
         "search_is_exhaustive": False,
+        "unresolved_tool_errors": counts.get("trace_tool_error", 0),
+        "complete_tool_coverage_verified": False,
         "runtime_verified": False,
         "business_answer_verified": False,
     }

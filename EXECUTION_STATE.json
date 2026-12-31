@@ -3063,6 +3063,33 @@
       "independent_real_nav_holdout_status": "NOT_MEASURED",
       "railway_deployment_changed": false,
       "report": "reports/datascrip/aq/GEMINI_STRUCTURED_JSON_FORMAT_FIX_20261231.md"
+    },
+    "semantic_causal_claim_fix": {
+      "failure_class": "PREMATURE_ANSWER_AND_UNSUPPORTED_CALLEE_ASSIGNMENT",
+      "fix": "ORIGINAL_SOURCE_SHA_CLAIM_ATTESTATION_AND_GENERIC_EVIDENCE_EXPANSION",
+      "mcp_optional_tool": "analyze_nav_procedure_conditions.source_claims",
+      "mcp_tool_count_unchanged": 42,
+      "focused_ci_run": 52888723956,
+      "focused_ci_passed": 38,
+      "dev_regression_run": 52886189591,
+      "dev_regression_fully_correct": "12/12",
+      "dev_regression_fact_correct": "72/72",
+      "dev_regression_source_attested": "12/12",
+      "synthetic_holdout_v1_run": 52886878924,
+      "synthetic_holdout_v1_score": "10/12",
+      "synthetic_holdout_v1_http_503_count": 1,
+      "synthetic_holdout_v1_unsupported_assignment_count": 1,
+      "synthetic_holdout_v2_run": 52887748486,
+      "synthetic_holdout_v2_score": "12/12",
+      "synthetic_holdout_v2_facts": "72/72",
+      "synthetic_holdout_v2_gold_sha": "54f0bc2bceb458980416b98e33a2a6efa2110ae965038cfb746f70e3dea6f88b",
+      "synthetic_holdout_v2_revisions": 3,
+      "synthetic_holdout_v2_semantic_accuracy": "100_PERCENT_ONE_SYNTHETIC_RUN_ONLY",
+      "real_datascrip_untouched_holdout": "NOT_MEASURED",
+      "original_source_runtime_paths_verified": false,
+      "staging_deployed": false,
+      "production_deployed": false,
+      "report": "reports/datascrip/aq/P0_P6_CAUSAL_REASONING_SOURCE_ATTESTATION_20261231.md"
     }
   }
 }

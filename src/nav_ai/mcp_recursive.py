@@ -182,7 +182,8 @@ def _bounded_original_dynamic_dispatch(
     Only source-attested candidate objects and source entrypoints may be
     offered for follow-up. Never imply an indirect CALL actually ran.
     """
-    from .analysis.dynamic_dispatch import discover_dynamic_dispatch
+    from .analysis.dynamic_dispatch import (
+        discover_dynamic_dispatch, resolve_runtime_record_field_origin)
     from .analysis.entrypoint_bodies import discover_entrypoint_bodies
     from .analysis.record_trigger_lineage import _possible_trigger_body_effects
 
@@ -196,6 +197,13 @@ def _bounded_original_dynamic_dispatch(
     if len(targets) > len(selected):
         coverage.add("caller_object_budget")
     candidates, unresolved = [], []
+    table_source_cache = {}
+    def read_original_table(identity: str):
+        if identity not in table_source_cache:
+            table_source_cache[identity] = _resolve_object(
+                data_dir, company, identity)
+        return table_source_cache[identity]
+
     scanned = 0
     for node in selected:
         m = node_re.fullmatch(node)
@@ -325,38 +333,14 @@ def _bounded_original_dynamic_dispatch(
                         })
                 item["possible_source_attested_assignment_targets"] = attested
                 expression = str(item.get("unresolved_target_expression") or "").strip()
-                # A quoted unqualified value may be a field on the object's
-                # statically declared TableNo Rec. Verify both table and field
-                # against original C/AL before reporting lineage.
-                if re.fullmatch(r'"[^"]+"', expression):
-                    table_id = re.search(
-                        r"\bTableNo\s*=\s*(\d+)", original["object_text"], re.I)
-                    if table_id:
-                        from .analysis.semantic_conditions import parse_table_metadata
-                        try:
-                            source_table = _resolve_object(
-                                data_dir, company, f"Table {int(table_id.group(1))}")
-                            meta = parse_table_metadata(
-                                source_table["object_text"], source_table["source_file"])
-                            field = meta["fields"].get(expression.strip('"').casefold())
-                            if field is not None:
-                                item["runtime_record_field_origin"] = {
-                                    "source": "TableNo_Rec_field_candidate",
-                                    "table_id": meta["table_id"],
-                                    "field_id": field["id"],
-                                    "field_name": field["name"],
-                                    "field_data_type": field["data_type"],
-                                    "source_file": source_table["source_file"],
-                                    "source_sha256": source_table["source_sha256"],
-                                    "source_line": int(
-                                        source_table.get("object_line_start", 1)) +
-                                        field["line"] - 1,
-                                    "runtime_value_known": False,
-                                    "runtime_dispatch_verified": False,
-                                    "lexical_WITH_scope_verified": False,
-                                }
-                        except (ValueError, KeyError, OSError, FileNotFoundError):
-                            pass
+                resolved = resolve_runtime_record_field_origin(
+                    original, expression, int(item["callsite_line"]),
+                    read_original_table)
+                if resolved.get("status") == "Possible":
+                    item["runtime_record_field_origin"] = resolved
+                else:
+                    item["runtime_record_field_origin_gap"] = resolved.get(
+                        "reason", "field_origin_unresolved")
                 unresolved.append({
                     "caller": node,
                     "reason": "indirect_target_expression_or_name_unresolved",

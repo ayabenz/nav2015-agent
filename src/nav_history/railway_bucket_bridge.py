@@ -10,7 +10,7 @@ import json
 import os
 from pathlib import Path
 
-from .private_store import publish, restore
+from .private_store import publish, restore, client_and_bucket
 
 REQUIRED = {
     "endpoint": "NAV_HISTORY_S3_ENDPOINT",
@@ -36,14 +36,18 @@ def configure(credentials_json: Path, expected_bucket: str) -> None:
 
 def main() -> None:
     p = argparse.ArgumentParser()
-    p.add_argument("operation", choices=["restore", "publish"])
+    p.add_argument("operation", choices=["restore", "publish", "probe"])
     p.add_argument("--credentials", type=Path, required=True)
     p.add_argument("--expected-bucket", required=True)
     p.add_argument("--database", required=True, type=Path)
     p.add_argument("--commit")
     args = p.parse_args()
     configure(args.credentials, args.expected_bucket)
-    if args.operation == "restore":
+    if args.operation == "probe":
+        client, bucket = client_and_bucket()
+        client.list_objects_v2(Bucket=bucket, Prefix="history/", MaxKeys=1)
+        result = {"bucket_access": "verified", "writes_performed": False}
+    elif args.operation == "restore":
         result = restore(args.database)
     else:
         if not args.commit:

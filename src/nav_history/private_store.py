@@ -293,7 +293,8 @@ def prune_generations(keep: int = 2, execute: bool = False) -> dict:
         return {**plan, "executed": False}
     if os.environ.get("NAV_HISTORY_PRUNE_ENABLED") != "1":
         raise ValueError("Explicit NAV_HISTORY_PRUNE_ENABLED=1 is required")
-    if not history_prefix().startswith("history/staging"):
+    prefix = history_prefix()
+    if prefix != "history/staging" and not prefix.startswith("history/staging/"):
         raise ValueError("Cleanup is staging-only until production acceptance")
     for key in plan["delete_keys"]:
         current = plan_generation_retention(s3, bucket, keep)

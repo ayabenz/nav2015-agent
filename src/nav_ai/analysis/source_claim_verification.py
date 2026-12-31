@@ -49,6 +49,13 @@ def _mask_comments_and_literals(
     original-source envelopes can include an OBJECT/CODE tree. Unknown lexical
     forms must not be promoted to a verified causal effect.
     """
+    # Avoid Python character scanning for the common comment-free procedure.
+    # The fast path is exact: there are no tokens of the requested kind.
+    if literals:
+        if "'" not in text:
+            return text
+    elif "//" not in text and "(*" not in text:
+        return text
     chars = list(text)
     position = 0
     length = len(text)
@@ -107,35 +114,42 @@ def _mask_comments_and_literals(
     return "".join(chars)
 
 
-def _assignment_statements(source: str) -> list[str]:
+def _prepared_source(source: str) -> tuple[str, str]:
+    """Prepare a source once per investigation; no global/source-generation cache."""
     original = _mask_comments_and_literals(_without_line_numbers(source))
     lexical = _mask_comments_and_literals(original, literals=True)
-    result = []
-    for found in _ASSIGNMENT.finditer(original):
-        # The left-hand expression cannot originate inside a quoted literal.
-        if not lexical[found.start():found.start() + len(found.group(1))].strip():
-            continue
-        result.append(_canonical(f"{found.group(1)}:={found.group(2)}"))
-    return result
+    return original, lexical
 
 
-def _if_expressions(source: str) -> list[str]:
-    original = _mask_comments_and_literals(_without_line_numbers(source))
-    lexical = _mask_comments_and_literals(original, literals=True)
+def _assignments_prepared(original: str, lexical: str) -> list[str]:
+    return [
+        _canonical(f"{found.group(1)}:={found.group(2)}")
+        for found in _ASSIGNMENT.finditer(original)
+        if lexical[found.start():found.start() + len(found.group(1))].strip()
+    ]
+
+
+def _conditions_prepared(original: str, lexical: str) -> list[str]:
     result = []
     for start in re.finditer(r"\bIF\b", lexical, re.I):
         tail = lexical[start.end():start.end() + 320]
         marker = re.search(r"\bTHEN\b", tail, re.I)
-        if not marker:
-            continue
-        # A semicolon terminates a preceding statement; refuse to join
-        # unrelated IF and THEN lines across an unparsed source boundary.
-        if ";" in tail[:marker.start()]:
+        if marker is None or ";" in tail[:marker.start()]:
             continue
         condition = original[start.end():start.end() + marker.start()]
         if condition.strip():
             result.append(_canonical(condition))
     return result
+
+
+def _assignment_statements(source: str) -> list[str]:
+    original, lexical = _prepared_source(source)
+    return _assignments_prepared(original, lexical)
+
+
+def _if_expressions(source: str) -> list[str]:
+    original, lexical = _prepared_source(source)
+    return _conditions_prepared(original, lexical)
 
 
 def _formal_var_names(source: str) -> set[str]:
@@ -237,10 +251,12 @@ def attest_structured_source_claims(
 
     caller_text = caller["source"]
     callee_text = callee["source"]
-    assignments = _assignment_statements(callee_text)
-    caller_assignments = _assignment_statements(caller_text)
-    caller_ifs = _if_expressions(caller_text)
-    callee_ifs = _if_expressions(callee_text)
+    caller_original, caller_lexical = _prepared_source(caller_text)
+    callee_original, callee_lexical = _prepared_source(callee_text)
+    caller_assignments = _assignments_prepared(caller_original, caller_lexical)
+    caller_ifs = _conditions_prepared(caller_original, caller_lexical)
+    assignments = _assignments_prepared(callee_original, callee_lexical)
+    callee_ifs = _conditions_prepared(callee_original, callee_lexical)
 
     origin = claims.get("origin")
     if isinstance(origin, str) and any(

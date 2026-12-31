@@ -169,6 +169,12 @@ def create_server() -> MCPServer:
         return search_history(query=query, object_key=object_key, limit=limit)
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_nav_source_change_report(commit_sha: str = "", limit: int = 50) -> dict[str, Any]:
+        """Report per-object changes, NAV Date/Time metadata and static source evidence for a selected indexed Git ZIP snapshot. Use when: The user asks what changed since a snapshot or on a specific commit. Inputs: Optional full source commit SHA (empty selects last indexed, not necessarily latest pushed) and limit 1..100. Returns: Baseline flag, source/git timestamps, counts, changed symbols and uncertainty. Git commit time is not NAV modification or production deployment time; static differences are not runtime-confirmed effects."""
+        from nav_history.mcp_readonly import source_change_report
+        return source_change_report(commit_sha=commit_sha, limit=limit)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def read_nav_historical_object_source(commit_sha: str, object_key: str,
                                           offset: int = 0, max_chars: int = 4000) -> dict[str, Any]:
         """Read bounded, SHA-256-verified original C/AL object source at an exact indexed Git snapshot. Use when: Verify a before/after change with original source rather than change metadata. Inputs: Full commit SHA, canonical ObjectTypeID, optional offset and character budget. Returns: Original source excerpt, full source SHA, Git ZIP blob identity, total characters and continuation offset. This attests bytes, not branch execution or business impact."""

@@ -1,0 +1,242 @@
+[
+  {
+    "question_id": "RNAV26-001",
+    "domain": "Sales",
+    "question": "Mengapa pesanan penjualan dapat ditolak saat diposting walaupun baris barang sudah diisi?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-002",
+    "domain": "Sales",
+    "question": "Apa yang menentukan apakah posting pesanan penjualan membuat pengiriman atau faktur?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-003",
+    "domain": "Sales",
+    "question": "Dari mana nilai kuantitas yang digunakan saat posting pengiriman penjualan berasal?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-004",
+    "domain": "Sales",
+    "question": "Bagaimana kondisi status pelanggan mempengaruhi validasi sebelum posting sales?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-005",
+    "domain": "Sales",
+    "question": "Ketika posting sales berhenti karena tanggal, apa saja kondisi source yang relevan?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-006",
+    "domain": "Purchase",
+    "question": "Kapan penerimaan pembelian dapat diposting tanpa membuat faktur pembelian?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-007",
+    "domain": "Purchase",
+    "question": "Bagaimana nomor dokumen posted receipt ditentukan dari source NAV?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-008",
+    "domain": "Purchase",
+    "question": "Mengapa posting purchase invoice dapat gagal setelah validasi vendor?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-009",
+    "domain": "Purchase",
+    "question": "Field manakah yang dapat berubah ketika purchase order diterima sebagian?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-010",
+    "domain": "Purchase",
+    "question": "Kapan retur pembelian memengaruhi entry barang, dan melalui prosedur apa?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-011",
+    "domain": "Inventory",
+    "question": "Bagaimana nilai Quantity berasal dari item journal sebelum membuat item ledger entry?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-012",
+    "domain": "Inventory",
+    "question": "Kondisi apa yang menghentikan posting item journal sebelum pembentukan ledger entry?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-013",
+    "domain": "Inventory",
+    "question": "Apa yang terjadi pada field lokasi apabila jurnal barang melewati validasi?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-014",
+    "domain": "Inventory",
+    "question": "Bagaimana pemanggilan procedure lain dapat mengubah nilai inventori yang diberikan lewat VAR?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-015",
+    "domain": "Inventory",
+    "question": "Dapatkah source saja memastikan saldo stok persediaan hari ini?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-016",
+    "domain": "Warehouse",
+    "question": "Apa aturan source yang menentukan suatu lokasi memerlukan pemrosesan warehouse?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-017",
+    "domain": "Warehouse",
+    "question": "Bagaimana validasi pick mengubah kuantitas sebelum shipment diposting?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-018",
+    "domain": "Warehouse",
+    "question": "Kapan warehouse receipt menolak dokumen sumber yang belum dilepas?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-019",
+    "domain": "Warehouse",
+    "question": "Jalur pemanggilan apa yang menghubungkan bin content dengan perubahan warehouse entry?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-020",
+    "domain": "Warehouse",
+    "question": "Apa yang membedakan tindakan warehouse shipment dari penjualan biasa menurut source?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-021",
+    "domain": "Transfer",
+    "question": "Kapan transfer order dapat dikirim tanpa langsung diterima di gudang tujuan?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-022",
+    "domain": "Transfer",
+    "question": "Bagaimana lokasi in-transit memengaruhi validasi dan posting transfer?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-023",
+    "domain": "Transfer",
+    "question": "Dari mana kuantitas transfer receipt berasal bila transfer shipment sudah diposting?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-024",
+    "domain": "Transfer",
+    "question": "Kondisi apa yang menghalangi transfer shipment ketika tracking lot belum lengkap?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-025",
+    "domain": "Transfer",
+    "question": "Procedure apa saja yang mungkin memodifikasi record transfer line selama posting?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-026",
+    "domain": "Finance",
+    "question": "Apa alasan umum source menolak posting general journal dan bagaimana validasinya?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-027",
+    "domain": "Finance",
+    "question": "Bagaimana posting date di general journal memengaruhi tanggal entry ledger?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-028",
+    "domain": "Finance",
+    "question": "Kapan account type menyebabkan cabang posting jurnal berbeda?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-029",
+    "domain": "Finance",
+    "question": "Kondisi apa yang menentukan penerapan VAT saat posting jurnal keuangan?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-030",
+    "domain": "Finance",
+    "question": "Bisakah source memastikan nilai akun bank yang sedang direkonsiliasi sekarang?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-031",
+    "domain": "Manufacturing",
+    "question": "Bagaimana consumption journal terhubung ke posting output produksi?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-032",
+    "domain": "Manufacturing",
+    "question": "Dalam kondisi apa perintah produksi tidak boleh diubah menjadi finished?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-033",
+    "domain": "Manufacturing",
+    "question": "Bagaimana perbedaan operasi routing mempengaruhi pencatatan kapasitas?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-034",
+    "domain": "Manufacturing",
+    "question": "Jalur apa yang dapat memodifikasi quantity to consume pada production order?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-035",
+    "domain": "Manufacturing",
+    "question": "Jika data source tidak memiliki modul manufaktur, bagaimana membuktikan ketidakcukupan evidence?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-036",
+    "domain": "Custom",
+    "question": "Bagaimana kustomisasi sistem menentukan apakah transaksi perlu approval tambahan?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-037",
+    "domain": "Custom",
+    "question": "Mengapa sebuah posting transfer kepemilikan dapat gagal setelah lolos validasi awal?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-038",
+    "domain": "Custom",
+    "question": "Apa asal nilai identifier transaksi yang dikirim ke layanan integrasi eksternal?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-039",
+    "domain": "Custom",
+    "question": "Kondisi apa yang memungkinkan batch job custom berhenti tanpa commit perubahan?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  },
+  {
+    "question_id": "RNAV26-040",
+    "domain": "Custom",
+    "question": "Apakah source NAV dapat memastikan konfigurasi koneksi integrasi yang aktif saat ini?",
+    "independent_expected_answer_status": "NOT_YET_REVIEWED"
+  }
+]

@@ -129,6 +129,85 @@ def _source_assigned_object_ids(
     }
 
 
+def resolve_runtime_record_field_origin(
+    original: dict[str, Any], expression: str, callsite_line: int,
+    read_table,
+) -> dict[str, Any]:
+    """Resolve only syntactically direct Record fields against original Tables.
+
+    Handles unqualified quoted fields under TableNo, explicit Rec/XRec, and
+    typed Record receivers in the exact procedure scope. No dynamic values,
+    implicit WITH receivers, or unknown Record identities are guessed.
+    The caller must supply a source-bound original Table resolver.
+    """
+    from .semantic_conditions import parse_table_metadata
+
+    unknown = {"status": "Unknown", "runtime_value_known": False,
+               "runtime_dispatch_verified": False}
+    pattern = re.fullmatch(
+        r'\\s*(?:(?P<receiver>[A-Za-z_][\\w@]*)\\s*\\.\\s*)?'
+        r'(?P<field>"(?:[^"]|"")*"|[A-Za-z_][\\w@]*)\\s*',
+        expression,
+    )
+    if not pattern:
+        return {**unknown, "reason": "not_a_direct_record_field_expression"}
+    receiver = pattern.group("receiver")
+    literal = pattern.group("field")
+    # A bare identifier can be a local/global variable. Do not relabel it
+    # as a Record field merely because a Table field has the same name.
+    if receiver is None and not literal.startswith('"'):
+        return {**unknown, "reason": "unqualified_identifier_ambiguous"}
+    field_name = literal[1:-1].replace('""', '"') if literal.startswith('"') else literal
+
+    parsed = original.get("parsed")
+    block = original.get("object_text", "")
+    if parsed is None:
+        parsed, block = _object(block, original.get("source_file", "<memory>"))
+    table_number = None
+    confidence = "original_record_declaration"
+    if not receiver or receiver.casefold() in {"rec", "xrec"}:
+        found = re.search(r"\\bTableNo\\s*=\\s*(\\d+)", block, re.I)
+        if found:
+            table_number = int(found.group(1))
+            confidence = "original_object_TableNo"
+        else:
+            return {**unknown, "reason": "implicit_record_type_unresolved"}
+    else:
+        types = _record_types(parsed, block, callsite_line)
+        typed = types.get(receiver.casefold())
+        match = re.fullmatch(r"Record\\s+(\\d+)", typed or "", re.I)
+        if not match:
+            return {**unknown, "reason": "receiver_record_type_unresolved"}
+        table_number = int(match.group(1))
+    try:
+        table = read_table(f"Table {table_number}")
+        metadata = parse_table_metadata(
+            table["object_text"], table["source_file"])
+        field = metadata["fields"].get(field_name.casefold())
+        if field is None:
+            return {**unknown, "reason": "field_not_found_in_original_table"}
+        return {
+            "status": "Possible",
+            "source": "original_table_record_field_candidate",
+            "record_receiver": receiver or "implicit_Rec",
+            "record_type_source": confidence,
+            "table_id": metadata["table_id"],
+            "field_id": field["id"],
+            "field_name": field["name"],
+            "field_data_type": field["data_type"],
+            "source_file": table["source_file"],
+            "source_sha256": table["source_sha256"],
+            "source_line": int(table.get("object_line_start", 1))
+                           + int(field["line"]) - 1,
+            "runtime_value_known": False,
+            "runtime_dispatch_verified": False,
+            "lexical_WITH_scope_verified": bool(receiver),
+            "no_runtime_execution_inferred": True,
+        }
+    except (ValueError, KeyError, TypeError, OSError, FileNotFoundError):
+        return {**unknown, "reason": "original_table_source_unavailable"}
+
+
 def discover_dynamic_dispatch(
     object_source: str, *,
     source_file: str, source_sha256: str,

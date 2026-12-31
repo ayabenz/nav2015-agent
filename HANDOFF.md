@@ -1,3 +1,40 @@
+## 2026-12-31 — NAV ZIP Source History P0–P21 (PARTIAL / NOT ACCEPTED)
+
+Branch `feature/nav-source-history-20261231` berasal dari `datascrip` baseline immutable
+`9eadb760223298fd619a389d4ef7b165328026da`. Pengembangan tidak
+mengubah branch `datascrip`, source enterprise, GHCR atau production Railway.
+Input dimulai dari `data/input/datascrip/datascrip.zip` **versi sekarang
+yang sudah terpisah per object**. Snapshot sebelum baseline tidak diingest.
+
+- [Source-history staging #52964702399](https://github.com/ayabenz/nav2015-agent/actions/runs/52964702399):
+  SUCCESS; 4696 original NAV objects, private Railway S3 staged, SHA/SQLite
+  roundtrip, 4 read-only history MCP tools invoked via real stdio.
+- [Optimized storage #52965258273](https://github.com/ayabenz/nav2015-agent/actions/runs/52965258273):
+  SUCCESS; contentless FTS5 reduces private historical SQLite from 363,798,528
+  to 194,314,240 bytes; original source and source SHA remain.
+- Baseline is **not** treated as thousands of changes; Date/Time/Version List
+  NAV properties are separate from Git commit time. Existing MCP keeps
+  current source if history SHA does not match active source.
+- Current source promotion is gated by `NAV_HISTORY_REQUIRE_CURRENT_SOURCE=1`;
+  private history staging uses `history/staging` and does not touch
+  `nav2015/active.json` or primary history pointer.
+- Four MCP tools: status, paginated fulltext/change search, exact-commit
+  source SHA read, source-change report. Provisional CFG/flow/static impact
+  are **not** runtime-effect proofs. Contract and error tests scoped.
+- [Current scoped report](https://github.com/ayabenz/nav2015-agent/blob/feature/nav-source-history-20261231/reports/datascrip/history/NAV_ZIP_HISTORY_P0_P21_20261231.md)
+  contains stage matrix, verification, and remaining acceptance.
+
+OPEN acceptance: cannot claim automatic push-to-full-current-MCP because the
+full Native/semantic/graph evidence pipeline is not unified or re-promoted
+for a new ZIP; live post-baseline ZIP commits, production-safe staging HTTP,
+and independent source-reviewed unseen historical answers are not available.
+Do not activate source push workflows on `datascrip` without approval; user
+requested development on a new branch and protected source must remain unchanged.
+Manual focused workflows are triggered by dedicated files in
+`.github/manual-triggers/`, not via workflow_dispatch connector.
+
+---
+
 ## 2026-12-31 — Blind independent-answer test v3 (source sintetis baru; model vs immutable staging)
 
 [Real MCP+Gemini #52917928687](https://github.com/ayabenz/nav2015-agent/actions/runs/52917928687) SUCCESS, 33 prerequisite gate tests passed. 12 frozen unseen synthetic C/AL cases across eight domains authored before first model run (seal `df9b8793e4d4a03d136de7f85edfe50a485abec6`), independent deterministic source oracle kept away from Gemini, caller and callee read by model: **candidate 12/12 complete, 72/72 facts; staging-baseline source c3785a7d1acce6b676da0efcd4823f17c3ebbca6 12/12, 72/72**. No demonstrated uplift, no regression in those cases. Not human-reviewed source oracle, not untouched real Datascrip holdout, bank now regression after evaluation. No private source export, no deploy. Report `reports/datascrip/aq/INDEPENDENT_ANSWER_TEST_V3_20261231.md`. **Real NAV semantic AQ remains PARTIAL / NOT ACCEPTED**.

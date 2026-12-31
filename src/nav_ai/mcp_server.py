@@ -163,10 +163,10 @@ def create_server() -> MCPServer:
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def search_nav_source_history(query: str = "", object_key: str = "",
-                                  limit: int = 20) -> dict[str, Any]:
-        """Search recorded object, field and procedure change metadata across indexed ZIP snapshots. Use when: Find when a source symbol changed, including changes identified without known object ID. This is textual metadata search, not complete semantic retrieval. Inputs: Optional source term, canonical ObjectTypeID, result limit 1..100. Returns: Commit SHA, dates, before/after source hashes, structured textual deltas and status. Never infer runtime execution or deployment from a Git commit."""
+                                  limit: int = 20, offset: int = 0) -> dict[str, Any]:
+        """Search recorded object, field and procedure change metadata across indexed ZIP snapshots. Use when: Find when a source symbol changed, including changes identified without known object ID. This is textual metadata search, not complete semantic retrieval. Inputs: Optional source term, canonical ObjectTypeID, result limit 1..100 and offset 0..1000000. Returns: Commit SHA, dates, before/after source hashes, structured textual deltas and status. Never infer runtime execution or deployment from a Git commit."""
         from nav_history.mcp_readonly import search_history
-        return search_history(query=query, object_key=object_key, limit=limit)
+        return search_history(query=query, object_key=object_key, limit=limit, offset=offset)
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def get_nav_source_change_report(commit_sha: str = "", limit: int = 50) -> dict[str, Any]:

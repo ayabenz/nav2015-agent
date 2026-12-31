@@ -53,7 +53,13 @@ def main() -> None:
         if not args.commit:
             p.error("--commit is required for publish")
         result = publish(args.database, args.commit)
-    print(json.dumps({"status": "success", "manifest": result}, sort_keys=True))
+    state = ("pending" if args.operation == "publish" and
+             result.get("activation_status") == "pending_full_evidence" else "success")
+    print(json.dumps({"status": state, "manifest": result}, sort_keys=True))
+    if state == "pending":
+        # Checkpoint remains private and valid, but the full MCP source has
+        # NOT been promoted. CI must not report a successful activation.
+        raise SystemExit(3)
 
 if __name__ == "__main__":
     main()

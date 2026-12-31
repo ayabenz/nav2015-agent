@@ -65,7 +65,32 @@ def search_history(query: str = "", object_key: str = "", limit: int = 20) -> di
                    if not text or text in (
                        c["object_key"] + " " + json.dumps(c["details"], ensure_ascii=False)
                    ).casefold()]
+        source_hits = []
+        tokens = re.findall(r"[A-Za-z0-9_]{3,}", query)[:8]
+        if tokens:
+            expression = " OR ".join('"' + token + '"' for token in tokens)
+            with sqlite3.connect(f"file:{db.resolve()}?mode=ro", uri=True) as conn:
+                rows = conn.execute(
+                    """SELECT object_key,source_sha256,
+                              snippet(history_source_fts,2,'[',']','...',14)
+                         FROM history_source_fts
+                        WHERE history_source_fts MATCH ? LIMIT ?""",
+                    (expression, limit),
+                ).fetchall()
+                for key, source_sha, excerpt in rows:
+                    if object_key and object_key != key:
+                        continue
+                    commits = [v[0] for v in conn.execute(
+                        "SELECT commit_sha FROM snapshot_objects WHERE object_key=? AND source_sha256=? ORDER BY rowid DESC LIMIT 12",
+                        (key, source_sha),
+                    )]
+                    source_hits.append({
+                        "object_key": key, "source_sha256": source_sha,
+                        "excerpt": excerpt, "snapshot_commits": commits,
+                        "evidence_status": "fulltext_candidate_not_semantic_proof",
+                    })
         return {"status": "success", "results": matches[:limit],
+                "source_hits": source_hits,
                 "returned": min(len(matches), limit),
                 "truncated": len(matches) > limit,
                 "search_scope": "indexed_source_change_metadata_not_semantic_search",

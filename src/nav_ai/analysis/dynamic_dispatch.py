@@ -188,7 +188,9 @@ def resolve_runtime_record_field_origin(
             return {**unknown, "reason": "field_not_found_in_original_table"}
         return {
             "status": "Possible",
-            "source": "original_table_record_field_candidate",
+            "source": ("TableNo_Rec_field_candidate"
+                       if receiver is None else
+                       "original_table_record_field_candidate"),
             "record_receiver": receiver or "implicit_Rec",
             "record_type_source": confidence,
             "table_id": metadata["table_id"],

@@ -66,5 +66,28 @@ def test_mcp_condition_tool_exposes_opt_in_lineage_without_forcing_all_queries(t
             assert explanation["variable_origin_candidates"]
             assert explanation["runtime_verified"] is False
             assert explanation["business_answer_verified"] is False
+            # Optional model-neutral claim review must independently re-read
+            # original C/AL source and preserve the existing fast tool.
+            checked = await session.call_tool(
+                "analyze_nav_procedure_conditions",
+                {**args, "source_claims": [
+                    {"claim_kind": "assignment", "source_role": "callee",
+                     "expression": "Qty:=Input"},
+                    {"claim_kind": "if_condition", "source_role": "callee",
+                     "expression": "Qty=0"},
+                    {"claim_kind": "assignment", "source_role": "callee",
+                     "expression": "Qty:=Qty+999"},
+                ]})
+            assert not checked.is_error
+            review = checked.structured_content["result"][
+                "original_source_claim_review"]
+            assert review["total_claims"] == 3
+            assert review["verified_original_statements"] == 2
+            assert review["claims"][0]["status"] == "VerifiedSourceStatement"
+            assert review["claims"][1]["source_attested"] is True
+            assert review["claims"][2]["status"] == "Unknown"
+            assert review["causal_path_feasibility_verified"] is False
+            assert review["business_semantic_correctness_verified"] is False
+            assert review["runtime_verified"] is False
 
     asyncio.run(exercise())

@@ -134,7 +134,7 @@ CODE
             fake.objects[("private", f"{prefix}/{name}.json")] = json.dumps({
                 "database_key": f"{prefix}/generations/{'a' * 40}/{'1' * 64}.sqlite"
             }).encode()
-        for commit, digit in (("a", "1"), ("b", "2"), ("c", "3")):
+        for commit, digit in (("a", "1"), ("b", "2"), ("c", "3"), ("d", "4")):
             fake.objects[("private", f"{prefix}/generations/{commit * 40}/{digit * 64}.sqlite")] = b"sqlite"
         with mock.patch("src.nav_history.private_store.client_and_bucket",
                         return_value=(fake, "private")):
@@ -144,7 +144,7 @@ CODE
                 self.assertEqual(len(plan["delete_keys"]), 1)
                 with self.assertRaisesRegex(ValueError, "Explicit"):
                     prune_generations(keep=2, execute=True)
-                self.assertEqual(sum(key.endswith(".sqlite") for _, key in fake.objects), 3)
+                self.assertEqual(sum(key.endswith(".sqlite") for _, key in fake.objects), 4)
 
     def test_railway_bridge_rejects_wrong_bucket_identity(self):
         credentials = Path(self.temp.name) / "bucket.json"

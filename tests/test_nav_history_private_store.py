@@ -82,6 +82,20 @@ CODE
                         "2026-01-01", "export", "baseline")
         conn.close()
 
+    def test_manifest_verification_rejects_missing_historical_source(self):
+        from src.nav_history.private_store import verify_source_database
+        with sqlite3.connect(self.db) as db:
+            db.execute("DELETE FROM object_versions")
+        with self.assertRaisesRegex(ValueError, "versions missing"):
+            verify_source_database(self.db, self.sha)
+
+    def test_manifest_verification_rejects_missing_snapshot_mapping(self):
+        from src.nav_history.private_store import verify_source_database
+        with sqlite3.connect(self.db) as db:
+            db.execute("DELETE FROM snapshot_objects")
+        with self.assertRaisesRegex(ValueError, "versions missing"):
+            verify_source_database(self.db, self.sha)
+
     def test_staging_retention_removes_only_unreferenced_generation(self):
         fake = FakeS3()
         prefix = "history/staging"

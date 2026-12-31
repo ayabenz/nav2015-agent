@@ -1,3 +1,36 @@
+## 2026-12-31 — Optimasi kapasitas SQLite History pada Railway staging
+
+**Selesai dan diuji khusus staging**, belum delta-only. Akar pemborosan:
+`private_store.publish()` selalu menambahkan file SQLite immutable lengkap
+tanpa mekanisme menghapus replika recovery lama. Source historis tetap berada
+dalam SQLite terbaru melalui tabel snapshot, source hashes dan mapping object.
+
+Perbaikan: `plan_generation_retention()` (dry-run) dan `prune_generations()`
+dengan retensi dasar dua generation, perlindungan manifest `active.json`
+dan `checkpoint.json` beserta `previous_database_key`, listing berpaginasi,
+fail-closed ketika ref tidak ada/berubah, opt-in `NAV_HISTORY_PRUNE_ENABLED=1`,
+dan pembatasan namespace `history/staging`. Verifikasi SQLite juga
+menolak snapshot dengan mapping/object source yang hilang.
+
+[Workflow staging #52987034820](https://github.com/ayabenz/nav2015-agent/actions/runs/52987034820)
+SUCCESS: focused tests, SHA/readback, empat tool MCP stdio dan dry-run;
+potensi pembersihan 558.112.768 byte.
+[Workflow cleanup #52987419765](https://github.com/ayabenz/nav2015-agent/actions/runs/52987419765)
+**SUCCESS**: seluruh pengujian/integrasi source MCP dan S3, lalu menghapus
+**3 SQLite generation tak terpakai (753.369.088 byte / 718,5 MiB)**.
+Dari 1.143.881.728 byte ke **390.512.640 byte** di namespace history staging.
+Setelah cleanup, dry-run menghasilkan `delete_keys=[]` dengan dua generation
+yang masih dirujuk/ditahan; primary `history/`, current NAV evidence dan
+production tidak disentuh. ZIP tidak diunggah ke bucket history oleh pipeline ini.
+
+Ini **bounded full-generation retention**, **belum content-addressed delta-only
+publishing**: upload satu SQLite lengkap saat update masih terjadi, tetapi
+replika lama yang tidak dirujuk tidak lagi bertumbuh tanpa batas di namespace
+staging. Belum terverifikasi pada update ZIP asli pasca-baseline atau deployed
+Railway MCP HTTP. Full acceptance P0–P21 tetap **PARTIAL / NOT ACCEPTED**.
+
+---
+
 # NAV Source History P0–P21 — checkpoint terverifikasi 31 Desember 2026
 
 **Status keseluruhan: PARTIAL / NOT ACCEPTED.** Technical source-history staging

@@ -115,6 +115,10 @@ jobs:
           assert sha("output/nav_source_history.sqlite")==sha("output/history-staging-restored.sqlite")
           print("STAGING_PRIVATE_HISTORY_READBACK_VERIFIED")
           PY
+      - name: Call all temporal tools through real MCP stdio against restored private history
+        run: |
+          python -m pip install --disable-pip-version-check -q -e '.[mcp]'
+          python scripts/workflows/verify_nav_history_mcp_stdio.py output/history-staging-restored.sqlite
       - name: Cleanup private temporary credentials
         if: always()
         run: rm -f "$RUNNER_TEMP/nav-history-staging-credentials.json"

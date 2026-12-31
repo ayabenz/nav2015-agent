@@ -191,7 +191,9 @@ def init_db(db: sqlite3.Connection):
     total = db.execute("SELECT COUNT(*) FROM object_versions").fetchone()[0]
     if current != total:
         db.execute("DELETE FROM history_fts_sources")
-        db.execute("DELETE FROM history_source_fts")
+        db.execute(
+            "INSERT INTO history_source_fts(history_source_fts) VALUES('delete-all')"
+        )
         for object_type, object_id, source_sha, original in db.execute(
             "SELECT object_type,object_id,source_sha256,source_data FROM object_versions"
         ):

@@ -3129,6 +3129,29 @@
       "production_promotion": false,
       "staging_deployment_changed": false,
       "report": "reports/datascrip/aq/P0_P6_REAL_SOURCE_EVIDENCE_NONREGRESSION_20261231.md"
+    },
+    "independent_answer_v3": {
+      "run": 52917928687,
+      "status": "VERIFIED_SYNTHETIC_NOT_REAL_NAV",
+      "candidate_commit": "2990a06923bcfbbf8ef5d698cca21fce32f8d04b",
+      "sealed_source_commit": "df9b8793e4d4a03d136de7f85edfe50a485abec6",
+      "baseline_staging_commit": "c3785a7d1acce6b676da0efcd4823f17c3ebbca6",
+      "candidate_fully_correct": "12/12",
+      "candidate_correct_facts": "72/72",
+      "baseline_fully_correct": "12/12",
+      "baseline_correct_facts": "72/72",
+      "questions": 12,
+      "domains": 8,
+      "correctness_delta": 0,
+      "model": "gemini-3.5-flash-lite",
+      "real_mcp_stdio": true,
+      "source_sent_to_gemini": "SYNTHETIC_ONLY",
+      "human_independent_gold": false,
+      "real_datascrip_reviewed_gold": 0,
+      "real_datascrip_semantic_answer_accuracy": "NOT_MEASURED",
+      "cohort_now_contaminated": true,
+      "staging_deployed": false,
+      "report": "reports/datascrip/aq/INDEPENDENT_ANSWER_TEST_V3_20261231.md"
     }
   }
 }

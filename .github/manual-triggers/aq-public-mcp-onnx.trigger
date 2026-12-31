@@ -1,8 +1,8 @@
-request: build-ghcr-public-app-only-onnx
-scope: P0-P6 latest code and P9-P11 retained, public MCP without source or SQLite
-baseline-focused-run: 52875835285
-baseline-gemini-run: 52876057327
-private-evidence: unchanged Railway staging volume and bucket
-require: source-free tests, model parity, 512MiB runtime, immutable digest, no automatic deployment
+request: build-source-free-public-onnx-staging
+scope: generic source-backed causal claim verification and optional MCP source_claims with complete prior P0-P11 behavior
+focused-mcp-run: 52888723956
+synthetic-holdout-run: 52887748486
+require: strict proprietary source/SQLite exclusion; 512MiB encoder test; fail-closed private evidence; immutable digest
+production: unchanged
 requested-at: 2026-12-31
-sequence: 4
+sequence: 5

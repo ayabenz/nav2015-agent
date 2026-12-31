@@ -99,6 +99,26 @@ def evaluate_independent_explanations(
     questions = len(question_ids)
     eligible = cohort == "untouched_holdout" and questions >= min_questions
     unsupported = totals["unsupported"]
+    # A question is correctly explained only when *all* its independent
+    # obligations pass. Obligation accuracy alone can conceal a fatally
+    # incomplete multi-hop explanation.
+    per_question = {}
+    for qid in question_ids:
+        judgments = [review_map[key] for key in expected if key[0] == qid]
+        per_question[qid] = {
+            "obligations": len(judgments),
+            "fully_correct": all(v in {"correct", "appropriate_abstention"}
+                                 for v in judgments),
+            "has_unsupported": "unsupported" in judgments,
+            "has_missing": "missing" in judgments,
+        }
+    fully_correct_questions = sum(
+        row["fully_correct"] for row in per_question.values())
+    abstention_keys = [key for key, kind in expected.items()
+                       if kind == "abstention"]
+    abstention_correct = sum(
+        review_map[key] == "appropriate_abstention"
+        for key in abstention_keys)
     # This is obligation accuracy, not automatically end-to-end business
     # semantic correctness. Full AQ acceptance needs more evidence.
     return {
@@ -110,6 +130,14 @@ def evaluate_independent_explanations(
         "reviewer_judgments_independent": True,
         "obligation_count": len(expected),
         "obligation_accuracy": accurate / len(expected),
+        "fully_correct_question_count": fully_correct_questions,
+        "fully_correct_question_rate": fully_correct_questions / questions,
+        "question_level_accuracy_source": "independent_judgments_all_obligations",
+        "abstention_obligation_count": len(abstention_keys),
+        "abstention_accuracy": (
+            abstention_correct / len(abstention_keys)
+            if abstention_keys else None),
+        "unsupported_claim_rate": unsupported / len(expected),
         "unsupported_claim_count": unsupported,
         "missing_obligation_count": totals["missing"],
         "per_kind": per_kind,

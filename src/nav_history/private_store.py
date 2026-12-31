@@ -60,9 +60,11 @@ def history_prefix() -> str:
         raise ValueError("Invalid private history namespace")
     return prefix
 
-def active_manifest(s3, bucket: str) -> dict | None:
+def active_manifest(s3, bucket: str, name: str = 'active') -> dict | None:
+    if name not in {'active', 'checkpoint'}:
+        raise ValueError('Invalid history manifest kind')
     try:
-        value = s3.get_object(Bucket=bucket, Key=f"{history_prefix()}/active.json")["Body"].read(MANIFEST_BYTES + 1)
+        value = s3.get_object(Bucket=bucket, Key=f"{history_prefix()}/{name}.json")["Body"].read(MANIFEST_BYTES + 1)
     except Exception as exc:
         if (getattr(exc, "response", {}).get("Error", {}).get("Code")
                 in {"NoSuchKey", "404", "NotFound"}
@@ -70,7 +72,7 @@ def active_manifest(s3, bucket: str) -> dict | None:
             return None
         raise
     if len(value) > MANIFEST_BYTES:
-        raise ValueError("Active NAV history manifest exceeds safety bound")
+        raise ValueError("NAV history manifest exceeds safety bound")
     manifest = json.loads(value)
     if not isinstance(manifest, dict):
         raise ValueError("Invalid NAV history manifest type")
@@ -156,12 +158,13 @@ def verify_current_source_generation(s3, bucket: str, expected_source_sha: str):
 
 
 def publish(db_path: Path, expected_commit: str) -> dict:
+    """Stage every verified snapshot privately; promote only after current source matches."""
     manifest = verify_source_database(db_path, expected_commit)
     s3, bucket = client_and_bucket()
-    if os.environ.get("NAV_HISTORY_REQUIRE_CURRENT_SOURCE") == "1":
-        verify_current_source_generation(s3, bucket, manifest["source_zip_sha256"])
-    previous = active_manifest(s3, bucket)
-    _check_active_ancestor(db_path, manifest, previous)
+    previous_active = active_manifest(s3, bucket)
+    previous_checkpoint = active_manifest(s3, bucket, "checkpoint")
+    for prior in (previous_active, previous_checkpoint):
+        _check_active_ancestor(db_path, manifest, prior)
     key = f"{history_prefix()}/generations/{expected_commit}/{manifest['database_sha256']}.sqlite"
     if hasattr(s3, "upload_file"):
         s3.upload_file(str(db_path), bucket, key,
@@ -170,7 +173,6 @@ def publish(db_path: Path, expected_commit: str) -> dict:
         with db_path.open("rb") as body:
             s3.put_object(Bucket=bucket, Key=key, Body=body,
                           Metadata={"sha256": manifest["database_sha256"]})
-    # Verify the remote bytes with bounded streaming, not a mutable ETag.
     temporary = _receive(s3, bucket, key, db_path.parent,
                          manifest["database_sha256"], manifest["database_size"])
     try:
@@ -178,10 +180,24 @@ def publish(db_path: Path, expected_commit: str) -> dict:
     finally:
         temporary.unlink(missing_ok=True)
     manifest["database_key"] = key
-    if previous:
-        manifest["previous_source_commit"] = previous.get("source_commit")
-        manifest["previous_database_key"] = previous.get("database_key")
-    # Publish only after immutable data, ancestry and remote SHA are confirmed.
+    if previous_active:
+        manifest["previous_source_commit"] = previous_active.get("source_commit")
+        manifest["previous_database_key"] = previous_active.get("database_key")
+    # The checkpoint is independent from the MCP active history pointer.
+    # Preserve a verified new snapshot even when current source generation
+    # cannot yet be promoted, allowing resume without full ZIP replay.
+    s3.put_object(
+        Bucket=bucket, Key=f"{history_prefix()}/checkpoint.json",
+        Body=json.dumps({**manifest, "activation_status": "checkpointed"}, sort_keys=True).encode("utf-8"),
+        ContentType="application/json",
+    )
+    if os.environ.get("NAV_HISTORY_REQUIRE_CURRENT_SOURCE") == "1":
+        try:
+            verify_current_source_generation(s3, bucket, manifest["source_zip_sha256"])
+        except ValueError:
+            manifest["activation_status"] = "pending_full_evidence"
+            return manifest
+    manifest["activation_status"] = "active"
     s3.put_object(Bucket=bucket, Key=f"{history_prefix()}/active.json",
                   Body=json.dumps(manifest, sort_keys=True).encode("utf-8"),
                   ContentType="application/json")
@@ -189,7 +205,7 @@ def publish(db_path: Path, expected_commit: str) -> dict:
 
 def restore(destination: Path) -> dict | None:
     s3, bucket = client_and_bucket()
-    manifest = active_manifest(s3, bucket)
+    manifest = active_manifest(s3, bucket, "checkpoint") or active_manifest(s3, bucket)
     if manifest is None:
         return None
     key = manifest.get("database_key")
@@ -221,8 +237,10 @@ def main() -> None:
         if not args.commit:
             p.error("--commit is required for publish")
         result = publish(args.database, args.commit)
-    print(json.dumps({"status": "success", "manifest": result},
-                     ensure_ascii=True, sort_keys=True))
+    print(json.dumps({"status": "success" if not result or result.get("activation_status") != "pending_full_evidence" else "pending",
+                      "manifest": result}, ensure_ascii=True, sort_keys=True))
+    if args.operation == "publish" and result.get("activation_status") == "pending_full_evidence":
+        raise SystemExit(3)
 
 if __name__ == "__main__":
     main()

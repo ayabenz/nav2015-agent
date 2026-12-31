@@ -1,5 +1,3 @@
-request: verify removal of obsolete source filename references
-source-ref: datascrip
+request: focused procedure-field structural diff and real NAV baseline integration
 baseline-commit: 9eadb760223298fd619a389d4ef7b165328026da
-scope: focused regression and baseline index
-sequence: 7
+sequence: 8

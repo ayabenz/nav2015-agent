@@ -17,7 +17,7 @@ def archive(source):
 
 def source(obj_id, date="01/01/26", expression="ERROR('No');"):
     return (f"OBJECT Codeunit {obj_id} Unit {obj_id}\n{{\n"
-            f"OBJECT-PROPERTIES\n{{ Date={date}; Time=12:00:00; Modified=Yes; }}\n"
+            f"OBJECT-PROPERTIES\n{{\n Date={date};\n Time=12:00:00;\n Modified=Yes;\n Version List=TEST;\n}}\n"
             f"CODE\n{{\n PROCEDURE Run();\n BEGIN\n {expression}\n END;\n}}\n}}\n")
 
 

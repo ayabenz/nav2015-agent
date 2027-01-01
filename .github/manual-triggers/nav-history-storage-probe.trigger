@@ -114,3 +114,8 @@ request: P9/P10/P11 final combined actual symbol producer and unchanged independ
 scope: test_nav_p9_symbol_producer.py, test_nav_p9_original_comment_injection.py, test_nav_universal_pipeline.py, test_nav_p12_incremental_e2e.py, test_nav_p11_stage_builder.py, test_nav_incremental_workflow_contract.py, test_knowledge_generation.py, test_nav_test_batch_selector.py, original private storage
 model_spend: no Gemini or Vertex
 sequence: p9-p11-combined-final-20270101-01
+
+request: final combined P9 symbol producer and P10/P11 source-bound staged generation after correcting workflow PYTHONPATH
+scope: explicit P9/P10/P11 source, producer, generation and lifecycle test scripts only
+paid_ai: disabled
+sequence: p9p11-combined-final-envfix-20270101-02

@@ -1,5 +1,6 @@
 """Focused immutable private object-store publishing and recovery tests."""
 import io
+import hashlib
 import json
 import sqlite3
 import tempfile
@@ -20,8 +21,12 @@ class NoSuchKey(Exception):
 class FakeS3:
     exceptions = type("Exceptions", (), {"NoSuchKey": NoSuchKey})
 
-    def __init__(self):
+    def __init__(self, current_source_sha=None):
         self.objects = {}
+        if current_source_sha is not None:
+            self.objects[("private", "nav2015/active.json")] = json.dumps({
+                "status": "VERIFIED", "source_sha256": current_source_sha,
+            }).encode("utf-8")
         self.corrupt_download = False
 
     def put_object(self, *, Bucket, Key, Body, **kwargs):
@@ -81,6 +86,7 @@ CODE
         ingest_snapshot(conn, self.sha, None, "gitblob", archive.getvalue(),
                         "2026-01-01", "export", "baseline")
         conn.close()
+        self.zip_sha256 = hashlib.sha256(archive.getvalue()).hexdigest()
 
     def test_manifest_verification_rejects_missing_historical_source(self):
         from src.nav_history.private_store import verify_source_database
@@ -97,7 +103,7 @@ CODE
             verify_source_database(self.db, self.sha)
 
     def test_staging_retention_removes_only_unreferenced_generation(self):
-        fake = FakeS3()
+        fake = FakeS3(self.zip_sha256)
         prefix = "history/staging"
         keys = [
             f"{prefix}/generations/{commit * 40}/{digest * 64}.sqlite"
@@ -130,7 +136,7 @@ CODE
                 self.assertEqual(prune_generations(keep=2)["delete_keys"], [])
 
     def test_retention_fails_closed_for_primary_or_missing_manifests(self):
-        fake = FakeS3()
+        fake = FakeS3(self.zip_sha256)
         with mock.patch("src.nav_history.private_store.client_and_bucket",
                         return_value=(fake, "private")):
             with mock.patch.dict("os.environ", {"NAV_HISTORY_S3_PREFIX": "history",
@@ -142,7 +148,7 @@ CODE
                     prune_generations(2, execute=True)
 
     def test_retention_does_not_accept_staging_prefix_lookalikes(self):
-        fake = FakeS3()
+        fake = FakeS3(self.zip_sha256)
         prefix = "history/staging-other"
         key = f"{prefix}/generations/{'a' * 40}/{'1' * 64}.sqlite"
         fake.objects[("private", key)] = b"sqlite"
@@ -159,7 +165,7 @@ CODE
         self.assertIn(("private", key), fake.objects)
 
     def test_retention_requires_explicit_apply_and_preserves_all_when_disabled(self):
-        fake = FakeS3()
+        fake = FakeS3(self.zip_sha256)
         prefix = "history/staging"
         for name in ("active", "checkpoint"):
             fake.objects[("private", f"{prefix}/{name}.json")] = json.dumps({
@@ -213,7 +219,7 @@ CODE
                              "expected-private-bucket")
 
     def test_staging_namespace_cannot_change_primary_history_pointer(self):
-        fake = FakeS3()
+        fake = FakeS3(self.zip_sha256)
         with mock.patch("src.nav_history.private_store.client_and_bucket",
                         return_value=(fake, "private")):
             with mock.patch.dict(__import__("os").environ,
@@ -259,7 +265,7 @@ CODE
                 self.assertIn(("private", "history/active.json"), fake.objects)
 
     def test_repeated_publish_reuses_existing_verified_generation(self):
-        fake = FakeS3()
+        fake = FakeS3(self.zip_sha256)
         with mock.patch("src.nav_history.private_store.client_and_bucket",
                         return_value=(fake, "private")):
             first = publish(self.db, self.sha)
@@ -276,7 +282,7 @@ CODE
                 self.assertEqual(generation_writes, [])
 
     def test_repeated_publish_rejects_corrupted_remote_generation(self):
-        fake = FakeS3()
+        fake = FakeS3(self.zip_sha256)
         with mock.patch("src.nav_history.private_store.client_and_bucket",
                         return_value=(fake, "private")):
             publish(self.db, self.sha)
@@ -285,7 +291,7 @@ CODE
                 publish(self.db, self.sha)
 
     def test_publish_then_restore_verified_immutable_generation(self):
-        fake = FakeS3()
+        fake = FakeS3(self.zip_sha256)
         with mock.patch("src.nav_history.private_store.client_and_bucket",
                         return_value=(fake, "private")):
             manifest = publish(self.db, self.sha)
@@ -298,7 +304,7 @@ CODE
             self.assertIn(("private", "history/active.json"), fake.objects)
 
     def test_checksum_mismatch_does_not_activate_new_generation(self):
-        fake = FakeS3()
+        fake = FakeS3(self.zip_sha256)
         fake.corrupt_download = True
         with mock.patch("src.nav_history.private_store.client_and_bucket",
                         return_value=(fake, "private")):
@@ -307,7 +313,7 @@ CODE
         self.assertNotIn(("private", "history/active.json"), fake.objects)
 
     def test_publish_rejects_non_descendant_checkpoint(self):
-        fake = FakeS3()
+        fake = FakeS3(self.zip_sha256)
         with mock.patch("src.nav_history.private_store.client_and_bucket",
                         return_value=(fake, "private")):
             publish(self.db, self.sha)
@@ -325,7 +331,7 @@ CODE
             )
 
     def test_corrupt_restore_preserves_existing_database(self):
-        fake = FakeS3()
+        fake = FakeS3(self.zip_sha256)
         destination = Path(self.temp.name) / "restored.sqlite"
         destination.write_bytes(b"existing generation")
         with mock.patch("src.nav_history.private_store.client_and_bucket",

@@ -38,10 +38,32 @@ def verify_staging_config(config_path: Path) -> dict:
     after_graph = path(config["current_graph"]) if config.get("current_graph") else None
     impact = json.loads(impact_path.read_text(encoding="utf-8"))
     verify_impact_manifest(impact, history_db, before_graph, after_graph)
-    if not isinstance(config.get("stage_receipts"), dict):
-        raise ValueError("Missing staged producer receipts")
-    stages = {stage: json.loads(path(filename).read_text(encoding="utf-8"))
-              for stage, filename in config["stage_receipts"].items()}
+    receipt_files = config.get("stage_receipts")
+    stage_configs = config.get("stage_reconcile_configs")
+    if stage_configs is not None:
+        # P9 producer adapter is the sole path for deriving receipts from
+        # old/new SHA-pinned object artifacts. Never trust an ad-hoc merge.
+        from reconcile_nav_stage_units import produce
+        expected = {"extended_validation", "global_analysis",
+                    "hardened_stage_knowledge"}
+        if (not isinstance(stage_configs, dict)
+                or set(stage_configs) != expected
+                or receipt_files is not None):
+            raise ValueError("Incomplete or conflicting P9 source producer configs")
+        produced = {}
+        for stage in sorted(expected):
+            destination = root / ".nav-staging-generated-receipts" / (stage + ".json")
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            staged = produce(path(stage_configs[stage]), destination)
+            if staged["stage"] != stage:
+                raise ValueError("Stage identity mismatch in P9 producer output")
+            produced[stage] = staged
+        stages = produced
+    else:
+        if not isinstance(receipt_files, dict):
+            raise ValueError("Missing staged producer receipts")
+        stages = {stage: json.loads(path(filename).read_text(encoding="utf-8"))
+                  for stage, filename in receipt_files.items()}
     evidence = config.get("evidence_artifacts")
     roles = config.get("required_evidence_roles")
     if not isinstance(evidence, dict) or not isinstance(roles, list):

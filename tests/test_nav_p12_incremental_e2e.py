@@ -167,8 +167,11 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
         bundled = package_current_generation(
             candidate, evidence, stages, self.root, complete_store,
             "current-nav-source.zip", semantic_manifest.name,
+            "native/catalog.sqlite",
         )
         self.assertFalse(bundled["activation_authorized"])
+        self.assertTrue(bundled["native_candidate_inventory_verified"])
+        self.assertEqual(bundled["native_candidate_count"], 2)
         self.assertEqual(bundled["unit_artifact_count"],
                          3 * len(plan["current_object_sha256"]))
         folder, manifest = complete_store.validate(bundled["generation"])
@@ -178,10 +181,14 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
         self.assertTrue((folder / "evidence/semantic_index.sqlite").is_file())
         self.assertTrue((folder / "evidence/dependency_graph.sqlite").is_file())
         self.assertTrue((folder / "evidence/symbol_index.sqlite").is_file())
+        self.assertTrue((folder / "native/catalog.sqlite").is_file())
+        self.assertTrue((folder / "native/candidates/1.sqlite").is_file())
+        self.assertTrue((folder / "native/candidates/2.sqlite").is_file())
         self.assertIsNone(complete_store.state()["active"])
         replay = package_current_generation(
             candidate, evidence, stages, self.root, complete_store,
             "current-nav-source.zip", semantic_manifest.name,
+            "native/catalog.sqlite",
         )
         self.assertEqual(replay["generation"], bundled["generation"])
         # An independently rehashed but missing stage byte cannot be used to
@@ -195,6 +202,40 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
                 complete_store, "current-nav-source.zip", semantic_manifest.name,
             )
         original.write_bytes(saved)
+        # The real Native engine consists of a global catalog plus separate
+        # original-source candidate SQLite and structural evidence files.
+        native_root = self.root / "native"
+        (native_root / "candidates").mkdir(parents=True)
+        (native_root / "structural").mkdir()
+        native_catalog = native_root / "catalog.sqlite"
+        with sqlite3.connect(native_catalog) as db:
+            db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT)")
+            db.executemany("INSERT INTO metadata VALUES (?,?)", [
+                ("schema_version", "1"), ("candidate_count", "2"),
+                ("inventory_count", "2"),
+                ("source_sha", json.dumps(plan["after_snapshot"])),
+            ])
+            db.execute("CREATE TABLE candidates("
+                       "candidate_id TEXT PRIMARY KEY,source_sha TEXT,"
+                       "detail_path TEXT,detail_sha256 TEXT,detail_bytes INTEGER,"
+                       "extra_path TEXT,extra_sha256 TEXT,status TEXT)")
+            for number in (1, 2):
+                name = "native/candidates/" + str(number) + ".sqlite"
+                file = self.root / name
+                with sqlite3.connect(file) as candidate_db:
+                    candidate_db.execute("CREATE TABLE evidence(id INTEGER,source TEXT)")
+                    candidate_db.execute("INSERT INTO evidence VALUES (?,?)",
+                                         (number, plan["after_snapshot"]))
+                structural = self.root / "native/structural" / (str(number) + ".json")
+                structural.write_text(json.dumps({"unit": number}))
+                db.execute("INSERT INTO candidates VALUES(?,?,?,?,?,?,?,?)", (
+                    "Object " + str(number), plan["after_snapshot"], name,
+                    hashlib.sha256(file.read_bytes()).hexdigest(),
+                    file.stat().st_size,
+                    str(structural.relative_to(self.root)),
+                    hashlib.sha256(structural.read_bytes()).hexdigest(),
+                    "generated",
+                ))
         # P9 producer is now materialized as real immutable bytes, not merely
         # a candidate list, and must attach to the *same* P11 current snapshot.
         p9_old = {"codeunit1": self.receipt("hardened_stage_knowledge", "codeunit1")}
@@ -290,6 +331,7 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
             "verify_runtime_sqlite_integrity": True,
             "semantic_manifest_path": semantic_manifest.name,
             "source_zip_path": "current-nav-source.zip",
+            "native_candidate_catalog": "native/catalog.sqlite",
             "isolated_current_store": "staging-complete-current",
         }))
         self.assertEqual(

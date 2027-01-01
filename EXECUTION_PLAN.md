@@ -1,3 +1,13 @@
+## 2027-01-01 — P10/P11 latest acceptance audit after real original-source semantic producer
+
+- P11 **new capability**: original NAV text SHA/identity-based per-unit vector reuse, including zero-recompute when independently re-extracted original encoder text matches after non-executable source edit. New `build_nav_incremental_semantic.py` materializes complete FTS/vector generation and uses the existing `verify_prebuilt_semantic` consumer. Original-source synthetic orchestrator `verify_nav_p11_original_semantic_delta.py` added; no hardcoded NAV object or paid model API.
+- Focused [#53123716834](https://github.com/ayabenz/nav2015-agent/actions/runs/53123716834) **SUCCESS** 39 selected pytest; [#53124172321](https://github.com/ayabenz/nav2015-agent/actions/runs/53124172321) **SUCCESS** plus strict P11 physical SQLite/semantic manifest gating. Previous 27 actual NAV test modules P10 static coverage: **0 eligible to skip**, so P10 broad source-driven incremental optimization NOT ACCEPTED.
+- Live previous semantic index independently downloaded from GitHub artifact `18194252805`: original SHA d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86; **39,788** original units, **63,072** vectors over **39,788** distinct units; zero wrong 384-dimensional embedding blobs; both physical SQLite integrity `ok`; both SHA equal manifest. This is only previous baseline, not new ZIP.
+- Original source S3 read-only workflow [#53124438709](https://github.com/ayabenz/nav2015-agent/actions/runs/53124438709) FAILED at Railway CLI: `Invalid RAILWAY_TOKEN` for configured GitHub `RAILWAY_STAGING_TOKEN`. It did NOT execute original-source P11 generation or change active pointer. Connected Railway OAuth confirms existing staging private bucket and authenticated existing MCP, but does not provide secret values to GitHub Actions. Cannot claim remotely verified source-updated generation.
+- No full Hardened rebuild, production/branch datascrip mutation, Vertex/Gemini paid tests, or unsafe source-history duplication. **P10 PARTIAL / NOT ACCEPTED; P11 PARTIAL / NOT ACCEPTED**. P11 actual new source across native/semantic/depgraph/symbol roles and authenticated remote staging remains unverified; independent original NAV test coverage also incomplete. Detail: `reports/datascrip/history/NAV_P10_P11_ACCEPTANCE_AUDIT_20270101.md`.
+
+---
+
 ## 2027-01-01 — P10/P11 acceptance audit: independently verified staging baseline, current-generation acceptance still OPEN
 
 [Report](reports/datascrip/history/NAV_P10_P11_ACCEPTANCE_AUDIT_20270101.md).

@@ -122,11 +122,6 @@ def main():
         generation=stage_repository(store,a.repository,
                                     incremental_attestation=candidate)
         folder,manifest=store.validate(generation)
-        if candidate is not None:
-            staged=manifest['snapshot'].get('incremental_current_evidence_candidate')
-            if not isinstance(staged,dict) or staged.get('candidate_sha256')!=candidate['candidate_sha256']:
-                raise ValueError('P11 staged generation lacks source-backed incremental candidate')
-            receipt['incremental_staged_generation_sha256']=candidate['candidate_sha256']
         receipt.update(verify_local_generation(folder))
         if candidate is not None:
             provenance = manifest["snapshot"].get("incremental_current_evidence_candidate")
@@ -134,6 +129,19 @@ def main():
                     or provenance.get("candidate_sha256") != candidate["candidate_sha256"]
                     or provenance.get("activation_authorized") is not False):
                 raise ValueError("Staged generation dropped the verified incremental provenance")
+            # A verified file outside the staged generation is not evidence
+            # that MCP can actually read it. Every required role must match
+            # the immutable generation payload, not merely a sibling on disk.
+            staged_digests = set(manifest["files"].values())
+            missing_roles = sorted(
+                role for role, sha in candidate["evidence"].items()
+                if sha not in staged_digests
+            )
+            if missing_roles:
+                raise ValueError(
+                    "P11 complete evidence not materialized in staged generation: "
+                    + ", ".join(missing_roles)
+                )
             receipt["incremental_staged_generation_sha256"] = candidate["candidate_sha256"]
         receipt['generation_path']=str(folder.resolve())
     finally:

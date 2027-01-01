@@ -35,7 +35,7 @@ def verify_native_candidate_catalog(catalog: Path, evidence_root: Path,
     root = Path(evidence_root).resolve(strict=True)
     catalog = Path(catalog).resolve(strict=True)
     catalog.relative_to(root)
-    if catalog.read_bytes()[:16] != b"SQLite format 3\x00":
+    if catalog.open("rb").read(16) != b"SQLite format 3\x00":
         raise ValueError("Native catalog is not SQLite")
     inventory = []
     used = set()
@@ -47,7 +47,7 @@ def verify_native_candidate_catalog(catalog: Path, evidence_root: Path,
             "SELECT candidate_id,source_sha,detail_path,detail_sha256,"
             "detail_bytes,extra_path,extra_sha256,status FROM candidates"
         ).fetchall()
-        if (meta.get("schema_version") != "1"
+        if (meta.get("schema_version") not in (1, "1")
                 or not isinstance(meta.get("candidate_count"), int)
                 or meta.get("inventory_count") != meta["candidate_count"]
                 or len(rows) != meta["candidate_count"]

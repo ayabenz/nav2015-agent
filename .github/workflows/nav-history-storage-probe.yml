@@ -32,6 +32,8 @@ jobs:
         run: |
           if grep -qx 'scope=p11_store_isolation' .github/manual-triggers/nav-history-storage-probe.trigger; then
             echo 'mode=p11_store_isolation' >> "$GITHUB_OUTPUT"
+          elif grep -qx 'scope=history_mcp_new_regressions' .github/manual-triggers/nav-history-storage-probe.trigger; then
+            echo 'mode=history_mcp_new_regressions' >> "$GITHUB_OUTPUT"
           elif grep -qx 'scope=history_mcp_contract_only' .github/manual-triggers/nav-history-storage-probe.trigger; then
             echo 'mode=history_mcp_contract_only' >> "$GITHUB_OUTPUT"
           elif grep -qx 'scope=history_mcp_p1_p4' .github/manual-triggers/nav-history-storage-probe.trigger; then
@@ -41,6 +43,15 @@ jobs:
           else
             echo 'mode=normal' >> "$GITHUB_OUTPUT"
           fi
+      - name: Verify only new cross-domain history comparison regressions
+        if: steps.scope.outputs.mode == 'history_mcp_new_regressions'
+        env:
+          PYTHONPATH: src:.
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7'
+          python -m unittest discover -s tests -p test_nav_history_mcp_compare.py -k 'test_table_field_added' -v
+          python -m unittest discover -s tests -p test_nav_history_mcp_compare.py -k 'test_comment_change' -v
       - name: Verify existing MCP transport contract after registering history comparison
         if: steps.scope.outputs.mode == 'history_mcp_contract_only'
         env:

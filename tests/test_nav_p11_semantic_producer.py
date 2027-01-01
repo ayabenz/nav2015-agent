@@ -20,7 +20,7 @@ PRODUCER_SHA = "e" * 40
 def codeunit(oid, number):
     return (
         f"OBJECT Codeunit {oid} Universal Posting\n"
-        "{\n CODE\n {\n PROCEDURE ValidateQuantity();\n BEGIN\n"
+        "{\n CODE\n {\n PROCEDURE ValidateQuantity()\n BEGIN\n"
         f' IF Rec."Qty" <> 0 THEN Rec.VALIDATE("Qty",{number});\n'
         " END;\n }\n}\n"
     )
@@ -50,7 +50,8 @@ def prepare(root: Path, values: tuple[int, ...]):
 def previous_generation(root: Path):
     archive = root / "data/input/datascrip/datascrip.zip"
     body = root / "data/search/datascrip/source_body.db"
-    build_source_body_index(archive, body)
+    source_receipt = build_source_body_index(archive, body)
+    assert source_receipt["unit_count"] > 0, "Original NAV fixture contains no parsed procedures"
     semantic = body.with_name("source_semantic.db")
     encoder = Encoder()
     output = build_semantic_index(

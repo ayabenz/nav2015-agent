@@ -40,3 +40,7 @@ request: final original NAV history staging impact change with strict graph inva
 scope: explicit unit history tests, unchanged ZIP re-use, MCP four tools, private S3 integrity
 paid_ai: disabled, no full Hardened, no production
 sequence: final-p0p6-original-20270101-02
+
+request: P12 single synthetic procedure revision using original 4696-object ZIP and existing SQLite history clone; verify one changed object and zero Railway synthetic publication
+scope: P12 synthetic integration; private staging original source SHA+MCP 4 tools; no paid model; no hardened rebuild
+sequence: p12-original-source-delta-20270101-01

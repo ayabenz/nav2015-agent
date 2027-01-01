@@ -5,8 +5,10 @@ import tempfile
 import unittest
 import zipfile
 from pathlib import Path
+from unittest import mock
 
 from nav_ai.analysis.search import build_index
+from nav_ai.analysis import search
 from scripts.workflows.build_knowledge_generation import refresh_search
 
 
@@ -87,6 +89,36 @@ class IncrementalSymbolProducerTests(unittest.TestCase):
             self.assertEqual(db.execute(
                 "PRAGMA integrity_check"
             ).fetchone()[0], "ok")
+
+    def test_initial_index_seeds_receipts_in_one_parse_and_delta_parses_only_changed(self):
+        zip_source(self.zip, {
+            5: "MESSAGE('first');",
+            6: "MESSAGE('second');",
+            7: "MESSAGE('third');",
+        })
+        original = search.parse_nav_text
+        counts = []
+
+        def counted(*args, **kwargs):
+            counts.append(args[0])
+            return original(*args, **kwargs)
+
+        # The same producer wrapper code is used in both runs, so analyzer
+        # identity remains constant while invocation count is independently
+        # measured. No object-specific caching rules are introduced.
+        with mock.patch.object(search, "parse_nav_text", counted):
+            refresh_search(self.root)
+            self.assertEqual(len(counts), 3)
+            counts.clear()
+            zip_source(self.zip, {
+                5: "MESSAGE('first');",
+                6: "MESSAGE('updated');",
+                7: "MESSAGE('third');",
+            })
+            delta = refresh_search(self.root)
+            self.assertEqual(delta["action"], "incremental")
+            self.assertEqual(delta["changed"], 1)
+            self.assertEqual(len(counts), 1)
 
     def test_untrusted_existing_database_forces_full_rebuild(self):
         zip_source(self.zip, {11: "MESSAGE('before');"})

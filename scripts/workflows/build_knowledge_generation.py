@@ -103,6 +103,8 @@ def main():
                    help='Opt-in complete source/graph/stage evidence receipt; staging only')
     a=p.parse_args();start=time.monotonic()
     receipt={'status':'failed','runtime_verified':False}
+    candidate=None
+    generation=None
     try:
         if a.incremental_gate_config is not None:
             from verify_nav_incremental_generation import verify_staging_config
@@ -117,8 +119,14 @@ def main():
         if a.reconcile:receipt['reconciliation']=reconcile(a.repository)
         receipt['search_index']=refresh_search(a.repository)
         store=GenerationStore(a.store)
-        generation=stage_repository(store,a.repository)
-        folder,_=store.validate(generation)
+        generation=stage_repository(store,a.repository,
+                                    incremental_attestation=candidate)
+        folder,manifest=store.validate(generation)
+        if candidate is not None:
+            staged=manifest['snapshot'].get('incremental_current_evidence_candidate')
+            if not isinstance(staged,dict) or staged.get('candidate_sha256')!=candidate['candidate_sha256']:
+                raise ValueError('P11 staged generation lacks source-backed incremental candidate')
+            receipt['incremental_staged_generation_sha256']=candidate['candidate_sha256']
         receipt.update(verify_local_generation(folder))
         receipt['generation_path']=str(folder.resolve())
     finally:

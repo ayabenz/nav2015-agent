@@ -134,3 +134,8 @@ request: rerun P10 conservative sorted selection after CI #53120575680 test-expe
 scope: P10 coverage test; P11 runtime evidence and source impact regression
 paid_ai: disabled
 sequence: p10p11-scope-order-20270101-03
+
+request: P10 sparse source-independent test coverage only under isolated pytest runner, no hidden hooks; P11 mandatory real SQLite/semantic source attestation before binding P9 unit generation
+scope: tests/test_nav_p10_coverage_producer.py tests/test_nav_p11_runtime_evidence.py tests/test_nav_universal_pipeline.py tests/test_nav_p12_incremental_e2e.py tests/test_nav_incremental_workflow_contract.py and two legacy compatibility scripts
+paid_ai: disabled
+sequence: p10p11-isolated-physical-20270101-04

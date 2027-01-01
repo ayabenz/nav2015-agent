@@ -193,6 +193,16 @@ def create_server() -> MCPServer:
                                            max_symbols=max_symbols)
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def trace_nav_historical_call_impact(
+        before_commit: str, after_commit: str, object_key: str,
+        procedure_name: str, max_depth: int = 2, max_candidates: int = 40,
+    ) -> dict[str, Any]:
+        """Trace bounded source-backed possible CALL dependencies before/after two indexed NAV snapshots. Use when: Compare which upstream NAV procedures may be affected after a source procedure changes. Inputs: Two full indexed Git SHAs, canonical ObjectTypeID, C/AL procedure name, depth 1..2, per-node discovery budget 1..80. Returns: Typed receiver or same-object validated direct CALLs and transitive upstream paths, original-source SHA provenance, unresolved/truncated warnings. A CALL edge never proves execution, changed business outcome or production deployment; static reflection/WITH/dynamic dispatch may remain unknown."""
+        from nav_history.historical_call_impact import trace_historical_call_impact as trace
+        return trace(before_commit, after_commit, object_key, procedure_name,
+                     max_depth=max_depth, max_candidates=max_candidates)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def assess_nav_evidence_sufficiency(
         company: str, requirements: list[dict], observations: list[dict],
         unresolved: list[dict] | None = None, data_dir: str = "data",

@@ -110,6 +110,8 @@ class UniversalPipelineTests(unittest.TestCase):
         select = plan_verified_unit_reuse(isolated, "global_analysis", prior, artifacts)
         self.assertEqual(select["reusable_objects"], ["codeunit1"])
         self.assertEqual(select["rebuild_objects"], ["codeunit2"])
+        self.assertFalse(select["producer_skip_permitted"])
+        self.assertTrue(select["requires_global_attestation"])
 
         file.write_text('{"tampered":true}')
         reject = plan_verified_unit_reuse(isolated, "global_analysis", prior, artifacts)

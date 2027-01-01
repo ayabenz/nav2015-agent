@@ -180,13 +180,25 @@ def publish(db_path: Path, expected_commit: str) -> dict:
     for prior in (previous_active, previous_checkpoint):
         _check_active_ancestor(db_path, manifest, prior)
     key = f"{history_prefix()}/generations/{expected_commit}/{manifest['database_sha256']}.sqlite"
-    if hasattr(s3, "upload_file"):
-        s3.upload_file(str(db_path), bucket, key,
-                       ExtraArgs={"Metadata": {"sha256": manifest["database_sha256"]}})
-    else:
-        with db_path.open("rb") as body:
-            s3.put_object(Bucket=bucket, Key=key, Body=body,
-                          Metadata={"sha256": manifest["database_sha256"]})
+    # Existing immutable content hash means no new archive is needed. Verify
+    # the remote bytes before reuse; a corrupt or missing object is never
+    # silently accepted. Only a matching current manifest can authorize reuse.
+    reusable = any(
+        isinstance(prior, dict)
+        and prior.get("database_key") == key
+        and prior.get("database_sha256") == manifest["database_sha256"]
+        and prior.get("database_size") == manifest["database_size"]
+        and prior.get("source_commit") == expected_commit
+        for prior in (previous_active, previous_checkpoint)
+    )
+    if not reusable:
+        if hasattr(s3, "upload_file"):
+            s3.upload_file(str(db_path), bucket, key,
+                           ExtraArgs={"Metadata": {"sha256": manifest["database_sha256"]}})
+        else:
+            with db_path.open("rb") as body:
+                s3.put_object(Bucket=bucket, Key=key, Body=body,
+                              Metadata={"sha256": manifest["database_sha256"]})
     temporary = _receive(s3, bucket, key, db_path.parent,
                          manifest["database_sha256"], manifest["database_size"])
     try:
@@ -194,6 +206,7 @@ def publish(db_path: Path, expected_commit: str) -> dict:
     finally:
         temporary.unlink(missing_ok=True)
     manifest["database_key"] = key
+    manifest["storage_reused"] = reusable
     if previous_active:
         manifest["previous_source_commit"] = previous_active.get("source_commit")
         manifest["previous_database_key"] = previous_active.get("database_key")

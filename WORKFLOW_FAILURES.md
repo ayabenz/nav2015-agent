@@ -1,3 +1,16 @@
+## 2027-01-01 — P9/P10/P11 exact unit provenance, coverage authenticity and regression
+
+- Root cause P9: a unit receipt can identify reusable outputs without physically packaging the bytes into the immutable current generation. Fixed with SHA-verified Stage Knowledge selective unit producer, immutable unit sub-generation, exact P9/P11 manifest cross-link and cleanup-safe overlay that copies all required files into canonical generation; test verifies actual byte inclusion, refuses duplicate artifact path/active store/tamper. No special-case NAV business object logic.
+- Root cause P10: editable coverage manifest plus self-calculated SHA only proves checksum, not independent authority. Fixed HMAC authenticated coverage gate with separately provided secret, without it always run all explicitly selected tests. Still missing actual independent full test-to-source coverage producer: no claim P10 fully incremental.
+- Root cause P11: stage candidate SHA can be valid while Native/semantic/graph/symbol file missing in final payload, or caller can omit a required role. Fixed mandatory technical roles and verify stage snapshot `manifest.files` SHA actually contains every required evidence, plus local MCP verification. No automatic promotion.
+- [CI #53105647546](https://github.com/ayabenz/nav2015-agent/actions/runs/53105647546) failed because `folder` variable in exact P9 unit-link return had not been bound; fixed to `folder,manifest=store.validate`, rerun [#53105781844](https://github.com/ayabenz/nav2015-agent/actions/runs/53105781844) SUCCESS.
+- [CI #53106822468](https://github.com/ayabenz/nav2015-agent/actions/runs/53106822468) failed only because combined P9 symbol-producer test could not import `knowledge_generation` from `scripts/workflows` under read-only probe environment. Root cause missing reusable workflow PYTHONPATH; corrected `PYTHONPATH=scripts/workflows:src:.`. [Final #53106971833](https://github.com/ayabenz/nav2015-agent/actions/runs/53106971833) SUCCESS 91 selected tests (62 unittest, 29 pytest).
+- P9 source symbol index incremental was separately verified on original 4,696 NAV objects [#53106552582](https://github.com/ayabenz/nav2015-agent/actions/runs/53106552582), source-change comment fixture 1 object, exact rows against independent full build; does not validate all Native/semantic/graph producers.
+
+**P9-P11 overall PARTIAL / NOT ACCEPTED** until actual full current evidence and independently attested test coverage are available, with authenticated staging MCP checks. No full Hardened rebuild, model spend, production deployment or changes to `datascrip`.
+
+---
+
 ## 2027-01-01 — P9–P11 producer integration failure classes and fixes
 
 - [#53105491998](https://github.com/ayabenz/nav2015-agent/actions/runs/53105491998) failed import `knowledge_generation`: standalone test runner lacked `scripts/workflows` in PYTHONPATH. Fixed dedicated CI import path, not business logic.

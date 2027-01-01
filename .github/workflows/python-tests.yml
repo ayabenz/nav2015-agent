@@ -25,6 +25,10 @@ on:
         description: Comma-separated test scopes (empty uses latest batch)
         type: string
         default: ''
+      nav_impact_config:
+        description: Optional checked-in source/history/paired-graph and independently attested test-coverage config
+        type: string
+        default: ''
   pull_request:
     branches: [datascrip]
     paths:
@@ -108,6 +112,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           FULL_REQUESTED: ${{ inputs.full_suite || false }}
           MANUAL_SCOPES: ${{ inputs.nav_scopes || '' }}
+          NAV_IMPACT_CONFIG: ${{ inputs.nav_impact_config || '' }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         shell: bash
         run: |
@@ -126,7 +131,10 @@ jobs:
             exit 0
           fi
           if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
-            if [[ -n "$MANUAL_SCOPES" ]]; then
+            if [[ -n "$NAV_IMPACT_CONFIG" ]]; then
+              [[ "$FULL_REQUESTED" != true ]] || { echo "Source impact cannot bypass explicit full suite" >&2; exit 1; }
+              python scripts/select_nav_test_batch.py --source-impact-config "$NAV_IMPACT_CONFIG" >> "$GITHUB_OUTPUT"
+            elif [[ -n "$MANUAL_SCOPES" ]]; then
               python scripts/select_nav_test_batch.py --scopes "$MANUAL_SCOPES" >> "$GITHUB_OUTPUT"
             else
               python scripts/select_nav_test_batch.py --scopes stage15 >> "$GITHUB_OUTPUT"

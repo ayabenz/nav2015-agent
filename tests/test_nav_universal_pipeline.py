@@ -446,6 +446,43 @@ class UniversalPipelineTests(unittest.TestCase):
                 "conservative_all",
             )
 
+    def test_p10_certified_static_strategy_is_optional_and_safe(self):
+        impact = self.plan()
+        root = Path(self.tmp.name)
+        impact_file = root / "p10-impact.json"
+        impact_file.write_text(json.dumps(impact))
+        (root / "tests").mkdir(exist_ok=True)
+        names = ["tests/test_source_dependent.py", "tests/test_pure_static.py"]
+        (root / names[0]).write_text(
+            "from pathlib import Path\n"
+            "def test_source():\n    assert Path('datascrip.zip').read_bytes()\n"
+        )
+        (root / names[1]).write_text("def test_pure():\n    assert 2 + 3 == 5\n")
+        with mock.patch.dict(os.environ, {
+            "NAV_TEST_COVERAGE_ATTESTATION_KEY":
+                "independent-p10-static-source-evidence-key-" + "x" * 48,
+        }), mock.patch(
+            "scripts.select_nav_test_batch.select", return_value=("selected", names)
+        ):
+            decision = select_source_impact(
+                impact_file, self.path, self.old_graph, self.new_graph,
+                None, None, ["selector"], "certified_static", root,
+            )
+        self.assertEqual(decision, (
+            "selected", [names[0]], "verified_coverage_selection"
+        ))
+        with mock.patch.dict(os.environ, {
+            "NAV_TEST_COVERAGE_ATTESTATION_KEY": "",
+        }), mock.patch(
+            "scripts.select_nav_test_batch.select", return_value=("selected", names)
+        ):
+            unchanged = select_source_impact(
+                impact_file, self.path, self.old_graph, self.new_graph,
+                None, None, ["selector"], "certified_static", root,
+            )
+        self.assertEqual(unchanged[1], names)
+        self.assertEqual(unchanged[2], "conservative_all")
+
     def test_current_generation_candidate_requires_complete_stage_and_evidence(self):
         impact = self.plan(before=self.b, after=self.b)
         root = Path(self.tmp.name) / "generation"

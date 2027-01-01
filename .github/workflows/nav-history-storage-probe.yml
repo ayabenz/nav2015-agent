@@ -34,6 +34,7 @@ jobs:
           python -m unittest discover -s tests -p test_nav_extended_unit_cache.py -v
           python -m unittest discover -s tests -p test_nav_global_unit_cache.py -v
           python -m unittest discover -s tests -p test_nav_unit_producer_parity.py -v
+          python -m unittest discover -s tests -p test_nav_incremental_workflow_contract.py -v
           python -m pip install --disable-pip-version-check -q boto3
       - name: Obtain ephemeral staging bucket credentials
         env:

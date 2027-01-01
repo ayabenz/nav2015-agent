@@ -1,2 +1,2 @@
-Manual P10 verification: validate coverage publication order for every NAV Test path; verify real source observer integration using two explicit relevant scripts; no full suite.
-sequence: 2027-01-01-p10-publication-order-02
+Manual focused P10 CI for generic original NAV ZIP member provenance and pytest subprocess isolation; only affected source observer tests + real source smoke; no full tests, no source or production writes.
+sequence: 2027-01-01-p10-archive-members-03

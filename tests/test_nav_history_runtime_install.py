@@ -88,6 +88,39 @@ class RuntimeHistoryTests(unittest.TestCase):
                             "private", root, self.zipsha)
         self.assertEqual(dest.read_bytes(), b"prior-good-database")
 
+    def test_rehashed_corrupt_original_source_is_rejected_before_activation(self):
+        root = Path(self.temp.name) / "tamper"
+        target = root / "data/history/nav_source_history.sqlite"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_bytes(b"existing history remains in place")
+        rewritten = Path(self.temp.name) / "rewritten.sqlite"
+        rewritten.write_bytes(self.dbbytes)
+        with sqlite3.connect(rewritten) as db:
+            db.execute("UPDATE object_versions SET source_data=?", (b"OBJECT Codeunit 80 Fabricated\\n{ }",))
+            self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+        forged_bytes = rewritten.read_bytes()
+        forged = dict(self.manifest)
+        forged["database_sha256"] = hashlib.sha256(forged_bytes).hexdigest()
+        forged["database_size"] = len(forged_bytes)
+        with self.assertRaisesRegex(ValueError, "original-source SHA mismatch"):
+            install_history(Client(forged, forged_bytes), "private", root, self.zipsha)
+        self.assertEqual(target.read_bytes(), b"existing history remains in place")
+
+    def test_rehashed_internal_zip_lineage_mismatch_does_not_activate(self):
+        root = Path(self.temp.name) / "tamper-source"
+        rewritten = Path(self.temp.name) / "rewritten-source.sqlite"
+        rewritten.write_bytes(self.dbbytes)
+        with sqlite3.connect(rewritten) as db:
+            db.execute("UPDATE snapshots SET zip_sha256=?", ("b" * 64,))
+            self.assertEqual(db.execute("PRAGMA integrity_check").fetchone()[0], "ok")
+        forged_bytes = rewritten.read_bytes()
+        forged = dict(self.manifest)
+        forged["database_sha256"] = hashlib.sha256(forged_bytes).hexdigest()
+        forged["database_size"] = len(forged_bytes)
+        with self.assertRaisesRegex(ValueError, "ZIP SHA differs"):
+            install_history(Client(forged, forged_bytes), "private", root, self.zipsha)
+        self.assertFalse((root / "data/history/nav_source_history.sqlite").exists())
+
     def test_oversized_download_fails_before_activation(self):
         root = Path(self.temp.name)/"oversized-runtime"
         with self.assertRaisesRegex(ValueError, "bounded bytes"):

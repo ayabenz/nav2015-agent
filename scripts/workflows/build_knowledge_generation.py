@@ -99,9 +99,21 @@ def main():
     p.add_argument('--store',type=Path,required=True)
     p.add_argument('--receipt',type=Path,required=True)
     p.add_argument('--reconcile',action='store_true')
+    p.add_argument('--incremental-gate-config',type=Path,
+                   help='Opt-in complete source/graph/stage evidence receipt; staging only')
     a=p.parse_args();start=time.monotonic()
     receipt={'status':'failed','runtime_verified':False}
     try:
+        if a.incremental_gate_config is not None:
+            from verify_nav_incremental_generation import verify_staging_config
+            candidate = verify_staging_config(a.incremental_gate_config)
+            if candidate.get("activation_authorized") is not False:
+                raise ValueError("Unverified incremental generation must remain inactive")
+            receipt["incremental_preflight"] = {
+                "candidate_sha256": candidate["candidate_sha256"],
+                "activation_authorized": False,
+                "source_snapshot": candidate["source_snapshot"],
+            }
         if a.reconcile:receipt['reconciliation']=reconcile(a.repository)
         receipt['search_index']=refresh_search(a.repository)
         store=GenerationStore(a.store)

@@ -33,7 +33,6 @@ class IncrementalProducerWorkflowTests(unittest.TestCase):
         self.assertIn("Save source-backed global unit cache after valid output", text)
         self.assertIn("Validate cached or freshly built Global Analysis outputs", text)
         self.assertIn("Write immutable artifact manifest and checksums", text)
-        self.assertIn("Publish", text) if False else None
         self.assertNotIn("schedule:", text)
 
 

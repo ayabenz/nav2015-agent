@@ -13,6 +13,7 @@ from src.nav_history.incremental_pipeline import make_impact_manifest, verify_im
 from src.nav_history.stage_reuse import plan_verified_unit_reuse
 from src.nav_history.knowledge_delta import reconcile_knowledge_units, write_immutable_generation_manifest
 from src.nav_history.test_impact import plan_nav_test_impact
+from scripts.select_nav_test_batch import select_source_impact
 from src.nav_history.current_generation_gate import propose_current_generation
 def archive(body):
     target = io.BytesIO()
@@ -275,6 +276,25 @@ class UniversalPipelineTests(unittest.TestCase):
                             previous_analyzer_fingerprint="1" * 64)
         select = plan_verified_unit_reuse(changed, "nav_test", {unit: proof}, Path(self.tmp.name))
         self.assertEqual(select["reusable_count"], 0)
+
+    def test_p10_selector_directly_verifies_source_graph_and_fails_closed(self):
+        impact = self.plan()
+        file = Path(self.tmp.name) / "impact.json"
+        file.write_text(json.dumps(impact))
+        mode, chosen, decision = select_source_impact(
+            file, self.path, self.old_graph, self.new_graph,
+            None, None, ["selector"],
+        )
+        self.assertEqual(mode, "selected")
+        self.assertEqual(chosen, ["tests/test_nav_test_batch_selector.py"])
+        self.assertEqual(decision, "conservative_all")
+        with sqlite3.connect(self.old_graph) as db:
+            db.execute("INSERT INTO edges VALUES(?,?)", ("Codeunit1", "Codeunit3"))
+        with self.assertRaisesRegex(ValueError, "differs"):
+            select_source_impact(
+                file, self.path, self.old_graph, self.new_graph,
+                None, None, ["selector"],
+            )
 
     def test_nav_test_requires_independent_coverage_digest(self):
         plan = self.plan()

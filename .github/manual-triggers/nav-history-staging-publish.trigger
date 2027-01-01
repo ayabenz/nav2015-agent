@@ -35,3 +35,8 @@ scope: focused selected regression + private bucket snapshot readback + no new g
 no_full_hardened: true
 paid_ai: disabled
 sequence: universal-p0-p6-final-original-source-20270101
+
+request: final original NAV history staging impact change with strict graph invalidation after producer workflow parity fixes
+scope: explicit unit history tests, unchanged ZIP re-use, MCP four tools, private S3 integrity
+paid_ai: disabled, no full Hardened, no production
+sequence: final-p0p6-original-20270101-02

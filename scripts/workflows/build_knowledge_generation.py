@@ -178,7 +178,12 @@ def main():
                 raise ValueError('P9 unit generation escapes staged artifact root')
             unit_store=GenerationStore(expected_folder.parents[2])
             unit_link=verify_incremental_unit_link(candidate,unit_receipt,unit_store)
-            receipt['incremental_unit_link']=unit_link
+            # Do not publish absolute ephemeral runner paths or thousands of
+            # per-object file digests in the human-facing stage receipt.
+            receipt['incremental_unit_link']={
+                k: v for k, v in unit_link.items()
+                if k not in ('unit_directory', 'unit_files')
+            }
         if a.reconcile:receipt['reconciliation']=reconcile(a.repository)
         receipt['search_index']=refresh_search(a.repository)
         store=GenerationStore(a.store)

@@ -150,9 +150,9 @@ def verify_history_database(path: Path, *, expected_commit: str | None = None) -
                 # functional source change as a metadata-only revision.
                 decoded = data.decode("utf-8", "surrogateescape")
                 executable = re.sub(
-                    r"(?m)^\\s*(Date|Time|Modified|Version List)\\s*=\\s*[^;\\r\\n]*;",
+                    r"(?m)^\s*(Date|Time|Modified|Version List)\s*=\s*[^;\r\n]*;",
                     "", decoded,
-                ).replace("\\r\\n", "\\n").strip().encode(
+                ).replace("\r\n", "\n").strip().encode(
                     "utf-8", "surrogateescape"
                 )
                 _ensure(hashlib.sha256(executable).hexdigest() == code_sha,

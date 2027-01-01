@@ -194,3 +194,7 @@ sequence: p11-native-per-candidate-completeness-20270101
 request: fix Native candidate catalog fixture construction order before P11 complete generation, test signed source commit and 2 per-candidate SQLite with structural manifest
 scope: tests/test_nav_p11_native_candidate_inventory.py tests/test_nav_p12_incremental_e2e.py relevant stage tests only
 sequence: p11-native-catalog-test-order-20270101
+
+request: P11 re-root native candidate catalog paths exactly once inside immutable generation, preserve source SHA and unique candidate file identity
+scope: test_nav_p11_native_candidate_inventory.py and test_nav_p12_incremental_e2e.py
+sequence: p11-native-path-normalization-20270101

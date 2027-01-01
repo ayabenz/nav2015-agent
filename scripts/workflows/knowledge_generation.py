@@ -209,7 +209,50 @@ def add_verified_semantic_evidence(repository, paths, dependencies, source, sour
     return paths, dependencies
 
 
-def stage_repository(store, repository, *, incremental_attestation=None):
+def verify_incremental_unit_link(candidate, unit_receipt, unit_store):
+    """Bind P9 immutable unit producer to P11 exact current-source candidate.
+
+    A relative payload path cannot authorize a generation unless its original
+    bytes and all immutable dependencies have already passed store.validate().
+    """
+    if not isinstance(candidate, dict) or not isinstance(unit_receipt, dict):
+        raise ValueError('Missing P9/P11 staged source receipts')
+    if (candidate.get('schema') != 'nav-current-generation-candidate-v1'
+            or unit_receipt.get('schema') != 'nav-immutable-unit-generation-receipt-v1'
+            or unit_receipt.get('stage') != 'hardened_stage_knowledge'
+            or unit_receipt.get('source_zip_sha256') != candidate.get('source_zip_sha256')
+            or unit_receipt.get('source_snapshot') != candidate.get('source_snapshot')
+            or unit_receipt.get('source_impact_sha256') != candidate.get('change_impact_sha256')
+            or unit_receipt.get('unit_manifest_sha256')
+                != candidate.get('stages', {}).get('hardened_stage_knowledge')
+            or unit_receipt.get('activation_authorized') is not False
+            or unit_receipt.get('semantic_answer_accuracy_verified') is not False):
+        raise ValueError('P9 unit producer is not an exact subset of P11 current source')
+    _, manifest = unit_store.validate(unit_receipt['generation'])
+    snapshot = manifest['snapshot']
+    if (snapshot.get('source_zip_sha256') != candidate['source_zip_sha256']
+            or snapshot.get('source_snapshot') != candidate['source_snapshot']
+            or snapshot.get('impact_sha256') != candidate['change_impact_sha256']
+            or snapshot.get('unit_receipt_manifest_sha256') !=
+                unit_receipt['unit_manifest_sha256']
+            or snapshot.get('unit_count') != unit_receipt.get('unit_count')
+            or snapshot.get('stage') != 'hardened_stage_knowledge'
+            or snapshot.get('activation_authorized') is not False):
+        raise ValueError('P9 immutable generation bytes do not match current evidence')
+    if unit_store.state()['active'] is not None:
+        raise ValueError('P9 unit producer may not change an active MCP pointer')
+    return {
+        'generation': unit_receipt['generation'],
+        'unit_manifest_sha256': unit_receipt['unit_manifest_sha256'],
+        'unit_count': unit_receipt['unit_count'],
+        'reused_unit_count': len(unit_receipt.get('reused', ())),
+        'replaced_unit_count': len(unit_receipt.get('replaced', ())),
+        'activation_authorized': False,
+    }
+
+
+def stage_repository(store, repository, *, incremental_attestation=None,
+                     verified_unit_link=None):
     """Migrate verified repository artifacts without rewriting their provenance.
 
     Historical candidate reports remain historical. This validates storage lineage,
@@ -360,6 +403,12 @@ def stage_repository(store, repository, *, incremental_attestation=None):
             'activation_authorized': False,
             'semantic_answer_accuracy_verified': False,
         }
+    if verified_unit_link is not None:
+        if incremental_attestation is None or not isinstance(verified_unit_link, dict):
+            raise ValueError('P9 unit producer requires complete P11 evidence')
+        if verified_unit_link.get('activation_authorized') is not False:
+            raise ValueError('P9 unit evidence may not authorize deployment')
+        snapshot['incremental_verified_unit_generation'] = dict(verified_unit_link)
     return store.stage(repository,snapshot=snapshot,files=files,dependencies=bound)
 
 

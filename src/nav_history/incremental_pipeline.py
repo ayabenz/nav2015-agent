@@ -90,6 +90,10 @@ def make_impact_manifest(database: Path, before: str, after: str,
             raise ValueError("Same source snapshot has unexpected changes")
         if before != after and old_zip == new_zip and changes:
             raise ValueError("Same ZIP source digest has conflicting object versions")
+    # A present-but-missing graph must not be mistaken for an optional one.
+    for graph_path in (previous_graph, current_graph):
+        if graph_path is not None and not graph_path.is_file():
+            raise ValueError("Required versioned dependency graph is missing")
     analyzer_same = bool(analyzer_fingerprint and previous_analyzer_fingerprint
                          and analyzer_fingerprint == previous_analyzer_fingerprint)
     impact = plan_change_impact(changes, previous_graph, current_graph)
@@ -125,6 +129,8 @@ def make_impact_manifest(database: Path, before: str, after: str,
         "analyzer_fingerprint": analyzer_fingerprint or None,
         "previous_analyzer_fingerprint": previous_analyzer_fingerprint or None,
         "source_changes": changes,
+        "previous_graph_sha256": _hash(previous_graph) if previous_graph and previous_graph.is_file() else None,
+        "current_graph_sha256": _hash(current_graph) if current_graph and current_graph.is_file() else None,
         "current_object_sha256": {key.casefold(): digest for key, digest in sorted(new.items())},
         "impact": impact,
         "requires_full_analysis": require_full,

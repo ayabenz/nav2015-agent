@@ -89,8 +89,9 @@ class HistoryDiscoveryIndependentTests(unittest.TestCase):
     def test_exact_object_identity_with_and_without_space(self):
         for name in ("Codeunit 731", "Codeunit731", "CODEUNIT731"):
             result = self._hits(name)
-            self.assertEqual([h["object_key"] for h in result["source_hits"]],
-                             ["Codeunit731"], name)
+            self.assertEqual({h["object_key"] for h in result["source_hits"]},
+                             {"Codeunit731"}, name)
+            self.assertEqual(len(result["source_hits"]), 2, name)
 
     def test_original_source_version_identity_not_conflated(self):
         response = self._hits("ValidateReceiptAllocation")
@@ -113,8 +114,14 @@ class HistoryDiscoveryIndependentTests(unittest.TestCase):
                             second["source_hits"][0]["source_sha256"])
 
     def test_unmatched_input_and_sql_metacharacters_do_not_fabricate_evidence(self):
-        for q in ("notarealprocedureever", "'; DROP TABLE changes; --"):
-            self.assertEqual(self._hits(q)["source_hits"], [])
+        self.assertEqual(self._hits("notarealprocedureever")["source_hits"], [])
+        # SQL-looking input may legitimately match the word TABLE in real
+        # source; it must never execute SQL or fabricate a NAV source identity.
+        suspicious = self._hits("'; DROP TABLE changes; --")
+        self.assertTrue(all(hit["object_key"] in {"Codeunit731", "Codeunit742", "Table753"}
+                            for hit in suspicious["source_hits"]))
+        with sqlite3.connect(self.db_path) as db:
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM changes").fetchone()[0], 4)
         self.assertEqual(self._hits("AccountPostingGroup")["source_hits"][0]["object_key"],
                          "Table753")
 

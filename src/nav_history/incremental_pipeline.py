@@ -43,6 +43,9 @@ def _snapshot(db: sqlite3.Connection, commit: str) -> tuple[dict[str, str], str]
     mapped = dict(rows)
     if len(mapped) != len(rows):
         raise ValueError("Duplicate historical source mapping")
+    normalized = {key.casefold(): digest for key, digest in mapped.items()}
+    if len(normalized) != len(mapped):
+        raise ValueError("Ambiguous NAV object identity after case normalization")
     # SQLite structural integrity is not enough: a deleted or swapped original
     # C/AL source would otherwise poison reuse without breaking the database.
     verified = 0
@@ -57,7 +60,7 @@ def _snapshot(db: sqlite3.Connection, commit: str) -> tuple[dict[str, str], str]
         verified += 1
     if verified != len(mapped):
         raise ValueError("History snapshot original source coverage incomplete")
-    return mapped, row[0]
+    return normalized, row[0]
 
 
 def make_impact_manifest(database: Path, before: str, after: str,

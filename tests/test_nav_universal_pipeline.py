@@ -58,13 +58,13 @@ class UniversalPipelineTests(unittest.TestCase):
         return make_impact_manifest(
             self.path, before or self.a, after or self.b,
             self.old_graph if prior else None,
-            self.new_graph if current else None,
+            (self.old_graph if kwargs.get("same_graph") else self.new_graph) if current else None,
             kwargs.get("analyzer_fingerprint", self.fp),
             kwargs.get("previous_analyzer_fingerprint", self.fp),
         )
 
     def test_source_unchanged_skips_producer_but_keeps_integrity_gates(self):
-        result = self.plan(before=self.b, after=self.b, prior=False, current=False)
+        result = self.plan(before=self.b, after=self.b, same_graph=True)
         self.assertEqual(result["source_changes"], [])
         self.assertFalse(result["requires_full_analysis"])
         for stage in result["stages"].values():
@@ -72,8 +72,20 @@ class UniversalPipelineTests(unittest.TestCase):
             self.assertTrue(stage["must_verify_artifact_sha"])
             self.assertTrue(stage["requires_validation"])
         self.assertEqual(
-            verify_impact_manifest(result, self.path), result
+            verify_impact_manifest(result, self.path, self.old_graph, self.old_graph), result
         )
+
+    def test_no_source_change_requires_verified_graph_and_analyzer(self):
+        without_graph = self.plan(before=self.b, after=self.b, prior=False, current=False)
+        self.assertTrue(without_graph["requires_full_analysis"])
+        self.assertTrue(all(not row["safe_to_skip_producer"]
+                            for row in without_graph["stages"].values()))
+        with sqlite3.connect(self.new_graph) as db:
+            db.execute("INSERT INTO edges VALUES (?, ?)", ("Codeunit1", "Codeunit1"))
+        different_graph = self.plan(before=self.b, after=self.b)
+        self.assertTrue(different_graph["requires_full_analysis"])
+        self.assertEqual(different_graph["stages"]["global_analysis"]["mode"],
+                         "revalidate_all")
 
     def test_graph_closure_includes_caller(self):
         plan = self.plan()
@@ -122,7 +134,7 @@ class UniversalPipelineTests(unittest.TestCase):
         self.assertEqual(reject["reusable_count"], 0)
 
     def test_unit_reuse_never_authorizes_activation(self):
-        plan = self.plan(before=self.b, after=self.b)
+        plan = self.plan(before=self.b, after=self.b, same_graph=True)
         root = Path(self.tmp.name)
         receipts = {}
         for name, source_sha in plan["current_object_sha256"].items():
@@ -141,7 +153,7 @@ class UniversalPipelineTests(unittest.TestCase):
         self.assertFalse(select["activation_permitted"])
 
     def test_knowledge_generation_nochange_reuses_but_never_activates(self):
-        impact = self.plan(before=self.b, after=self.b)
+        impact = self.plan(before=self.b, after=self.b, same_graph=True)
         root = Path(self.tmp.name) / "knowledge"
         root.mkdir()
         previous = {}

@@ -63,6 +63,9 @@ def plan_nav_test_impact(impact: dict, coverage: dict | None,
         targets = set(proof["source_dependencies"])
         if not all(isinstance(k, str) for k in targets):
             raise ValueError("Invalid test-source dependency identities")
+        if not targets.issubset(set(impact.get("current_object_sha256", {}))):
+            return {"mode": "conservative_all", "reason": "unmapped_source_dependency",
+                    "selected": tests, "skipped": [], "semantic_correctness_verified": False}
         if targets & affected or proof.get("mandatory") is True:
             selected.append(test)
         else:

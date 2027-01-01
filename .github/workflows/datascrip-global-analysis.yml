@@ -325,13 +325,6 @@ jobs:
           print(f"Validated {len(required)} Global Analysis files.")
           PY
 
-      - name: Save source-backed global unit cache after valid output (manual opt-in only)
-        if: steps.global_cache.outputs.cache-hit != 'true' && inputs.unit_cache_mode == 'verified-unit' && success()
-        uses: actions/cache/save@v6
-        with:
-          path: .cache/nav-global-unit-extraction/
-          key: nav-global-unit-v1-${{ runner.os }}-${{ github.run_id }}
-
       - name: Save immutable Global Analysis computation cache
         if: steps.global_cache.outputs.cache-hit != 'true' && inputs.unit_cache_mode != 'verified-unit'
         uses: actions/cache/save@v6
@@ -390,6 +383,13 @@ jobs:
           (root / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
           print(json.dumps(manifest, indent=2))
           PY
+      - name: Save source-backed global unit cache after valid output (manual opt-in only)
+        if: steps.global_cache.outputs.cache-hit != 'true' && inputs.unit_cache_mode == 'verified-unit' && success()
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/nav-global-unit-extraction/
+          key: nav-global-unit-v1-${{ runner.os }}-${{ github.run_id }}
+
       - name: Initialize or validate the global inventory checkpoint
         if: inputs.unit_cache_mode != 'verified-unit'
         env:

@@ -1,0 +1,70 @@
+name: NAV Incremental P7-P8 Original Source Parity (manual)
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/nav-source-history-20261231]
+    paths: ['.github/manual-triggers/nav-incremental-p7-p8.trigger']
+permissions:
+  contents: read
+concurrency:
+  group: nav-incremental-p7p8-\${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  original-source-parity:
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 240
+    env:
+      PYTHONPATH: src:.
+      PYTHONUNBUFFERED: "1"
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
+    steps:
+      - name: Checkout exact original NAV ZIP and dependency graph
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install analysis runtime without model API
+        run: python -m pip install --disable-pip-version-check -q -e .
+      - name: Verify original source and immutable dependency graph SHA
+        run: |
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          manifest=json.loads(Path("data/depgraph/datascrip/depgraph_manifest.json").read_text())
+          for key,file in (("source_zip_sha256","data/input/datascrip/datascrip.zip"),("graph_sha256","data/depgraph/datascrip/depgraph.db")):
+              p=Path(file)
+              if not p.is_file() or hashlib.sha256(p.read_bytes()).hexdigest()!=manifest.get(key):
+                  raise SystemExit("original source / graph SHA mismatch: "+key)
+          print("P7P8_ORIGINAL_SOURCE_GRAPH_SHA_VERIFIED")
+          PY
+      - name: P7 exact original-source Extended cold/warm parity
+        run: |
+          python scripts/workflows/verify_incremental_producer_parity.py \
+            --stage extended --source data/input/datascrip/datascrip.zip \
+            --graph data/depgraph/datascrip/depgraph.db \
+            --graph-manifest data/depgraph/datascrip/depgraph_manifest.json \
+            --cache-dir "$RUNNER_TEMP/nav-p7" \
+            --report reports/datascrip/runtime_validation/p7-parity.json
+      - name: P8 exact original-source Global cold/warm parity
+        run: |
+          python scripts/workflows/verify_incremental_producer_parity.py \
+            --stage global --source data/input/datascrip/datascrip.zip \
+            --graph data/depgraph/datascrip/depgraph.db \
+            --graph-manifest data/depgraph/datascrip/depgraph_manifest.json \
+            --cache-dir "$RUNNER_TEMP/nav-p8" \
+            --report reports/datascrip/runtime_validation/p8-parity.json
+      - name: Upload only checksum/metrics, never private source
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nav-original-source-p7p8-parity-\${{ github.run_id }}
+          path: |
+            reports/datascrip/runtime_validation/p7-parity.json
+            reports/datascrip/runtime_validation/p8-parity.json
+          if-no-files-found: warn
+          retention-days: 30

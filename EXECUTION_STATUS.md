@@ -1,3 +1,16 @@
+## 2027-01-01 — P10/P11 acceptance audit: independently verified staging baseline, current-generation acceptance still OPEN
+
+[Report](reports/datascrip/history/NAV_P10_P11_ACCEPTANCE_AUDIT_20270101.md).
+P10 now has fail-closed independent closed-AST source-nondependency producer, HMAC authentication, sparse `HEAD` Git-blob test source support, and explicit plugin-isolated manual runner `nav_static_isolated` default false. Test skips are permitted only for provably source-independent pure modules; all unknown dynamic NAV tests remain mandatory. **Complete independent test-to-source coverage still unavailable**, so P10 broad incremental acceptance remains PARTIAL.
+
+P11 now verifies physical integrity of four SQLite roles, their original source SHA and semantic manifest, not only file checksums; an incremental P9-backed knowledge generation refuses missing physical P11 evidence. Physical unit bytes and SHA are embedded in the staged immutable manifest, no production pointer changes. The existing Railway staging service `nav2015-agent` was directly inspected: current public image and private bucket still use pre-update source SHA d448bd...; authenticated HTTP verifiers 630232eb-42a5-4290-8925-0214485ce3ae and e2a3bca6-a01c-46f5-bc41-5b64363eca06 VERIFIED source inventory, symbol search, object metadata and CALL graph. **These verify the OLD active generation**, not a new P11 incremental release.
+
+[Scoped CI #53121179087](https://github.com/ayabenz/nav2015-agent/actions/runs/53121179087) SUCCESS after original source-to-test and runtime-SQLite integration; physically backed two-ZIP synthetic generation tests and preserved legacy tests. No full Hardened, paid AI API, production deployment or protected datascrip changes.
+
+**Overall P10/P11: PARTIAL / NOT ACCEPTED**. Pending independent complete NAV test-to-source dependency proof and real current generation across Native/semantic/symbol/graph serving a changed source snapshot through authenticated remote staging, with independent semantic QA. Do not promote the branch, enable automatic rebuild, or claim Answer Quality improvement from green tests.
+
+---
+
 ## 2027-01-01 — P9–P11 integrated selective Stage Knowledge checkpoint
 
 [Combined CI #53106971833](https://github.com/ayabenz/nav2015-agent/actions/runs/53106971833): **SUCCESS 62 selected unittest + 29 selected pytest = 91 tests**. Source-backed P9 symbol-index producer and original 4,696-object comment edit regression passed; actual P9 per-unit old/new artifacts staged and physically bundled into P11 immutable generation. Unit source/graph/analyzer SHA, duplicate artifact paths, missing roles, active pointer, tamper and stale manifest are checked. P11 requires native_sqlite/semantic_index/dependency_graph/symbol_index roles. Stage Knowledge default and protected `datascrip` unchanged. P10 manual `nav_impact_config` now requires separate trusted HMAC signed coverage; missing certification = test all files in explicit scope. 29 legacy knowledge generation and NAV selector tests pass, no regression found in scoped checks. No paid Gemini/Vertex, no Hardened full rebuild or production deploy.

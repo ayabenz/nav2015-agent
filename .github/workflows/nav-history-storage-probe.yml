@@ -37,6 +37,7 @@ jobs:
           python -m unittest discover -s tests -p test_nav_p11_stage_builder.py -v
           python -m unittest discover -s tests -p test_nav_p11_runtime_evidence.py -v
           python -m unittest discover -s tests -p test_nav_p10_coverage_producer.py -v
+          python -m unittest discover -s tests -p test_nav_p10_runtime_source_coverage.py -v
           python -m unittest discover -s tests -p test_nav_p12_incremental_e2e.py -v
           python -m unittest discover -s tests -p test_nav_extended_unit_cache.py -v
           python -m unittest discover -s tests -p test_nav_global_unit_cache.py -v

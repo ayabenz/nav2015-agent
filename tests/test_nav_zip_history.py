@@ -76,6 +76,21 @@ class HistoryTests(unittest.TestCase):
                 )
                 self.assertEqual([x["status"] for x in again],
                                  ["already_indexed", "already_indexed"])
+                # A Git commit that does not change the ZIP is not a new
+                # NAV snapshot and must not create a new history generation.
+                (root / "readme.txt").write_text("unrelated change")
+                git("add", ".")
+                git("commit", "-qm", "unrelated metadata")
+                unchanged_zip = index_history(
+                    db_path, "HEAD", "data/input/datascrip/datascrip.zip", baseline
+                )
+                self.assertEqual(len(unchanged_zip), 2)
+                self.assertTrue(all(x["status"] == "already_indexed"
+                                    for x in unchanged_zip))
+                with sqlite3.connect(db_path) as checked:
+                    self.assertEqual(
+                        checked.execute("SELECT COUNT(*) FROM snapshots").fetchone()[0], 2
+                    )
                 # A persisted checkpoint from a newer ZIP must never be
                 # silently published under a rollback/stale Git source ref.
                 with self.assertRaisesRegex(ValueError, "ahead of requested"):

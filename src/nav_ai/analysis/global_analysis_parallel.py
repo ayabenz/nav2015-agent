@@ -49,6 +49,20 @@ def _open_graph(path: str) -> sqlite3.Connection:
     return connection
 
 
+def _canonical_cache_context(value):
+    """Deterministic dependency context across Python hash seeds."""
+    if isinstance(value, dict):
+        return {str(key): _canonical_cache_context(item)
+                for key, item in sorted(value.items(), key=lambda x: str(x[0]))}
+    if isinstance(value, (set, frozenset)):
+        values = [_canonical_cache_context(item) for item in value]
+        return sorted(values, key=lambda x: json.dumps(
+            x, ensure_ascii=False, sort_keys=True))
+    if isinstance(value, (tuple, list)):
+        return [_canonical_cache_context(item) for item in value]
+    return value
+
+
 def _global_unit_results(source_items, graph, table_catalog, query_catalog,
                          cache_root, context_sha256):
     """Opt-in source entrypoint cache keyed by exact shared analysis context.
@@ -427,8 +441,8 @@ def build_parallel_entrypoint_evidence(
                 implementation.update(module.name.encode("utf-8"))
                 implementation.update(hashlib.sha256(module.read_bytes()).digest())
             context = [graph_hash, implementation.hexdigest(),
-                       json.dumps(table_catalog, sort_keys=True, default=str),
-                       json.dumps({str(k): sorted(v) for k,v in query_catalog.items()}, sort_keys=True)]
+                       _canonical_cache_context(table_catalog),
+                       _canonical_cache_context(query_catalog)]
             context_sha256 = hashlib.sha256(json.dumps(
                 context, sort_keys=True).encode("utf-8")).hexdigest()
         parallel_started = time.perf_counter()

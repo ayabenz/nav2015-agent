@@ -72,6 +72,19 @@ def verify_staging_config(config_path: Path) -> dict:
     if not artifact_dir.is_dir():
         raise ValueError("Not an evidence artifact directory")
     generation = propose_current_generation(impact, stages, evidence, roles, artifact_dir)
+    if config.get("verify_runtime_sqlite_integrity") is True:
+        from src.nav_history.runtime_evidence_gate import verify_runtime_evidence_roles
+        physical = verify_runtime_evidence_roles(
+            evidence, artifact_dir, impact["after_zip_sha256"],
+            config.get("semantic_manifest_path"),
+        )
+        generation["runtime_evidence_integrity"] = physical
+        # The candidate digest must remain bound to the complete content:
+        # never attach post-hoc verification metadata without rehashing.
+        from src.nav_history.current_generation_gate import _digest
+        generation["candidate_sha256"] = _digest({
+            k: v for k, v in generation.items() if k != "candidate_sha256"
+        })
     if generation["activation_authorized"] or generation["semantic_answer_accuracy_verified"]:
         raise ValueError("Staging preflight must not authorize MCP activation")
     return generation

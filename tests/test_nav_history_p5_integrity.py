@@ -116,6 +116,14 @@ class P5LogicalHistoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "invalid procedures"):
             verify_history_database(self.path)
 
+    def test_tampered_semantic_status_cannot_claim_code_change_is_metadata_only(self):
+        self._mutate(
+            "UPDATE changes SET semantic_status=? WHERE commit_sha=? AND object_key=?",
+            ("metadata_only", self.modified, "Codeunit721"),
+        )
+        with self.assertRaisesRegex(ValueError, "semantic status differs"):
+            verify_history_database(self.path)
+
     def test_missing_fts_posting_rejected_even_when_mapping_count_is_complete(self):
         with sqlite3.connect(self.path) as db:
             rowid = db.execute("SELECT rowid FROM history_fts_sources LIMIT 1").fetchone()[0]

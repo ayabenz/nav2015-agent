@@ -22,6 +22,7 @@ from src.nav_history.incremental_pipeline import make_impact_manifest, verify_im
 from src.nav_history.knowledge_delta import reconcile_knowledge_units
 from src.nav_history.current_generation_gate import propose_current_generation
 from scripts.workflows.verify_nav_incremental_generation import verify_staging_config
+from scripts.workflows.build_nav_incremental_units import stage_from_config
 
 
 def cal_source(oid, suffix=""):
@@ -178,6 +179,57 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
         self.assertEqual(unchanged["source_changes"], [])
         self.assertTrue(all(row["safe_to_skip_producer"]
                             for row in unchanged["stages"].values()))
+
+    def test_p9_actual_immutable_unit_generation_reuses_verified_only(self):
+        import shutil
+        proof, proof_sha = self.attestation()
+        stage = "hardened_stage_knowledge"
+        old = {"codeunit1": self.receipt(stage, "codeunit1")}
+        changed = {unit: self.receipt(stage, unit)
+                   for unit in ("codeunit2", "codeunit4")}
+        files = {
+            "impact.json": self.impact,
+            "old.json": old,
+            "new.json": changed,
+            "completeness.json": proof,
+        }
+        for name, value in files.items():
+            (self.root / name).write_text(json.dumps(value))
+        config = {
+            "schema": "nav-unit-stage-config-v1",
+            "stage": stage,
+            "impact_manifest": "impact.json",
+            "history_database": "history.sqlite",
+            "previous_graph": "before.sqlite",
+            "current_graph": "after.sqlite",
+            "previous_receipts": "old.json",
+            "new_receipts": "new.json",
+            "dependency_attestation": "completeness.json",
+            "dependency_attestation_sha256": proof_sha,
+            "artifact_directory": ".",
+            "isolated_store": "isolated-knowledge-store",
+        }
+        config_path = self.root / "unit-stage-config.json"
+        config_path.write_text(json.dumps(config))
+        output = self.root / "p9-generation-receipt.json"
+        result = stage_from_config(config_path, output)
+        self.assertEqual(result["reused"], ["codeunit1"])
+        self.assertEqual(result["replaced"], ["codeunit2", "codeunit4"])
+        self.assertFalse(result["activation_authorized"])
+        self.assertTrue(output.is_file())
+        from knowledge_generation import GenerationStore
+        store = GenerationStore(self.root / config["isolated_store"])
+        _, manifest = store.validate(result["generation"])
+        self.assertEqual(len(manifest["files"]), 3)
+        self.assertIsNone(store.state()["active"])
+        # Replaying an identical source/receipt must be idempotent.
+        repeated = stage_from_config(config_path, output)
+        self.assertEqual(repeated["generation"], result["generation"])
+        # A changed source byte without changing its receipt is always rejected.
+        (self.root / old["codeunit1"]["artifact_path"]).write_text("corrupt")
+        with self.assertRaisesRegex(ValueError, "Missing or invalid"):
+            stage_from_config(config_path, output)
+        self.assertIsNone(store.state()["active"])
 
     def test_partial_or_untrusted_dependency_attestation_cannot_reuse(self):
         proof, sha = self.attestation()

@@ -10,6 +10,8 @@ import hashlib
 import io
 import json
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -158,6 +160,15 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
         }))
         self.assertEqual(
             verify_staging_config(config)["candidate_sha256"],
+            candidate["candidate_sha256"],
+        )
+        result_file = self.root / "candidate-verified.json"
+        subprocess.run([
+            sys.executable, "scripts/workflows/verify_nav_incremental_generation.py",
+            "--config", str(config), "--output", str(result_file),
+        ], check=True, capture_output=True, text=True)
+        self.assertEqual(
+            json.loads(result_file.read_text())["candidate_sha256"],
             candidate["candidate_sha256"],
         )
 

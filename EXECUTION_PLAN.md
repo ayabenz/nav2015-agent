@@ -1,3 +1,36 @@
+## 2027-01-01 — Universal Incremental NAV Pipeline P0–P6 (PARTIAL / NOT ACCEPTED)
+
+Implementasi pada feature/nav-source-history-20261231 (bukan datascrip):
+P0 SHA-verified original source + old/new graph change-impact manifest;
+P1 Extended opt-in per-object extraction cache with full shared-context key;
+P2 Global opt-in per-object source/body/extended cache;
+P3 immutable offline Stage Knowledge per-unit reconciliation, no auto activate;
+P4 coverage-receipt SHA-required test impact selection, otherwise full explicit test scope;
+P5 conservative current generation completeness/SHA gate; P6 independent focused regression.
+P1/P2 NOT enabled in production; P3–P5 have not been wired to producer pipeline,
+so complete end-to-end and changed-ZIP full-output parity remain OPEN. Do not
+claim all pipeline incremental or Answer Quality improved.
+
+[Focused #53095734390](https://github.com/ayabenz/nav2015-agent/actions/runs/53095734390):
+SUCCESS 40 scoped tests (18+17+2+3).
+[Original source staging #53095827993](https://github.com/ayabenz/nav2015-agent/actions/runs/53095827993):
+SUCCESS 67 selected tests (28+17+18+4), original 4,696 object source
+manifest and five stage fail-closed contracts verified, 4 MCP stdio tools,
+S3 SHA readback, storage_reused=true and 0 newly published SQLite
+generations, history staging 390,512,640 bytes. No Gemini/Vertex spend, no
+Hardened rebuild, no protected datascrip/production/Railway OAuth change.
+Detailed acceptance matrix:
+reports/datascrip/history/NAV_INCREMENTAL_P0_P6_20270101.md
+
+Next: independently verify Extended/Global full-vs-unit output parity,
+memory/time and source-change graph/catalog invalidation before enabling
+feature flags; wire verified receipts to Stage Knowledge and existing
+NAV Test/Current evidence producers; evaluate new ZIP and authenticated
+Railway staging with independent expected answers. Acceptance remains
+**PARTIAL / NOT ACCEPTED**.
+
+---
+
 ## 2026-12-31 — P0–P6 source-backed improvement with immutable staging nonregression
 
 **User requirement:** improve unseen-question generalization without reducing verified capabilities. Source verifier strengthened to reject commented/quoted fake statements; optional `guarded_call` CFG true-path and simple numeric contradictory guard statuses; optional `var_assignment` requires real formal VAR and original source assignment; no runtime/feasible-path assertion. P4 evaluator now rejects inappropriate abstention scoring and cannot reduce 40-question eligibility. Forty real Datascrip Indonesian questions without object IDs sealed across 8 domains; live source discovery [#52913140330](https://github.com/ayabenz/nav2015-agent/actions/runs/52913140330) SUCCESS: index attested 40/40, candidates 40/40, procedure handoff 39/40; **0 independently reviewed gold answers, accuracy NOT MEASURED**. Full corpus coverage false in all queries. **Final focused regression [#52913616568](https://github.com/ayabenz/nav2015-agent/actions/runs/52913616568): 124 passed**, old output parity preserved on 12 identical source cases, 840 paired evaluations old 54.37 ms vs new 55.23 ms (`relative_time=1.02`), first performance regression 6.44× corrected. Report `reports/datascrip/aq/P0_P6_REAL_SOURCE_EVIDENCE_NONREGRESSION_20261231.md`. No new image or staging/production deploy; OAuth, protected datascrip branch, immutable generation and private evidence unchanged. **Technical scoped VERIFIED; full AQ PARTIAL / NOT ACCEPTED** (no real-NAV independent semantic holdout, CFG feasibility/VAR transitive gaps). Next: independent expected answers with original-source review; untouched questions separate from contaminated 40 retrieval diagnostic; repeat paired performance on representative NAV workload.

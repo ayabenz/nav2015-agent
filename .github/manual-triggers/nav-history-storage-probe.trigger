@@ -45,3 +45,8 @@ request: final YAML parse + isolated experimental cache artifact, per-object par
 scope: test_nav_incremental_workflow_contract.py; test_nav_unit_producer_parity.py; test_nav_universal_pipeline.py; cache tests
 paid_ai: no
 sequence: incremental-experimental-isolation-final-20270101
+
+request: P9 selective knowledge with independently attested paired dependency graph; P10 source coverage selector; P11 complete current generation gate; P12 two synthetic ZIP versions
+scope: tests/test_nav_universal_pipeline.py; tests/test_nav_p12_incremental_e2e.py and relevant existing cache/probe cases
+paid_ai: no; full Hardened rebuild: no
+sequence: incremental-p9-p12-20270101-01

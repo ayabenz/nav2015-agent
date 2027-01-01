@@ -57,15 +57,17 @@ def refresh_search(repository):
         action = 'incremental'
         reason = 'verified_prior_index_and_unchanged_producer'
     else:
-        count, counts, skipped = build_index([source], temporary)
+        # One parsing pass produces symbols and per-object provenance.
+        count, counts, skipped = build_index([source], temporary,
+                                             seed_source_state=True)
         if skipped or not count:
             raise ValueError('incomplete symbol index: '+str(skipped))
-        # Seed exact per-object source receipts in the same first generation.
-        # Otherwise the next source update must reparse every unchanged unit
-        # despite an apparently valid symbol index.
-        seeded, removed, errors = update_index_incremental([source], temporary)
-        if errors or removed or seeded != count:
-            raise ValueError('initial source/index receipt coverage incomplete')
+        with sqlite3.connect(temporary) as seeded_db:
+            receipts = seeded_db.execute(
+                'SELECT COUNT(*) FROM discovery_source_state'
+            ).fetchone()[0]
+            if receipts != count:
+                raise ValueError('initial source/index receipt coverage incomplete')
         action = 'rebuild'
         reason = 'prior_index_or_producer_unverified'
     temporary.replace(index)

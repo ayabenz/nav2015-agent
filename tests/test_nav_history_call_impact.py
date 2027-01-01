@@ -77,7 +77,7 @@ class HistoricalImpactIndependentTests(unittest.TestCase):
         self.assertEqual(result["status"], "success", result)
         found = {(e["caller_object"], e["callee_object"], e["depth"])
                  for e in result["before"]["edges"]}
-        self.assertIn(("Codeunit735", "Codeunit734", 1), found)
+        self.assertIn(("Codeunit735", "Codeunit734", 1), found, result)
         self.assertIn(("Codeunit736", "Codeunit735", 2), found)
         self.assertEqual(result["after"]["edges"], [])
         self.assertEqual(len(result["removed_call_paths"]), 2)
@@ -88,7 +88,7 @@ class HistoricalImpactIndependentTests(unittest.TestCase):
     def test_known_callers_are_bound_to_original_source_provenance(self):
         result = self._trace(max_depth=1)
         self.assertEqual(result["status"], "success")
-        self.assertEqual(len(result["before"]["edges"]), 1)
+        self.assertEqual(len(result["before"]["edges"]), 1, result)
         edge = result["before"]["edges"][0]
         self.assertEqual(edge["caller_object"], "Codeunit735")
         self.assertEqual(edge["caller_procedure"], "Run")
@@ -99,7 +99,7 @@ class HistoricalImpactIndependentTests(unittest.TestCase):
     def test_comments_strings_and_wrong_typed_receiver_do_not_create_edges(self):
         result = self._trace(max_depth=1)
         self.assertEqual({e["caller_object"] for e in result["before"]["edges"]},
-                         {"Codeunit735"})
+                         {"Codeunit735"}, result)
         self.assertEqual(result["after"]["edges"], [])
 
     def test_limited_candidate_search_must_flag_incomplete(self):

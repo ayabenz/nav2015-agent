@@ -271,11 +271,27 @@ def bind_incremental_source_snapshot(snapshot, source_digest, incremental_attest
                 or candidate.get('activation_authorized') is not False
                 or candidate.get('semantic_answer_accuracy_verified') is not False):
             raise ValueError('Incremental staging candidate does not match repository source')
+        if verified_unit_link is not None:
+            physical = candidate.get('runtime_evidence_integrity')
+            required = ('native_sqlite', 'semantic_index',
+                        'dependency_graph', 'symbol_index')
+            if (not isinstance(physical, dict)
+                    or physical.get('original_source_zip_sha256') != source_digest
+                    or physical.get('activation_authorized') is not False
+                    or any(physical.get('roles', {}).get(role, {}).get('sha256')
+                           != candidate.get('evidence', {}).get(role)
+                           for role in required)
+                    or not physical.get('roles', {}).get('semantic_manifest_sha256')):
+                raise ValueError('P9 Stage Knowledge requires physically verified P11 SQLite and semantic provenance')
         snapshot['incremental_current_evidence_candidate'] = {
             'source_zip_sha256': source_digest,
             'candidate_sha256': candidate['candidate_sha256'],
             'stage_generations': dict(candidate['stages']),
             'required_evidence_sha256': dict(candidate['evidence']),
+            'runtime_integrity_attestation': (
+                candidate.get('runtime_evidence_integrity') if verified_unit_link is not None
+                else None
+            ),
             'activation_authorized': False,
             'semantic_answer_accuracy_verified': False,
         }

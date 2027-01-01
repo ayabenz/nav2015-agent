@@ -41,7 +41,7 @@ def select(batch):
 
 def select_source_impact(impact_path, database_path, previous_graph,
                          current_graph, coverage_path, expected_coverage_sha,
-                         scopes):
+                         scopes, coverage_strategy=None, source_root=None):
     """Explicit, source-backed NAV Test selection (manual opt-in).
 
     Any missing or stale source/graph/coverage input fails closed to the
@@ -60,12 +60,27 @@ def select_source_impact(impact_path, database_path, previous_graph,
         Path(previous_graph) if previous_graph else None,
         Path(current_graph) if current_graph else None,
     )
-    if not coverage_path or not expected_coverage_sha:
-        coverage = None
+    test_root = Path(source_root) if source_root else Path.cwd()
+    if coverage_strategy == "certified_static":
+        if coverage_path or expected_coverage_sha:
+            raise ValueError("Cannot combine source-independent producer with external coverage")
+        from src.nav_history.test_coverage_producer import produce_conservative_coverage
+        key = os.environ.get("NAV_TEST_COVERAGE_ATTESTATION_KEY", "")
+        if len(key) >= 32:
+            coverage = produce_conservative_coverage(impact, tests, test_root, key)
+            import hashlib
+            expected_coverage_sha = hashlib.sha256(json.dumps(
+                coverage, sort_keys=True, separators=(",", ":")
+            ).encode()).hexdigest()
+        else:
+            coverage = None
+    elif coverage_strategy is None or coverage_strategy == "external_receipt":
+        coverage = (json.loads(Path(coverage_path).read_text())
+                    if coverage_path and expected_coverage_sha else None)
     else:
-        coverage = json.loads(Path(coverage_path).read_text())
+        raise ValueError("Unsupported NAV Test coverage strategy")
     result = plan_nav_test_impact(
-        impact, coverage, tests, Path("."), expected_coverage_sha
+        impact, coverage, tests, test_root, expected_coverage_sha
     )
     if not set(result["selected"]).issubset(set(tests)):
         raise ValueError("Source impact selector selected a test outside explicit scope")
@@ -103,7 +118,7 @@ def select_source_impact_config(configuration_file):
         local(config["impact_manifest"]), local(config["history_database"]),
         local(config["previous_graph"]), local(config["current_graph"]),
         local(config.get("coverage")), config.get("coverage_sha256"),
-        scopes,
+        scopes, config.get("coverage_strategy"),
     )
 
 

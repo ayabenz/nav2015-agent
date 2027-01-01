@@ -1,0 +1,66 @@
+"""Conservative NAV test selection from independently produced source coverage."""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+
+from src.nav_history.stage_reuse import plan_verified_unit_reuse
+
+
+def plan_nav_test_impact(impact: dict, coverage: dict | None,
+                         all_test_files: list[str], source_root: Path) -> dict:
+    """Never infer test coverage from object IDs, procedure names or test titles.
+
+    Coverage receipts must be independently produced and authenticated by CI.
+    Without complete coverage, every explicitly supplied test remains required.
+    """
+    if not isinstance(all_test_files, list) or any(
+        not isinstance(f, str) or not f.startswith("tests/test_") or not f.endswith(".py")
+        for f in all_test_files
+    ):
+        raise ValueError("Test inventory must list explicit NAV test modules")
+    tests = sorted(set(all_test_files))
+    affected = set(impact.get("impact", {}).get("changed_objects", [])) | {
+        item["object"] for item in impact.get("impact", {}).get("affected_objects", [])
+    }
+    # Mandatory contract/regression set is supplied by the caller and never
+    # inferred from an arbitrary business object or hardcoded domain rule.
+    if not isinstance(coverage, dict) or coverage.get("schema") != "nav-test-coverage-v1":
+        return {"mode": "conservative_all", "reason": "coverage_receipt_missing",
+                "selected": tests, "skipped": [], "semantic_correctness_verified": False}
+    if (coverage.get("source_impact_sha256") != impact.get("plan_sha256")
+            or coverage.get("complete") is not True
+            or not isinstance(coverage.get("tests"), dict)
+            or set(coverage["tests"]) != set(tests)):
+        return {"mode": "conservative_all", "reason": "coverage_incomplete_or_mismatch",
+                "selected": tests, "skipped": [], "semantic_correctness_verified": False}
+    selected, skipped = [], []
+    for test in tests:
+        proof = coverage["tests"][test]
+        file_path = (source_root / test).resolve()
+        try:
+            file_path.relative_to(source_root.resolve())
+            bytes_ = file_path.read_bytes()
+        except (OSError, ValueError):
+            return {"mode": "conservative_all", "reason": "test_file_unverifiable",
+                    "selected": tests, "skipped": [], "semantic_correctness_verified": False}
+        if (not isinstance(proof, dict)
+                or proof.get("test_sha256") != hashlib.sha256(bytes_).hexdigest()
+                or not isinstance(proof.get("source_dependencies"), list)
+                or proof.get("dynamic_dependencies_resolved") is not True):
+            return {"mode": "conservative_all", "reason": "test_coverage_unverifiable",
+                    "selected": tests, "skipped": [], "semantic_correctness_verified": False}
+        targets = set(proof["source_dependencies"])
+        if not all(isinstance(k, str) for k in targets):
+            raise ValueError("Invalid test-source dependency identities")
+        if targets & affected or proof.get("mandatory") is True:
+            selected.append(test)
+        else:
+            skipped.append(test)
+    if impact.get("requires_full_analysis"):
+        return {"mode": "conservative_all", "reason": "source_or_analyzer_invalidation",
+                "selected": tests, "skipped": [], "semantic_correctness_verified": False}
+    return {"mode": "verified_coverage_selection", "reason": "attested_source_coverage",
+            "selected": selected, "skipped": skipped,
+            "semantic_correctness_verified": False}

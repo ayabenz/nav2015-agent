@@ -1,3 +1,25 @@
+## 2027-01-01 — Hasil terukur pada seluruh original NAV source dan root cause P12
+
+**P7–P8 source-backed producer parity VERIFIED (scoped)** — [workflow #53099394161](https://github.com/ayabenz/nav2015-agent/actions/runs/53099394161) SUCCESS; artifact `nav-original-source-p7p8-parity-53099394161` SHA-256 ZIP artifact `ddcbb7f6bcf70de651d24d18da6e9171f86612b82624ded4b0e735f40bee6e21`.
+Kedua parser/analyzer menggunakan ZIP source SHA `d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86`, original depgraph SHA `ec2133579b21e3153974d202c17f96d45b775c8b51733967a5555ac19d4c54d6`, 4.696 object, verified exact canonical JSON output legacy == opt-in cold == opt-in warm:
+
+| Tahap | Legacy seconds | Unit cold seconds | Unit warm seconds | Full-result SHA-256 |
+|---|---:|---:|---:|---|
+| Extended Validation | 34.654 | 228.147 | 7.308 | `dc4631e2b9002ef49cfe82bc1707e13f24d2fb410df3870af46b9bcb68078631` |
+| Global Analysis | 32.678 | 314.602 | 10.587 | `a643bd10a582444c70df3d3c022075c5c0d63adfcf7ca4fcc72839f23e91da7c` |
+
+Extended menyamai 11.035 typed variable calls, 1.505 dynamic run targets, 4.157 triggers, 21 job queue evidence. Global menyamai 25.114 entrypoints, 703 bodies dan seluruh hasil extended. **Cold run 6.6×/9.6× lebih lambat dari legacy: JANGAN aktifkan unit-cache sebagai default tanpa optimasi cold; warm cache 4.7×/3.1× lebih cepat.** Hasil identik tidak membuktikan peningkatan akurasi semantic answer karena generator pembanding masih producer legacy, bukan expected answer NAV independen.
+
+**P12 original-source trial #53100383298 SUCCESS:** simulasi transient terhadap original ZIP menambah **1 object source version** dan tepat **1 changed object**, tidak mengupload ZIP simulasi atau merubah current MCP. Hasil awal transitive graph affected objects **4.166** untuk satu perubahan komentar; ini secara teknis aman tetapi boros. Akar masalah umum: dependency closure diterapkan tanpa membedakan edit executable vs non-executable.
+
+Perbaikan generik: `incremental_pipeline.py` mengklasifikasi perubahan lexical C/AL (`lexical_tokens(...,strip_braces=False)`) dengan original SHA evidence, `impact_plan.py` menahan propagasi lintas object hanya jika source syntax token tetap identik (whitespace / `//` comments), tetapi selalu mewajibkan changed object diindeks ulang. `knowledge_delta.py` dapat reuse artifact object lain jika source/graph/analyzer identik dan masing-masing artifact SHA cocok. Perubahan literal string, field, procedure atau executable tetap memakai reverse dependency graph. Tidak ada special-case object, process, WMS atau question mapping.
+
+[Focused #53100906100](https://github.com/ayabenz/nav2015-agent/actions/runs/53100906100) SUCCESS 53 tests (18+22+3+2+3+3+2), termasuk comment-only no propagation dan string-literal changes retain propagation. [Original source retest #53100999064](https://github.com/ayabenz/nav2015-agent/actions/runs/53100999064) dijalankan untuk memverifikasi affected objects turun menjadi 1 pada source asli, result harus diperiksa di log sebelum acceptance.
+
+**Acceptance masih PARTIAL**: opt-in cold regression belum diatasi; P9–P11 live canonical producer/promotion wiring belum lengkap; real ZIP baru dari pengguna belum tersedia; untouched new-question accuracy dan authenticated remote Railway staged E2E belum diuji. Production, `datascrip`, OAuth, GHCR tidak berubah; Gemini/Vertex tidak digunakan; no full Hardened rebuild.
+
+---
+
 # NAV2015 MCP — P7–P12 incremental producer & evidence acceptance (1 Januari 2027)
 
 **Keseluruhan: PARTIAL / NOT ACCEPTED sampai semua gerbang benar-benar terbukti.**

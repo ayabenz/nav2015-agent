@@ -61,7 +61,20 @@ def symbols_of(parsed, source_file, first_line):
     rows += [row("trigger", t["name"], None, t["section"], t["line"], t["line"]) for t in parsed["triggers"]]
     return rows
 
-def build_index(inputs, db_path):
+def _source_indexer_digest():
+    return hashlib.sha256(
+        (INCREMENTAL_INDEX_VERSION + inspect.getsource(parse_nav_text)
+         + inspect.getsource(symbols_of)).encode("utf-8")
+    ).hexdigest()
+
+
+def _source_object_digest(version, name, first_line, block):
+    return hashlib.sha256(
+        (version + "\\0" + name + "\\0" + str(first_line) + "\\0" + block).encode("utf-8")
+    ).hexdigest()
+
+
+def build_index(inputs, db_path, *, seed_source_state=False):
     db_path = Path(db_path); db_path.parent.mkdir(parents=True, exist_ok=True)
     if db_path.exists(): db_path.unlink()
     db = sqlite3.connect(db_path)
@@ -69,6 +82,11 @@ def build_index(inputs, db_path):
     # adds redundant B-tree mutations. Recreate the same indexes once after insert.
     table_schema, index_schema = SCHEMA.split("CREATE INDEX", 1)
     db.executescript(table_schema)
+    if seed_source_state:
+        db.execute("""CREATE TABLE discovery_source_state(
+            object_type TEXT NOT NULL, object_id INT NOT NULL,
+            source_digest TEXT NOT NULL, PRIMARY KEY(object_type, object_id))""")
+        source_version = _source_indexer_digest()
     seen, skipped = set(), []
     for src in inputs:                                  # later inputs replace earlier ones for the same object
         for name, first_line, block in iter_objects(src):
@@ -80,6 +98,9 @@ def build_index(inputs, db_path):
             if key in seen: db.execute("DELETE FROM symbols WHERE object_type=? AND object_id=?", key)
             seen.add(key)
             db.executemany("INSERT INTO symbols VALUES(?,?,?,?,?,?,?,?,?,?)", symbols_of(parsed, name, first_line))
+            if seed_source_state:
+                db.execute("INSERT OR REPLACE INTO discovery_source_state VALUES(?,?,?)",
+                           (*key, _source_object_digest(source_version, name, first_line, block)))
     db.executescript("CREATE INDEX" + index_schema)
     db.commit()
     counts = dict(db.execute("SELECT kind, COUNT(*) FROM symbols GROUP BY kind"))
@@ -95,7 +116,7 @@ def update_index_incremental(inputs, db_path):
     Returns (changed_objects, removed_objects, skipped_errors).
     """
     db_path = Path(db_path)
-    indexer_digest = hashlib.sha256((INCREMENTAL_INDEX_VERSION + inspect.getsource(parse_nav_text) + inspect.getsource(symbols_of)).encode("utf-8")).hexdigest()
+    indexer_digest = _source_indexer_digest()
     db_path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(db_path)
     try:
@@ -118,7 +139,7 @@ def update_index_incremental(inputs, db_path):
                     skipped.append(f"Unrecognized object header: {name}")
                     continue
                 key = (header.group(1).title(), int(header.group(2)))
-                digest = hashlib.sha256((indexer_digest + "\\0" + name + "\\0" + str(first_line) + "\\0" + block).encode("utf-8")).hexdigest()
+                digest = _source_object_digest(indexer_digest, name, first_line, block)
                 incoming[key] = (digest, name, first_line, block)
         previous = {
             (typ, oid): digest for typ, oid, digest in db.execute(

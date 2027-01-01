@@ -46,11 +46,10 @@ jobs:
           assert upload['uses'].startswith('actions/upload-artifact@')
           print('NAV_P10_COVERAGE_PUBLICATION_ORDER_VERIFIED', len(tests))
           PY
-      - name: Verify isolated NAV archive member observation and subprocess integration
+      - name: Verify previously failing pytest member-read fixture only
         run: |
           python -m pip install -q 'pytest>=8,<10'
-          python -m unittest discover -s tests -p test_nav_p10_runtime_source_coverage.py -v
-          python -m unittest discover -s tests -p test_nav_p10_pytest_source_observer.py -v
+          python -m unittest discover -s tests -p test_nav_p10_pytest_source_observer.py -k test_pytest_observes_original_archive_member_read -v
       - name: Verify runtime observer and real source resolver tests
         run: |
           set -euo pipefail

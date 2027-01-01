@@ -1,3 +1,12 @@
+## 2027-01-01 — NAV Test dikembalikan ke implementasi lama (permintaan pengguna)
+
+- **Rollback aktif:** `.github/workflows/python-tests.yml` sekarang exact blob SHA `7d816054bcf602af4b5b4b339598d7ba4cb76649` sama dengan branch `datascrip`; `scripts/select_nav_test_batch.py` exact blob SHA `66e2a54e395e64d18664bd9ff1da38d70a7056a8` sama dengan branch `datascrip`. Fitur opt-in P10 `nav_impact_config`, `nav_static_isolated`, dan `nav_runtime_coverage` tidak lagi masuk workflow utama.
+- **CI:** [#53156007974](https://github.com/ayabenz/nav2015-agent/actions/runs/53156007974) SUCCESS, 32 selected pytest untuk selector lama dan universal incremental P11, plus satu tes kontrak rollback. Tidak menjalankan seluruh suite atau mengulang bucket probe.
+- Workflow eksperimen P10 `nav-p10-source-runtime.yml` dan trigger khususnya dihapus; pengujian optimasi P10 dikeluarkan dari probe staging biasa. Source library riset historis P10 belum dihapus agar tidak mengganggu catatan dan pengujian pipeline lainnya; fitur tersebut **tidak dipanggil** dari NAV Test utama.
+- **Keputusan:** Hentikan P10 test-to-object/CFG optimization. Gunakan NAV Test lama dengan explicit relevant test scopes. Fokus P11 incremental evidence dan semantik jawaban MCP. Tidak mengubah branch terlindung `datascrip`, production, dan active Railway pointer.
+
+---
+
 ## 2027-01-01 — P10 ZIP-member provenance dan P11 staging-root isolation (terverifikasi)
 
 - **P10:** CI [#53151350221](https://github.com/ayabenz/nav2015-agent/actions/runs/53151350221) SUCCESS: tujuh jalur eksekusi NAV Test berada sebelum pengunggahan laporan; sembilan test source asli lulus. Observer ZIP-member generik pada `test_runtime_coverage.py` mencatat SHA-256 identitas anggota arsip yang benar-benar dibaca per test, tanpa memasukkan source/identitas mentah ke laporan, dan tanpa menyatakan branch coverage lengkap. [#53151899346](https://github.com/ayabenz/nav2015-agent/actions/runs/53151899346) gagal pada fixture newline literal, bukan implementasi ZIP; diperbaiki pada commit 5c5e460. [#53152001938](https://github.com/ayabenz/nav2015-agent/actions/runs/53152001938) **SUCCESS** dengan satu test perbaikan terfokus serta sembilan test NAV source, tidak mengulang enam unit yang sudah lulus.

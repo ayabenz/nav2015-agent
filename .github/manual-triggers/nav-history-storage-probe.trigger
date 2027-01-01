@@ -203,3 +203,7 @@ request: P10 real pytest subprocess source-access runtime observation with manua
 scope: test_nav_p10_pytest_source_observer.py, test_nav_p10_runtime_source_coverage.py, test_nav_incremental_workflow_contract.py, test_nav_p11_native_candidate_inventory.py, test_nav_p12_incremental_e2e.py
 paid_ai: no; full Hardened: no
 sequence: p10-observed-coverage-manual-workflow-20270101
+
+request: rerun real P10 pytest subprocess audit plugin unit contract after moving pytest install ahead of it, P11 Native catalog+current full bundle regression
+scope: test_nav_p10_pytest_source_observer.py test_nav_p10_runtime_source_coverage.py test_nav_p11_native_candidate_inventory.py test_nav_p12_incremental_e2e.py, related explicit regression scripts
+sequence: p10-pytest-plugin-installer-20270101

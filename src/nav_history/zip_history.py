@@ -379,6 +379,39 @@ def index_history(db_path: Path, ref: str, zip_path: str,
         if blob != last_blob:
             commits.append(revision)
             last_blob = blob
+    # No-op replay must be strictly read-only: opening an already-indexed
+    # database for schema initialization can change its file SHA even when
+    # there is no new source. That would waste private Railway storage.
+    if db_path.is_file():
+        with sqlite3.connect(f"file:{db_path.resolve()}?mode=ro&immutable=1",
+                             uri=True) as existing_db:
+            prior_versions = existing_db.execute(
+                "PRAGMA user_version"
+            ).fetchone()[0]
+            if prior_versions == 2:
+                recorded = existing_db.execute(
+                    "SELECT commit_sha,parent_snapshot,zip_blob FROM snapshots ORDER BY rowid"
+                ).fetchall()
+                if len(recorded) == len(commits):
+                    compatible = all(
+                        row == (commit, commits[idx - 1] if idx else None,
+                                git("rev-parse", f"{commit}:{zip_path}"))
+                        for idx, (row, commit) in enumerate(zip(recorded, commits))
+                    )
+                    if not compatible:
+                        raise ValueError("Restored history differs from requested source lineage")
+                    if existing_db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                        raise ValueError("Restored historical SQLite integrity check failed")
+                    source_rows = existing_db.execute(
+                        "SELECT COUNT(*) FROM object_versions"
+                    ).fetchone()[0]
+                    fts_rows = existing_db.execute(
+                        "SELECT COUNT(*) FROM history_fts_sources"
+                    ).fetchone()[0]
+                    if source_rows != fts_rows:
+                        raise ValueError("Restored history FTS source mapping incomplete")
+                    return [{"commit": revision, "status": "already_indexed"}
+                            for revision in commits]
     db_path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(db_path)
     try:

@@ -29,3 +29,9 @@ request: P0-P6 shared NAV pipeline impact + per-object reuse receipt gate regres
 scope: test_nav_universal_pipeline.py, test_nav_zip_history.py, private-store and MCP runtime verification
 paid_ai: disabled
 sequence: universal-incremental-p0p6-20270101-02
+
+request: P0-P6 final original 4696 NAV object impact SHA proof and four MCP tools staging verification
+scope: focused selected regression + private bucket snapshot readback + no new generation if source identical
+no_full_hardened: true
+paid_ai: disabled
+sequence: universal-p0-p6-final-original-source-20270101

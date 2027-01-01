@@ -1,3 +1,13 @@
+## 2027-01-01 — P3 historical CALL graph ACCEPTED (typed direct/reverse static scope)
+
+- Added `src/nav_history/historical_call_impact.py` for bounded depth-2 source-attested reverse CALL graph from **two historical Git SHA snapshots**. Uses FTS-ranked snapshot candidates, independently SHA-verified original caller and callee C/AL bytes, preexisting NAV typed receiver/arity/same-object resolver and structured before/after upstream edges; explicitly marks incomplete candidate budgets and unknown dynamic dispatch. No business-object ID special case or claim of runtime execution.
+- Registered public read-only `trace_nav_historical_call_impact` in `src/nav_ai/mcp_server.py`, updated MCP tool inventory **31 externally exposed**; NAV Test legacy and Extended/Global modes unchanged.
+- Initial [#53169143370](https://github.com/ayabenz/nav2015-agent/actions/runs/53169143370) FAILED 3/6 due synthetic test fixtures missing parser-required two-space NAV `CODE` section header indent. [#53169375463](https://github.com/ayabenz/nav2015-agent/actions/runs/53169375463) isolated exact error `Expected one callee procedure 'Execute'; found 0`. Fixed **fixture validity**, not production parser or special-casing Codeunit; focused [#53169456138](https://github.com/ayabenz/nav2015-agent/actions/runs/53169456138) **SUCCESS 7/7**.
+- Fresh independent held-out [#53169605124](https://github.com/ayabenz/nav2015-agent/actions/runs/53169605124) **SUCCESS**: 3 tests each spanning eight distinct NAV functional domains, verified exact two-hop upstream removal 8/8, false-edge rejection 8/8, and explicit incomplete budget detection 8/8. Plus **2 actual MCP stdio tests PASS**, both existing and new tools discovered without contract break.
+- **P3 ACCEPTED only for source-verified static typed CALL paths** (not execution or fully resolved WITH/dynamic edges). P1/P2 ACCEPTED at their scoped evidence gates. Proceed to P4 independent semantic answer correctness work. P4–P6 NOT ACCEPTED until their own evidence gates.
+
+---
+
 ## 2027-01-01 — Priority P2 historical source logic diff ACCEPTED (static-source scope)
 
 - Generic `src/nav_history/logic_deltas.py` now extracts source-line evidence for IF/ELSE, CASE, assignment, validations/effects and qualified CALLs using existing C/AL CFG tokenizer. It compares **ordered source events with exact source character spans and guard-context hashes**, ensuring same-line THEN/ELSE CALL swaps and statement reorder are not silently classified unchanged. Identical comments do not create executable deltas. Source expressions beyond snippets use full SHA-256 for comparison; oversized analysis fails closed as partial.

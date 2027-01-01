@@ -63,8 +63,8 @@ def simulate_verified_delta(previous_root: Path, output_root: Path,
     if (result["source_sha256"] != new_source_sha
             or current["source_sha256"] != new_source_sha
             or current["unit_count"] != previous["unit_count"]
-            or result["incremental"]["reencoded_units"] < 1
-            or result["incremental"]["reused_units"] < 1):
+            or result["incremental"]["reencoded_units"] != 0
+            or result["incremental"]["reused_units"] != current["unit_count"]):
         raise ValueError("P11 original-source semantic incremental generation mismatch")
     report = {
         "schema": "nav-p11-real-original-source-semantic-delta-v1",

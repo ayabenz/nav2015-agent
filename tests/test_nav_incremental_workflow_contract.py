@@ -53,6 +53,12 @@ class IncrementalProducerWorkflowTests(unittest.TestCase):
         text = (ROOT / ".github/workflows/python-tests.yml").read_text()
         parsed = yaml.load(text, Loader=yaml.BaseLoader)
         self.assertIn("nav_impact_config", parsed["on"]["workflow_dispatch"]["inputs"])
+        self.assertEqual(
+            parsed["on"]["workflow_dispatch"]["inputs"]["nav_static_isolated"]["default"],
+            "false",
+        )
+        self.assertIn("PYTEST_DISABLE_PLUGIN_AUTOLOAD:", text)
+        self.assertIn("NAV_TEST_COVERAGE_ISOLATED_RUNNER:", text)
         self.assertIn("NAV_TEST_COVERAGE_ATTESTATION_KEY:", text)
         self.assertIn("secrets.NAV_TEST_COVERAGE_ATTESTATION_KEY", text)
         self.assertIn("select_nav_test_batch.py --source-impact-config", text)

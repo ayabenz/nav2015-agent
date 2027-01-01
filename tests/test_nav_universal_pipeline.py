@@ -397,7 +397,7 @@ class UniversalPipelineTests(unittest.TestCase):
         for name in names:
             f = base / name
             f.parent.mkdir(exist_ok=True)
-            f.write_text(name)
+            f.write_text("def test_pure():\n    assert 1 + 1 == 2\n" if name == names[1] else name)
         receipt = {
             "schema": "nav-test-coverage-v1",
             "source_impact_sha256": plan["plan_sha256"],
@@ -408,7 +408,8 @@ class UniversalPipelineTests(unittest.TestCase):
                            "dynamic_dependencies_resolved": True},
                 names[1]: {"source_dependencies": [],
                            "test_sha256": hashlib.sha256(names[1].encode()).hexdigest(),
-                           "dynamic_dependencies_resolved": True},
+                           "dynamic_dependencies_resolved": True,
+                           "static_source_independence_proved": True},
             },
         }
         safe_default = plan_nav_test_impact(plan, receipt, names, base)

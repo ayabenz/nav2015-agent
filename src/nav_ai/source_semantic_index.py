@@ -313,7 +313,37 @@ def build_incremental_semantic_index(previous_body: Path,
         current = identities(new_rows)
         reused = {uid: previous[key] for key, uid in current.items()
                   if key in previous}
-        new_ids = sorted(set(current.values()) - set(reused))
+        # For an executable-token-preserving edit, object bytes may change
+        # while the precise unstemmed text encoded by the model is identical.
+        # Reuse only after re-deriving and comparing *exact* encoder inputs
+        # from both separately SHA-verified original NAV source ZIPs.
+        def semantic_identity(rows):
+            counts = {}
+            mapping = {}
+            for uid, typ, oid, procedure, kind, _sha in rows:
+                group = (typ.casefold(), oid, procedure.casefold(), kind.casefold())
+                ordinal = counts.get(group, 0)
+                counts[group] = ordinal + 1
+                mapping[(*group, ordinal)] = uid
+            return mapping
+        old_semantic_ids = semantic_identity(old_rows)
+        new_semantic_ids = semantic_identity(new_rows)
+        semantic_candidates_to_compare = {
+            uid: old_semantic_ids[key] for key, uid in new_semantic_ids.items()
+            if uid not in reused and key in old_semantic_ids
+        }
+        if semantic_candidates_to_compare:
+            old_full_rows = old_body.execute(
+                "SELECT u.id,u.object_type,u.object_id,u.original_member,"
+                "u.object_source_start,u.procedure_start,u.procedure,u.unit_kind "
+                "FROM units u ORDER BY u.id"
+            ).fetchall()
+            selected_old = [row for row in old_full_rows
+                            if row[0] in set(semantic_candidates_to_compare.values())]
+            old_encoded_texts, _ = _original_unit_texts(
+                previous_body, old_metadata, selected_old)
+        else:
+            old_encoded_texts = {}
         # Recover the original unstemmed text for all current units; this also
         # independently measures the count of truncated source units.
         # Encoding work itself is restricted to new or changed identities.
@@ -324,6 +354,10 @@ def build_incremental_semantic_index(previous_body: Path,
         ).fetchall()
         original_texts, truncated_units = _original_unit_texts(
             current_body, new_metadata, full_rows)
+        for uid, prior in semantic_candidates_to_compare.items():
+            if original_texts[uid] == old_encoded_texts[prior]:
+                reused[uid] = prior
+        new_ids = sorted(set(current.values()) - set(reused))
     if encoder is None and new_ids:
         encoder = _load_encoder(model_revision)
     output.parent.mkdir(parents=True, exist_ok=True)

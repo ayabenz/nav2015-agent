@@ -7,3 +7,6 @@ retry: corrected bare workflow imports for targeted P9-P11 source-backed CI
 
 retry: P9 and P10 passed; verify P11 unit linkage NameError corrected in current source
 2027-01-01 attempt 3
+
+request: P9 single-parse index seed, exact changed-object parser count, P10 selector, P11 immutable evidence gate
+2027-01-01 attempt 4, no paid model, no full Hardened

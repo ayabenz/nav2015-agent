@@ -105,5 +105,26 @@ class HistoricalLogicDeltaIndependentTests(unittest.TestCase):
         self.assertIn("historical_logic_block_budget_exceeded",
                       result["diagnostics_before"])
 
+    def test_reordered_assignments_do_not_disappear_into_same_multiset(self):
+        old = "BEGIN\n First := Header.Value;\n Second := First;\nEND;"
+        new = "BEGIN\n Second := First;\n First := Header.Value;\nEND;"
+        delta = self._result(old, new)
+        self.assertGreater(delta["added_total"], 0)
+        self.assertGreater(delta["removed_total"], 0)
+        self.assertFalse(delta["data_value_executed"])
+
+    def test_same_statement_moved_from_true_to_false_branch_is_detected(self):
+        old = ("BEGIN\n IF IsValid THEN\n"
+               "   Posting.Apply()\n ELSE\n   MESSAGE('none');\nEND;")
+        new = ("BEGIN\n IF IsValid THEN\n"
+               "   MESSAGE('none')\n ELSE\n   Posting.Apply();\nEND;")
+        delta = self._result(old, new)
+        self.assertGreater(delta["added_total"], 0)
+        self.assertGreater(delta["removed_total"], 0)
+        branches = [e["guard_context"] for e in delta["added"]]
+        self.assertTrue(any(any("ELSE" in guard for guard in path)
+                            for path in branches))
+        self.assertFalse(delta["dynamic_dispatch_resolved"])
+
 if __name__ == "__main__":
     unittest.main()

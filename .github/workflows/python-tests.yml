@@ -237,14 +237,6 @@ jobs:
               assert paths.index("!.github/workflows/ukr-stage1-audit.yml") > paths.index(".github/workflows/**")
           print("CI workflow YAML and required test gates: PASS")
           PY
-      - name: Publish source access observations (not a coverage-completeness certificate)
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.nav_runtime_coverage == true
-        uses: actions/upload-artifact@v4
-        with:
-          name: nav-p10-observed-source-access-${{ github.run_id }}
-          path: ${{ runner.temp }}/nav-test-source-observations/*.json
-          if-no-files-found: warn
-          retention-days: 14
       - name: Run selected test batch
         if: steps.scope.outputs.mode == 'selected'
         env:
@@ -310,6 +302,14 @@ jobs:
       - name: Run full test suite
         if: steps.scope.outputs.mode == 'full'
         run: .venv/bin/python -m pytest -vv --durations=30 -o console_output_style=count
+      - name: Publish source access observations (not a coverage-completeness certificate)
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.nav_runtime_coverage == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: nav-p10-observed-source-access-${{ github.run_id }}
+          path: ${{ runner.temp }}/nav-test-source-observations/*.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Record NAV Test performance evidence
         if: always()
         shell: bash

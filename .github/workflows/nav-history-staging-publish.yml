@@ -38,6 +38,30 @@ jobs:
           python -m unittest discover -s tests -p test_nav_zip_history.py -v
           python -m unittest discover -s tests -p test_nav_history_private_store.py -v
           python -m unittest discover -s tests -p test_nav_history_runtime_install.py -v
+      - name: Resolve Railway staging credentials inside ephemeral runner
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+          RAILWAY_PROJECT_ID: aef54bff-13b8-4e79-a3f2-71d13557010c
+          RAILWAY_ENVIRONMENT_ID: 8ed95478-c85a-4a7e-8665-2538d72eda3b
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN" || { echo "::error::Missing RAILWAY_STAGING_TOKEN"; exit 1; }
+          npm install -g @railway/cli
+          python -m pip install --disable-pip-version-check -q boto3
+          umask 077
+          railway bucket credentials \
+            --bucket 5ca5bdf0-5a5e-40e1-9c63-910140379457 \
+            --environment "$RAILWAY_ENVIRONMENT_ID" --json \
+            > "$RUNNER_TEMP/nav-history-staging-credentials.json"
+      - name: Restore latest private history SQLite checkpoint for incremental indexing
+        env:
+          NAV_HISTORY_S3_PREFIX: history/staging
+        run: |
+          set -euo pipefail
+          python -m nav_history.railway_bucket_bridge restore \
+            --credentials "$RUNNER_TEMP/nav-history-staging-credentials.json" \
+            --expected-bucket nav2015-private-evidence-djrjpe \
+            --database output/nav_source_history.sqlite
       - name: Index exact immutable split-object ZIP source baseline
         run: |
           set -euo pipefail
@@ -57,9 +81,12 @@ jobs:
           from pathlib import Path
           from nav_history.private_store import verify_source_database
           import subprocess
-          source_commit=subprocess.check_output(
-              ["git", "rev-parse", "refs/heads/nav-history-source"], text=True
-          ).strip()
+          # Source head can contain commits that did not change the ZIP.
+          # The indexed source revision is always the last ZIP-changing commit.
+          with sqlite3.connect("output/nav_source_history.sqlite") as db:
+              source_commit=db.execute(
+                  "SELECT commit_sha FROM snapshots ORDER BY rowid DESC LIMIT 1"
+              ).fetchone()[0]
           manifest=verify_source_database(Path("output/nav_source_history.sqlite"), source_commit)
           with sqlite3.connect("output/nav_source_history.sqlite") as db:
               object_count=db.execute("SELECT COUNT(*) FROM snapshot_objects").fetchone()[0]
@@ -69,21 +96,6 @@ jobs:
           print("STAGING_HISTORY_DATABASE_VERIFIED", manifest["snapshot_count"],
                 manifest["object_count"], manifest["database_size"])
           PY
-      - name: Resolve Railway staging credentials inside ephemeral runner
-        env:
-          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
-          RAILWAY_PROJECT_ID: aef54bff-13b8-4e79-a3f2-71d13557010c
-          RAILWAY_ENVIRONMENT_ID: 8ed95478-c85a-4a7e-8665-2538d72eda3b
-        run: |
-          set -euo pipefail
-          test -n "$RAILWAY_TOKEN" || { echo "::error::Missing RAILWAY_STAGING_TOKEN"; exit 1; }
-          npm install -g @railway/cli
-          python -m pip install --disable-pip-version-check -q boto3
-          umask 077
-          railway bucket credentials \
-            --bucket 5ca5bdf0-5a5e-40e1-9c63-910140379457 \
-            --environment "$RAILWAY_ENVIRONMENT_ID" --json \
-            > "$RUNNER_TEMP/nav-history-staging-credentials.json"
       - name: Publish only isolated staging history generation
         env:
           NAV_HISTORY_S3_PREFIX: history/staging
@@ -93,7 +105,7 @@ jobs:
             --credentials "$RUNNER_TEMP/nav-history-staging-credentials.json" \
             --expected-bucket nav2015-private-evidence-djrjpe \
             --database output/nav_source_history.sqlite \
-            --commit "$(git rev-parse refs/heads/nav-history-source)"
+            --commit "$(python -c 'import sqlite3; db=sqlite3.connect("output/nav_source_history.sqlite"); print(db.execute("SELECT commit_sha FROM snapshots ORDER BY rowid DESC LIMIT 1").fetchone()[0])')"
       - name: Read back and prove source bytes + DB integrity
         env:
           NAV_HISTORY_S3_PREFIX: history/staging

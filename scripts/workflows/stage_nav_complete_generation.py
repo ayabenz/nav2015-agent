@@ -61,6 +61,8 @@ def stage_from_config(config_file: Path, output_file: Path):
     record = package_current_generation(
         candidate, config["evidence_artifacts"], stages,
         evidence_root, store, source_relative, semantic_relative,
+        (str(relative_path(config["native_candidate_catalog"]).relative_to(evidence_root))
+         if config.get("native_candidate_catalog") else None),
     )
     atomic_json(output_file, record)
     print("NAV_P11_COMPLETE_CURRENT_GENERATION_STAGED",

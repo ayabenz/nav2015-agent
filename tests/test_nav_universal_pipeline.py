@@ -1,5 +1,6 @@
 """Independent fixture-based tests for universal incremental pipeline plans."""
-import json
+import io
+import zipfile
 import sqlite3
 import tempfile
 import unittest
@@ -7,7 +8,19 @@ from pathlib import Path
 
 from src.nav_history.zip_history import init_db, ingest_snapshot
 from src.nav_history.incremental_pipeline import make_impact_manifest, verify_impact_manifest
-from tests.test_nav_zip_history import archive, source
+def archive(body):
+    target = io.BytesIO()
+    with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as z:
+        z.writestr("objects.txt", body.encode("cp1252"))
+    return target.getvalue()
+
+
+def source(object_id, expression="ERROR('No');"):
+    return (f"OBJECT Codeunit {object_id} Unit {object_id}\n{{\n"
+            "OBJECT-PROPERTIES\n{\n Date=01/01/26;\n Time=12:00:00;\n"
+            " Modified=Yes;\n Version List=TEST;\n}\n"
+            f"CODE\n{{\n PROCEDURE Run();\n BEGIN\n {expression}\n END;\n}}\n}}\n")
+
 
 
 class UniversalPipelineTests(unittest.TestCase):

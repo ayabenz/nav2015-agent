@@ -127,7 +127,7 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
             self.assertEqual(stages[stage]["reused"], ["codeunit1"])
             self.assertEqual(stages[stage]["replaced"], ["codeunit2", "codeunit4"])
             self.assertFalse(stages[stage]["activation_authorized"])
-        roles = ("native_sqlite", "semantic_index", "dependency_graph")
+        roles = ("native_sqlite", "semantic_index", "dependency_graph", "symbol_index")
         evidence = {}
         for role in roles:
             target = self.root / (role + ".bin")

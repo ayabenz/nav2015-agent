@@ -32,6 +32,8 @@ jobs:
         run: |
           if grep -qx 'scope=p11_store_isolation' .github/manual-triggers/nav-history-storage-probe.trigger; then
             echo 'mode=p11_store_isolation' >> "$GITHUB_OUTPUT"
+          elif grep -qx 'scope=history_p2_logic' .github/manual-triggers/nav-history-storage-probe.trigger; then
+            echo 'mode=history_p2_logic' >> "$GITHUB_OUTPUT"
           elif grep -qx 'scope=history_p1_original_source_holdout' .github/manual-triggers/nav-history-storage-probe.trigger; then
             echo 'mode=history_p1_original_source_holdout' >> "$GITHUB_OUTPUT"
           elif grep -qx 'scope=history_p1_search' .github/manual-triggers/nav-history-storage-probe.trigger; then
@@ -47,6 +49,15 @@ jobs:
           else
             echo 'mode=normal' >> "$GITHUB_OUTPUT"
           fi
+      - name: Verify P2 source logic delta semantics and prior MCP contract
+        if: steps.scope.outputs.mode == 'history_p2_logic'
+        env:
+          PYTHONPATH: src:.
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7'
+          python -m unittest discover -s tests -p test_nav_history_logic_deltas.py -v
+          python -m unittest discover -s tests -p test_nav_history_mcp_compare.py -v
       - name: Evaluate P1 on untouched original NAV source questions
         if: steps.scope.outputs.mode == 'history_p1_original_source_holdout'
         env:

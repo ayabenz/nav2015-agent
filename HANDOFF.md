@@ -1,3 +1,13 @@
+## 2027-01-01 — P10/P11 actual test-inventory acceptance checkpoint
+
+[Focused CI #53121491140](https://github.com/ayabenz/nav2015-agent/actions/runs/53121491140) SUCCESS: 104 explicitly selected tests, including prior source/semantic staging and legacy checks. **Independent NAV Test impact proof on actual inventory: 27 unique test modules, 0 source-independent proven, 27 mandatory unknown.** No false skips from the conservative algorithm, but **no meaningful real NAV test impact pruning**, so P10 NOT ACCEPTED for incremental optimization; cannot equate sound fail-closed behavior with complete coverage.
+
+P11 physical source provenance, four SQLite role integrity and original-source semantic manifest strict checks, two-ZIP synthetic staged unit generation and source SHA binding verified. Authenticated Railway staging current old generation verified for inventory, symbols, object metadata and CALL graph by separate service verifiers 630232eb-42a5-4290-8925-0214485ce3ae and e2a3bca6-a01c-46f5-bc41-5b64363eca06. Active bucket pointer remains old source d448bd..., no source-updated Native/semantic/graph/symbol complete generation was installed and remote-verified. P11 NOT ACCEPTED end-to-end. No actual new user ZIP, no full Hardened/AI spend, no changes to protected datascrip or production.
+
+Detailed audit: `reports/datascrip/history/NAV_P10_P11_ACCEPTANCE_AUDIT_20270101.md`. **Do not promote or claim ACCEPTED.**
+
+---
+
 ## 2027-01-01 — P10/P11 acceptance audit: independently verified staging baseline, current-generation acceptance still OPEN
 
 [Report](reports/datascrip/history/NAV_P10_P11_ACCEPTANCE_AUDIT_20270101.md).

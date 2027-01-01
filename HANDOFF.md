@@ -1,3 +1,11 @@
+## 2027-01-02 — P5 Source History selesai ACCEPTED; P4/P6 terpisah
+
+P5 acceptance report: `reports/datascrip/history/NAV_HISTORY_P5_STORAGE_ACCEPTANCE_20270102.md`. Final focused CI [#53173975382](https://github.com/ayabenz/nav2015-agent/actions/runs/53173975382) SUCCESS 69 cases, original NAV 4.696 object [#53174107228](https://github.com/ayabenz/nav2015-agent/actions/runs/53174107228) SUCCESS. Shared verifier `src/nav_history/history_integrity.py` verifies source/code SHA, FTS and snapshot/journal integrity on publish, restore/startup and unchanged Git replay. S3 generation key cannot be overwritten if pre-existing; history activation always requires VERIFIED current NAV source match. No new official Datascrip ZIP; synthetic changes never published. Railway staging active pointer unchanged and remote binary current-image verification is P6, not P5. **P4 remains NOT ACCEPTED** due missing real independent AI history answer evaluation; P5 independently ACCEPTED; do not treat it as P4 completion.
+
+Next user-directed work: P6 (authenticated Railway staging image + history source verification) when authorized/platform permits. Do not alter protected `datascrip` or revert NAV Test/Extended/Global legacy. All workflow dispatch remains manual.
+
+---
+
 ## 2027-01-01 — P10/P11 complete staging/native and real NAV Test coverage checkpoint
 
 - P10: [#53135804180](https://github.com/ayabenz/nav2015-agent/actions/runs/53135804180) actual 9 pytest cases from `test_cal_lexer.py` + `test_object_resolver_datascrip.py`, **4 observed actual original-source accesses**, 9 pass. Generic `pytest_nav_source_coverage.py` instrument added to optional manual `python-tests.yml` mode, defaults unchanged, no trace treated as branch-complete or permission to skip test. Focused regressions [#53135933469](https://github.com/ayabenz/nav2015-agent/actions/runs/53135933469) SUCCESS. Independent complete test-to-NAV-source dependency/branch coverage remains unknown, therefore P10 **PARTIAL / NOT ACCEPTED**.

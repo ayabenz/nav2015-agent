@@ -22,14 +22,51 @@ def refresh_search(repository):
     old=json.loads(manifest.read_text()) if manifest.exists() else {}
     if index.exists() and all(old.get(k)==v for k,v in key.items()) and old.get('index_sha256')==digest(index.read_bytes()):
         return {'action':'reuse','reason':'exact_source_producer_and_digest'}
-    # Full index fallback until cross-analyzer row equivalence is proved.
+    # Update a private staging copy, never the last verified source index.
+    # The existing indexed source must match the manifest byte-for-byte and
+    # the symbol parser/indexer code must be unchanged.
+    import shutil
+    import sqlite3
+    from nav_ai.analysis.search import update_index_incremental
     temporary=index.with_name('search.staging.db')
-    count,counts,skipped=build_index([source],temporary)
-    if skipped or not count:
-        raise ValueError('incomplete symbol index: '+str(skipped))
+    safe_incremental = (
+        index.is_file()
+        and old.get('schema_version') == key['schema_version']
+        and old.get('producer_code') == key['producer_code']
+        and old.get('index_sha256') == digest(index.read_bytes())
+        and old.get('source_zip_sha256') != key['source_zip_sha256']
+    )
+    if temporary.exists():
+        temporary.unlink()
+    if safe_incremental:
+        shutil.copyfile(index, temporary)
+        changed, removed, skipped = update_index_incremental([source], temporary)
+        if skipped:
+            temporary.unlink(missing_ok=True)
+            raise ValueError('incomplete incremental symbol index: '+str(skipped))
+        with sqlite3.connect(temporary) as staged:
+            if staged.execute('PRAGMA integrity_check').fetchone()[0] != 'ok':
+                raise ValueError('incremental symbol SQLite integrity check failed')
+            count = staged.execute('SELECT COUNT(*) FROM discovery_source_state').fetchone()[0]
+            symbol_objects = staged.execute(
+                'SELECT COUNT(*) FROM (SELECT DISTINCT object_type,object_id FROM symbols)'
+            ).fetchone()[0]
+            if not count or count != symbol_objects:
+                raise ValueError('incremental symbol source/object coverage mismatch')
+            counts = dict(staged.execute('SELECT kind,COUNT(*) FROM symbols GROUP BY kind'))
+        action = 'incremental'
+        reason = 'verified_prior_index_and_unchanged_producer'
+    else:
+        count, counts, skipped = build_index([source], temporary)
+        if skipped or not count:
+            raise ValueError('incomplete symbol index: '+str(skipped))
+        action = 'rebuild'
+        reason = 'prior_index_or_producer_unverified'
     temporary.replace(index)
     atomic_json(manifest,{**key,'index_sha256':digest(index.read_bytes()),'objects':count,'counts':counts})
-    return {'action':'rebuild','reason':'unproved_index_compatibility_full_fallback','objects':count}
+    return {'action':action,'reason':reason,'objects':count,
+            'changed':changed if safe_incremental else count,
+            'removed':removed if safe_incremental else 0}
 
 
 def verify_local_generation(folder):

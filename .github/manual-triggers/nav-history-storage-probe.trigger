@@ -50,3 +50,8 @@ request: P9 selective knowledge with independently attested paired dependency gr
 scope: tests/test_nav_universal_pipeline.py; tests/test_nav_p12_incremental_e2e.py and relevant existing cache/probe cases
 paid_ai: no; full Hardened rebuild: no
 sequence: incremental-p9-p12-20270101-01
+
+request: P12 root cause identity casing normalisation after failed 53099810952
+scope: test_nav_universal_pipeline.py, test_nav_p12_incremental_e2e.py, source history; no full Hardened
+model_spend: no Gemini/Vertex
+sequence: p12-object-identity-normalization-20270101-02

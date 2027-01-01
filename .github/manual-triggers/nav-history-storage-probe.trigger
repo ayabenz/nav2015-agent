@@ -1,2 +1,2 @@
-scope=history_p5_integrity
-# verification=4-canonical-hash-and-immutable-s3
+scope=history_p5_original
+# verify=2-executable-sha

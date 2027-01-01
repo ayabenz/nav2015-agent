@@ -49,27 +49,20 @@ class IncrementalProducerWorkflowTests(unittest.TestCase):
         self.assertNotIn("schedule:", text)
 
 
-    def test_nav_test_manual_impact_requires_protected_independent_coverage(self):
+    def test_nav_test_legacy_scope_contract_restored(self):
         text = (ROOT / ".github/workflows/python-tests.yml").read_text()
         parsed = yaml.load(text, Loader=yaml.BaseLoader)
-        self.assertIn("nav_impact_config", parsed["on"]["workflow_dispatch"]["inputs"])
-        self.assertEqual(
-            parsed["on"]["workflow_dispatch"]["inputs"]["nav_static_isolated"]["default"],
-            "false",
-        )
-        self.assertIn("PYTEST_DISABLE_PLUGIN_AUTOLOAD:", text)
-        self.assertIn("NAV_TEST_COVERAGE_ISOLATED_RUNNER:", text)
-        self.assertEqual(
-            parsed["on"]["workflow_dispatch"]["inputs"]["nav_runtime_coverage"]["default"],
-            "false",
-        )
-        self.assertIn("nav_history.pytest_nav_source_coverage", text)
-        self.assertIn("nav-test-source-observations", text)
-        self.assertIn("NEVER authorizes test skips", text)
-        self.assertIn("NAV_TEST_COVERAGE_ATTESTATION_KEY:", text)
-        self.assertIn("secrets.NAV_TEST_COVERAGE_ATTESTATION_KEY", text)
-        self.assertIn("select_nav_test_batch.py --source-impact-config", text)
+        inputs = parsed["on"]["workflow_dispatch"]["inputs"]
+        for retired in ("nav_impact_config", "nav_static_isolated",
+                        "nav_runtime_coverage"):
+            self.assertNotIn(retired, inputs)
+        for active in ("nav_scopes", "full_suite", "advance_analysis",
+                       "expected_commit_sha"):
+            self.assertIn(active, inputs)
+        self.assertIn("scripts/select_nav_test_batch.py --scopes", text)
         self.assertIn("NAV_SPARSE_TEST_SELECTION=1", text)
+        self.assertNotIn("--source-impact-config", text)
+        self.assertNotIn("nav_history.pytest_nav_source_coverage", text)
 
     def test_hardened_stages_source_bound_unit_generation_only_with_p11_gate(self):
         text = (ROOT / ".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text()

@@ -16,6 +16,7 @@ import tempfile
 
 from src.nav_history.current_generation_gate import _digest
 from src.nav_history.runtime_evidence_gate import verify_runtime_evidence_roles
+from src.nav_history.native_candidate_inventory import verify_native_candidate_catalog
 
 _REQUIRED = frozenset(
     ("native_sqlite", "semantic_index", "dependency_graph", "symbol_index")
@@ -33,7 +34,8 @@ def _sha(path):
 def package_current_generation(candidate: dict, evidence: dict,
                                stage_receipts: dict, root: Path, store,
                                source_zip_path: str,
-                               semantic_manifest_path: str) -> dict:
+                               semantic_manifest_path: str,
+                               native_catalog_path: str | None = None) -> dict:
     root = Path(root).resolve(strict=True)
     if (candidate.get("schema") != "nav-current-generation-candidate-v1"
             or candidate.get("candidate_sha256") != _digest({
@@ -115,6 +117,22 @@ def package_current_generation(candidate: dict, evidence: dict,
                 "evidence/" + role + ".sqlite",
                 safe(item["path"]), item["sha256"],
             )
+        native_inventory = None
+        if native_catalog_path:
+            native_inventory = verify_native_candidate_catalog(
+                safe(native_catalog_path), root,
+                expected_source_commit=candidate["source_snapshot"],
+            )
+            add("native/catalog.sqlite", safe(native_catalog_path),
+                native_inventory["catalog_sha256"])
+            for entry in native_inventory["artifacts"]:
+                unit = entry["sqlite"]
+                add("native/" + unit["path"], safe(unit["path"]),
+                    unit["sha256"])
+                if "structural" in entry:
+                    extra = entry["structural"]
+                    add("native/" + extra["path"], safe(extra["path"]),
+                        extra["sha256"])
         stage_file_labels = {}
         for stage, receipt in sorted(stage_receipts.items()):
             stage_file_labels[stage] = []
@@ -155,6 +173,10 @@ def package_current_generation(candidate: dict, evidence: dict,
             "stage_manifest_sha256": dict(candidate["stages"]),
             "evidence_sha256": dict(candidate["evidence"]),
             "artifact_count": len(files),
+            "native_candidate_inventory_verified": native_inventory is not None,
+            "native_candidate_count": (
+                native_inventory["candidate_count"] if native_inventory else 0
+            ),
             "activation_authorized": False,
             "semantic_answer_accuracy_verified": False,
             "authenticated_remote_mcp_verified": False,
@@ -173,6 +195,10 @@ def package_current_generation(candidate: dict, evidence: dict,
             "candidate_sha256": candidate["candidate_sha256"],
             "artifact_count": len(files),
             "unit_artifact_count": sum(len(v) for v in stage_file_labels.values()),
+            "native_candidate_inventory_verified": native_inventory is not None,
+            "native_candidate_count": (
+                native_inventory["candidate_count"] if native_inventory else 0
+            ),
             "activation_authorized": False,
             "authenticated_remote_mcp_verified": False,
             "semantic_answer_accuracy_verified": False,

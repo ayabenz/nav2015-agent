@@ -251,6 +251,41 @@ def verify_incremental_unit_link(candidate, unit_receipt, unit_store):
     }
 
 
+def bind_incremental_source_snapshot(snapshot, source_digest, incremental_attestation,
+                                     verified_unit_link=None):
+    """Attach immutable P9/P11 proofs without inventing semantic acceptance."""
+    snapshot = dict(snapshot)
+if incremental_attestation is not None:
+    # Staging proof only: retain historical producer lineage and never
+    # interpret SHA receipt as authenticated deployment confirmation.
+    from src.nav_history.current_generation_gate import _digest
+    candidate = incremental_attestation
+    if (not isinstance(candidate, dict)
+            or candidate.get('schema') != 'nav-current-generation-candidate-v1'
+            or candidate.get('source_zip_sha256') != source_digest
+            or candidate.get('candidate_sha256') != _digest({
+                k: v for k, v in candidate.items() if k != 'candidate_sha256'
+            })
+            or candidate.get('activation_authorized') is not False
+            or candidate.get('semantic_answer_accuracy_verified') is not False):
+        raise ValueError('Incremental staging candidate does not match repository source')
+    snapshot['incremental_current_evidence_candidate'] = {
+        'source_zip_sha256': source_digest,
+        'candidate_sha256': candidate['candidate_sha256'],
+        'stage_generations': dict(candidate['stages']),
+        'required_evidence_sha256': dict(candidate['evidence']),
+        'activation_authorized': False,
+        'semantic_answer_accuracy_verified': False,
+    }
+if verified_unit_link is not None:
+    if incremental_attestation is None or not isinstance(verified_unit_link, dict):
+        raise ValueError('P9 unit producer requires complete P11 evidence')
+    if verified_unit_link.get('activation_authorized') is not False:
+        raise ValueError('P9 unit evidence may not authorize deployment')
+    snapshot['incremental_verified_unit_generation'] = dict(verified_unit_link)
+    return snapshot
+
+
 def stage_repository(store, repository, *, incremental_attestation=None,
                      verified_unit_link=None):
     """Migrate verified repository artifacts without rewriting their provenance.
@@ -381,34 +416,9 @@ def stage_repository(store, repository, *, incremental_attestation=None,
         else:
             snapshot['observed_build_identities_status'] = 'unavailable_no_git_metadata'
     snapshot['lifecycle_compatibility'] = 'unproved'
-    if incremental_attestation is not None:
-        # Staging proof only: retain historical producer lineage and never
-        # interpret SHA receipt as authenticated deployment confirmation.
-        from src.nav_history.current_generation_gate import _digest
-        candidate = incremental_attestation
-        if (not isinstance(candidate, dict)
-                or candidate.get('schema') != 'nav-current-generation-candidate-v1'
-                or candidate.get('source_zip_sha256') != source_digest
-                or candidate.get('candidate_sha256') != _digest({
-                    k: v for k, v in candidate.items() if k != 'candidate_sha256'
-                })
-                or candidate.get('activation_authorized') is not False
-                or candidate.get('semantic_answer_accuracy_verified') is not False):
-            raise ValueError('Incremental staging candidate does not match repository source')
-        snapshot['incremental_current_evidence_candidate'] = {
-            'source_zip_sha256': source_digest,
-            'candidate_sha256': candidate['candidate_sha256'],
-            'stage_generations': dict(candidate['stages']),
-            'required_evidence_sha256': dict(candidate['evidence']),
-            'activation_authorized': False,
-            'semantic_answer_accuracy_verified': False,
-        }
-    if verified_unit_link is not None:
-        if incremental_attestation is None or not isinstance(verified_unit_link, dict):
-            raise ValueError('P9 unit producer requires complete P11 evidence')
-        if verified_unit_link.get('activation_authorized') is not False:
-            raise ValueError('P9 unit evidence may not authorize deployment')
-        snapshot['incremental_verified_unit_generation'] = dict(verified_unit_link)
+    snapshot = bind_incremental_source_snapshot(
+        snapshot, source_digest, incremental_attestation, verified_unit_link,
+    )
     return store.stage(repository,snapshot=snapshot,files=files,dependencies=bound)
 
 

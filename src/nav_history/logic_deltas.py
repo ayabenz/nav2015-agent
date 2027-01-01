@@ -122,8 +122,8 @@ def source_logic_events(block: str, *, line_offset: int = 0) -> dict:
         if kind == "statement":
             statement = node.get("source", "")
             emit(_category(node, statement), statement, node.get("line_start", 1), context)
-            statement_spans.append((node.get("line_start", 1),
-                                    node.get("line_end", node.get("line_start", 1)), context))
+            statement_spans.append((node.get("start", -1),
+                                    node.get("end", -1), context))
         for item_key in ("children", "body", "true_branch", "false_branch",
                          "arms", "default"):
             child = node.get(item_key)
@@ -134,8 +134,10 @@ def source_logic_events(block: str, *, line_offset: int = 0) -> dict:
     for matched, arguments in _calls(block):
         label = f"{matched.group('receiver')}.{matched.group('procedure')}({', '.join(arguments)})"
         call_line = line_offset + block.count("\n", 0, matched.start()) + 1
+        # Exact source character spans distinguish IF THEN/ELSE callsites
+        # even when both branches and CALLs occupy the same physical line.
         relevant = [(end - start, context) for start, end, context in statement_spans
-                    if start <= call_line <= end]
+                    if start <= matched.start() < end]
         context = min(relevant, key=lambda item: item[0])[1] if relevant else ()
         emit("qualified_call", label, call_line, context)
     events = collected[:_MAX_EVENTS]

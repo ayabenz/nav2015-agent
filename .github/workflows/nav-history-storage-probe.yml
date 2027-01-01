@@ -32,6 +32,8 @@ jobs:
         run: |
           if grep -qx 'scope=p11_store_isolation' .github/manual-triggers/nav-history-storage-probe.trigger; then
             echo 'mode=p11_store_isolation' >> "$GITHUB_OUTPUT"
+          elif grep -qx 'scope=history_p5_original' .github/manual-triggers/nav-history-storage-probe.trigger; then
+            echo 'mode=history_p5_original' >> "$GITHUB_OUTPUT"
           elif grep -qx 'scope=history_p5_integrity' .github/manual-triggers/nav-history-storage-probe.trigger; then
             echo 'mode=history_p5_integrity' >> "$GITHUB_OUTPUT"
           elif grep -qx 'scope=history_p4_qa_gate' .github/manual-triggers/nav-history-storage-probe.trigger; then
@@ -61,6 +63,14 @@ jobs:
           else
             echo 'mode=normal' >> "$GITHUB_OUTPUT"
           fi
+      - name: Verify P5 full pinned original Datascrip ZIP and immutable SQLite replay
+        if: steps.scope.outputs.mode == 'history_p5_original'
+        env:
+          PYTHONPATH: src:.
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10'
+          python -m pytest -q -s tests/test_nav_history_p5_original_source.py
       - name: Verify P5 source history integrity and dedup without full suite
         if: steps.scope.outputs.mode == 'history_p5_integrity'
         env:

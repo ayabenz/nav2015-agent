@@ -49,5 +49,29 @@ class IncrementalProducerWorkflowTests(unittest.TestCase):
         self.assertNotIn("schedule:", text)
 
 
+    def test_nav_test_manual_impact_requires_protected_independent_coverage(self):
+        text = (ROOT / ".github/workflows/python-tests.yml").read_text()
+        parsed = yaml.load(text, Loader=yaml.BaseLoader)
+        self.assertIn("nav_impact_config", parsed["on"]["workflow_dispatch"]["inputs"])
+        self.assertIn("NAV_TEST_COVERAGE_ATTESTATION_KEY:", text)
+        self.assertIn("secrets.NAV_TEST_COVERAGE_ATTESTATION_KEY", text)
+        self.assertIn("select_nav_test_batch.py --source-impact-config", text)
+        self.assertIn("NAV_SPARSE_TEST_SELECTION=1", text)
+
+    def test_hardened_stages_source_bound_unit_generation_only_with_p11_gate(self):
+        text = (ROOT / ".github/workflows/datascrip-candidate-inventory-hardened.yml").read_text()
+        parsed = yaml.load(text, Loader=yaml.BaseLoader)
+        inputs = parsed["on"]["workflow_dispatch"]["inputs"]
+        self.assertIn("incremental_unit_config", inputs)
+        self.assertIn("incremental_gate_config", inputs)
+        self.assertEqual(inputs["incremental_unit_config"]["default"], "")
+        self.assertIn("P9 producer requires complete P11 source/evidence preflight", text)
+        self.assertIn("build_nav_incremental_units.py", text)
+        self.assertIn("--incremental-unit-receipt", text)
+        self.assertIn("--incremental-gate-config", text)
+        self.assertIn("Reject local MCP receipt as production promotion evidence", text)
+        self.assertIn("Validate immutable staged generation manifest and payload", text)
+
+
 if __name__ == "__main__":
     unittest.main()

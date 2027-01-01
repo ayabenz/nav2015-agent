@@ -18,6 +18,10 @@ on:
         description: "Stage 15 staging validation; never promotes or deploys"
         type: boolean
         default: false
+      incremental_gate_config:
+        description: "Optional staging-only source/history, unit receipts and all-evidence SHA preflight config"
+        type: string
+        default: ""
       candidate_ids:
         description: "Optional exact candidate object IDs, comma/newline separated. Leave empty for automatic pending candidates."
         required: false
@@ -2205,8 +2209,21 @@ jobs:
         if: needs.prepare.outputs.zero_work_verified != 'true'
         run: python scripts/workflows/restore_generation_graph.py candidate-analysis-indexes
       - name: Reconcile and validate staged knowledge generation
+        env:
+          NAV_INCREMENTAL_GATE_CONFIG: ${{ inputs.incremental_gate_config || '' }}
         run: |
-          python scripts/workflows/build_knowledge_generation.py --reconcile --store "${{ runner.temp }}/knowledge-generations" --receipt generation-receipt.json
+          set -euo pipefail
+          EXTRA_GATES=()
+          if [ -n "$NAV_INCREMENTAL_GATE_CONFIG" ]; then
+            # Never use user-provided paths without a successful source/evidence
+            # attestation by the P11 verifier.
+            [[ "$NAV_INCREMENTAL_GATE_CONFIG" != /* && "$NAV_INCREMENTAL_GATE_CONFIG" != *..* ]] || {
+              echo "Unsafe P11 staging manifest config path" >&2; exit 1;
+            }
+            test -f "$NAV_INCREMENTAL_GATE_CONFIG" || { echo "Missing complete P11 staging config" >&2; exit 1; }
+            EXTRA_GATES=(--incremental-gate-config "$NAV_INCREMENTAL_GATE_CONFIG")
+          fi
+          python scripts/workflows/build_knowledge_generation.py --reconcile --store "${{ runner.temp }}/knowledge-generations" --receipt generation-receipt.json "${EXTRA_GATES[@]}"
       - name: Validate immutable staged generation manifest and payload
         env:
           STAGED_GENERATION_ROOT: ${{ runner.temp }}/knowledge-generations

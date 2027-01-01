@@ -9,6 +9,7 @@ from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts/workflows"))
 import build_knowledge_generation as build
+from stage_nav_complete_generation import require_isolated_current_store
 
 
 class StageWithIncrementalEvidenceTests(unittest.TestCase):
@@ -86,6 +87,27 @@ class StageWithIncrementalEvidenceTests(unittest.TestCase):
         mcp.assert_not_called()
         receipt = json.loads((self.root / "receipt.json").read_text())
         self.assertNotIn("incremental_staged_generation_sha256", receipt)
+
+
+class StageRootIsolationTests(unittest.TestCase):
+    def test_rejects_nested_or_ancestor_stores_without_external_access(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            evidence = root / "evidence"
+            evidence.mkdir()
+            for store in (root, evidence, evidence / "generation",
+                          evidence / "generated" / "immutable"):
+                with self.subTest(store=store), self.assertRaises(ValueError):
+                    require_isolated_current_store(store, evidence, root)
+
+    def test_allows_sibling_store_without_touching_active_data(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            evidence = root / "evidence"
+            evidence.mkdir()
+            store = root / "isolated-store"
+            require_isolated_current_store(store, evidence, root)
+            self.assertFalse(store.exists())
 
 
 if __name__ == "__main__":

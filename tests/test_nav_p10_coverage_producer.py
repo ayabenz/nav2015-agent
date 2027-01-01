@@ -1,0 +1,109 @@
+"""Independent source-to-test negative proof cannot be forged via signed metadata."""
+import hashlib
+import hmac
+import json
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+from src.nav_history.test_coverage_producer import (
+    is_source_independent_by_closed_ast, produce_conservative_coverage,
+)
+from src.nav_history.test_impact import plan_nav_test_impact
+
+
+class P10CoverageProofTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        (self.root / "tests").mkdir()
+        self.pure = "tests/test_math.py"
+        self.source = "tests/test_nav.py"
+        (self.root / self.pure).write_text(
+            "def test_arithmetic():\n    left = 2 + 3\n    assert left == 5\n"
+        )
+        (self.root / self.source).write_text(
+            "from pathlib import Path\n"
+            "def test_source_access():\n"
+            "    assert Path('source.zip').read_bytes()\n"
+        )
+        self.tests = [self.pure, self.source]
+        self.key = "trusted-independent-coverage-" + "z" * 44
+        self.impact = {
+            "plan_sha256": "b" * 64,
+            "impact": {"changed_objects": ["codeunit1"],
+                       "affected_objects": [{"object": "codeunit1"}]},
+            "current_object_sha256": {"codeunit1": "a" * 64},
+            "requires_full_analysis": False,
+        }
+
+    def signed(self, receipt):
+        return hashlib.sha256(json.dumps(
+            receipt, sort_keys=True, separators=(",", ":")
+        ).encode()).hexdigest()
+
+    def test_producer_signs_only_independently_reproducible_static_nonaccess(self):
+        report = produce_conservative_coverage(
+            self.impact, self.tests, self.root, self.key
+        )
+        self.assertTrue(report["tests"][self.pure]["static_source_independence_proved"])
+        self.assertFalse(report["tests"][self.source]["static_source_independence_proved"])
+        self.assertTrue(report["tests"][self.source]["mandatory"])
+        with mock.patch.dict("os.environ", {"NAV_TEST_COVERAGE_ATTESTATION_KEY": self.key}):
+            selection = plan_nav_test_impact(
+                self.impact, report, self.tests, self.root, self.signed(report)
+            )
+        self.assertEqual(selection["skipped"], [self.pure])
+        self.assertEqual(selection["selected"], [self.source])
+
+    def test_arbitrary_signed_empty_dependency_does_not_authorize_skip(self):
+        report = produce_conservative_coverage(
+            self.impact, self.tests, self.root, self.key
+        )
+        report["tests"][self.source]["static_source_independence_proved"] = True
+        report["tests"][self.source]["dynamic_dependencies_resolved"] = True
+        report["tests"][self.source]["mandatory"] = False
+        body = {k: v for k, v in report.items() if k != "independent_attestation_sha256"}
+        report["independent_attestation_sha256"] = hmac.new(
+            self.key.encode(),
+            json.dumps(body, sort_keys=True, separators=(",", ":")).encode(),
+            hashlib.sha256,
+        ).hexdigest()
+        with mock.patch.dict("os.environ", {"NAV_TEST_COVERAGE_ATTESTATION_KEY": self.key}):
+            selection = plan_nav_test_impact(
+                self.impact, report, self.tests, self.root, self.signed(report)
+            )
+        self.assertEqual(selection["selected"], [self.source])
+        self.assertEqual(selection["skipped"], [self.pure])
+
+    def test_dynamic_call_import_or_fixture_blocks_skip(self):
+        for source in (
+            b"import nav_ai\n\ndef test_source():\n    assert 1\n",
+            b"def test_call():\n    assert get_source()\n",
+            b"def test_attribute():\n    assert thing.source == 3\n",
+            b"def test_fixture(source):\n    assert source\n",
+        ):
+            self.assertFalse(is_source_independent_by_closed_ast(source))
+        (self.root / "tests/conftest.py").write_text("def pytest_configure():\n    pass\n")
+        report = produce_conservative_coverage(
+            self.impact, self.tests, self.root, self.key
+        )
+        self.assertFalse(report["tests"][self.pure]["static_source_independence_proved"])
+
+    def test_analyzer_change_requires_all_tests_in_explicit_scope(self):
+        report = produce_conservative_coverage(
+            self.impact, self.tests, self.root, self.key
+        )
+        changed = {**self.impact, "requires_full_analysis": True}
+        with mock.patch.dict("os.environ", {"NAV_TEST_COVERAGE_ATTESTATION_KEY": self.key}):
+            result = plan_nav_test_impact(
+                changed, report, self.tests, self.root, self.signed(report)
+            )
+        self.assertEqual(set(result["selected"]), set(self.tests))
+        self.assertEqual(result["skipped"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()

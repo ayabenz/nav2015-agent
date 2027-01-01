@@ -119,6 +119,28 @@ class UniversalPipelineTests(unittest.TestCase):
         )
         self.assertEqual(plan["impact"]["non_executable_source_edits"], ["codeunit2"])
         self.assertFalse(plan["requires_full_analysis"])
+        artifacts = Path(self.tmp.name) / "comment-artifacts"
+        artifacts.mkdir()
+        receipts = {}
+        for unit, sha in plan["current_object_sha256"].items():
+            filename = unit + ".json"
+            (artifacts / filename).write_text(unit)
+            receipts[unit] = {
+                "stage": "hardened_stage_knowledge",
+                "object_source_sha256": sha,
+                "analyzer_fingerprint": self.fp,
+                "artifact_path": filename,
+                "artifact_sha256": hashlib.sha256(unit.encode()).hexdigest(),
+            }
+        generation = reconcile_knowledge_units(
+            plan, "hardened_stage_knowledge",
+            {"codeunit1": receipts["codeunit1"]},
+            {"codeunit2": receipts["codeunit2"]},
+            artifacts,
+        )
+        self.assertEqual(generation["reused"], ["codeunit1"])
+        self.assertEqual(generation["replaced"], ["codeunit2"])
+        self.assertFalse(generation["activation_authorized"])
 
     def test_string_literal_change_is_not_treated_as_comment_only(self):
         dbpath = Path(self.tmp.name) / "string-change.sqlite"

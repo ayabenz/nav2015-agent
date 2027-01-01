@@ -84,3 +84,8 @@ request: fix P9 generation verified folder undefined, rerun exact P9-P11 complet
 scope: test_nav_p12_incremental_e2e.py and existing P11 contract tests only
 paid_ai: disabled
 sequence: p9p11-physical-generation-20270101-03
+
+request: focused P9-P11 fully bundled immutable source unit and P11 Stage Knowledge snapshot proof, regress previously unbound folder
+scope: tests/test_nav_p12_incremental_e2e.py, test_nav_p11_stage_builder.py, test_nav_universal_pipeline.py, private-store check
+paid_ai: disabled
+sequence: p9p11-staged-bundle-20270101-04

@@ -72,6 +72,41 @@ def select_source_impact(impact_path, database_path, previous_graph,
     return ("selected", result["selected"], result["mode"])
 
 
+def select_source_impact_config(configuration_file):
+    """Manual NAV Test provider config, pinned to local original evidence.
+
+    All paths must refer to files already materialized inside the checked-out
+    repository. A malformed or missing config is an error, never a skip.
+    """
+    root = Path(__file__).resolve().parents[1]
+    config_file = Path(configuration_file)
+    if config_file.is_absolute() or ".." in config_file.parts:
+        raise ValueError("Unsafe NAV Test source impact config")
+    path = (root / config_file).resolve(strict=True)
+    path.relative_to(root)
+    config = json.loads(path.read_text(encoding="utf-8"))
+    if config.get("schema") != "nav-test-impact-run-v1":
+        raise ValueError("Invalid NAV Test source impact schema")
+    def local(name):
+        if not name:
+            return None
+        relative = Path(name)
+        if relative.is_absolute() or ".." in relative.parts:
+            raise ValueError("Unsafe NAV Test original source evidence path")
+        resolved = (root / relative).resolve(strict=True)
+        resolved.relative_to(root)
+        return resolved
+    scopes = config.get("scopes")
+    if not isinstance(scopes, list) or not scopes:
+        raise ValueError("Missing explicit NAV Test scopes")
+    return select_source_impact(
+        local(config["impact_manifest"]), local(config["history_database"]),
+        local(config["previous_graph"]), local(config["current_graph"]),
+        local(config.get("coverage")), config.get("coverage_sha256"),
+        scopes,
+    )
+
+
 def available_test(path):
     """Allow pinned Git objects to stand in for tests not yet materialized by sparse checkout."""
     if Path(path).is_file():
@@ -126,7 +161,11 @@ def select_changed(paths):
 
 if __name__ == "__main__":
     import sys
-    if sys.argv[1:2] == ["--source-impact"]:
+    if sys.argv[1:2] == ["--source-impact-config"]:
+        if len(sys.argv) != 3:
+            raise ValueError("Expected one explicit NAV Test impact config")
+        mode, files, detail = select_source_impact_config(sys.argv[2])
+    elif sys.argv[1:2] == ["--source-impact"]:
         import argparse
         p = argparse.ArgumentParser(description="Explicit source-backed NAV Test selection")
         p.add_argument("--source-impact", required=True)
@@ -154,6 +193,6 @@ if __name__ == "__main__":
         if not available_test(file):
             raise FileNotFoundError(file)
     print(f"mode={mode}")
-    if sys.argv[1:2] == ["--source-impact"]:
+    if sys.argv[1:2] in (["--source-impact"], ["--source-impact-config"]):
         print("source_impact_mode=" + detail)
     print("test_files=" + " ".join(files))

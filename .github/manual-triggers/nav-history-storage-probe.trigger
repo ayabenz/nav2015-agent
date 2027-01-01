@@ -1,1 +1,1 @@
-scope=nav_test_legacy_rollback
+scope=history_mcp_p1_p4

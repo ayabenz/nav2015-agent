@@ -44,3 +44,7 @@ sequence: final-p0p6-original-20270101-02
 request: P12 single synthetic procedure revision using original 4696-object ZIP and existing SQLite history clone; verify one changed object and zero Railway synthetic publication
 scope: P12 synthetic integration; private staging original source SHA+MCP 4 tools; no paid model; no hardened rebuild
 sequence: p12-original-source-delta-20270101-01
+
+request: verify original 4696 NAV object P12 ZIP synthetic comment-only update now affects one source object rather than 4166 dependency closure, reuse unchanged evidence and zero newly published SQLite generation
+scope: P12 original-source synthetic delta, four MCP tools, S3 SHA integrity; no hardened rebuild or model API
+sequence: p12-real-source-comment-impact-20270101-02

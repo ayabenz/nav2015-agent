@@ -1,1 +1,1 @@
-scope=p11_store_isolation
+scope=nav_test_legacy_rollback

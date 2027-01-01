@@ -1,3 +1,13 @@
+## 2027-01-01 — P1–P4 history integration verified, P5 remote P6 unseen remain partial
+
+- [Focused source-history CI #53162443738](https://github.com/ayabenz/nav2015-agent/actions/runs/53162443738) SUCCESS: 6 focused tests incl. authenticated-local MCP stdio roundtrip and verified two-snapshot original source comparison.
+- [Focused compatibility CI #53162719189](https://github.com/ayabenz/nav2015-agent/actions/runs/53162719189) SUCCESS: original preexisting MCP stdio regression still passes after new tool registration (one selected test).
+- Existing private S3 history baseline was inspected read-only through Railway: `history/staging/active.json`, 195256320 bytes, one snapshot, 4696 objects, source SHA matches `nav2015/active.json`. The deployed staging image remains older and lacks configured `NAV_HISTORY_S3_PREFIX=history/staging`; remote authenticated MCP history tools and new compare endpoint are **not** deployed/verified.
+- P5 **PARTIAL / NOT ACCEPTED** until immutable source-free public image containing new MCP module is built, deployed explicitly in Railway staging with correct history S3 namespace and tested via authenticated remote MCP. Preserve active evidence pointer and production.
+- P6 **PARTIAL / NOT ACCEPTED** until independent semantic evaluation across real historical Datascrip versions. There is no newly uploaded user ZIP. Synthetic snapshots must not be activated as official source.
+
+---
+
 ## 2027-01-01 — Source History MCP P1–P6 incremental implementation (staging gate remains partial)
 
 - **P1/P2:** Existing authenticated model-facing MCP history endpoints `get_nav_source_history_status`, `search_nav_source_history`, `get_nav_source_change_report`, and `read_nav_historical_object_source` confirmed in `src/nav_ai/mcp_server.py`. Original source SHA verified from immutable history SQLite; not client-supplied database paths.

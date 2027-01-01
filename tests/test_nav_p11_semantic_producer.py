@@ -86,17 +86,31 @@ def content(path: Path):
         ).fetchall()
 
 
-def test_incremental_complete_semantic_consumer_and_independent_full_parity(tmp_path):
+def test_incremental_complete_semantic_consumer_and_independent_full_parity(tmp_path, monkeypatch):
     prior_root = tmp_path / "previous"
     current_root = tmp_path / "current"
     prepare(prior_root, (11, 13))
     prepare(current_root, (11, 89))
     old_body, old_semantic = previous_generation(prior_root)
+    import build_nav_incremental_semantic as producer
+    original_query = producer.semantic_candidates
+    query_probes = []
+    def observe_query(company, query, *args, **kwargs):
+        query_probes.append(query)
+        return original_query(company, query, *args, **kwargs)
+    monkeypatch.setattr(producer, "semantic_candidates", observe_query)
     encoder = Encoder()
     receipt = build_delta(
         prior_root, current_root,
         producer_commit=PRODUCER_SHA, encoder=encoder
     )
+    new_body_path = current_root / "data/search/datascrip/source_body.db"
+    with sqlite3.connect(new_body_path) as db:
+        source_probe = db.execute(
+            "SELECT object_type,object_id,procedure FROM units "
+            "WHERE trim(procedure)<>'' ORDER BY id LIMIT 1"
+        ).fetchone()
+    assert query_probes == [" ".join(str(x) for x in source_probe if x is not None)]
     assert receipt["incremental"]["reused_units"] == 1
     assert receipt["incremental"]["reencoded_units"] == 1
     assert encoder.count == 2  # one changed C/AL procedure + query validation

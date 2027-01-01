@@ -74,3 +74,8 @@ request: P9-P11 final original source generation integration, stage candidate ev
 scope: test_nav_p11_stage_builder.py test_nav_universal_pipeline.py test_nav_p12_incremental_e2e.py
 paid_ai: disabled
 sequence: p9-p11-builder-evidence-proof-20270101
+
+request: P9-P11 actual source-attested unit files inside immutable staged generation, overlay cleanup, exact-current receipt linking, tamper fail closed
+scope: tests/test_nav_p12_incremental_e2e.py; tests/test_nav_universal_pipeline.py; private-store regression
+paid_ai: none; full hardened rebuild: no
+sequence: p9p11-physical-generation-20270101-02

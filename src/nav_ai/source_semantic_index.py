@@ -222,6 +222,174 @@ def build_semantic_index(body_db: Path, output: Path, *, encoder=None,
             "truncated_units": truncated_units, "dimension": dimension}
 
 
+def build_incremental_semantic_index(previous_body: Path,
+                                     previous_semantic: Path,
+                                     current_body: Path, output: Path, *,
+                                     encoder=None,
+                                     model_revision: str | None = None) -> dict:
+    """Produce a complete source-bound semantic generation, re-embedding deltas.
+
+    Reuse a vector only if the exact original NAV object bytes (SHA-256),
+    canonical procedure identity and pinned embedding model match. Object
+    names and original procedure text are included in that object hash.
+    Row IDs and archive member line offsets may change between ZIP versions,
+    therefore never use SQLite unit_id equality as a reuse justification.
+
+    This is an opt-in *producer*, not permission to promote a generation.
+    Independent full rebuild row equivalence is still an acceptance gate.
+    """
+    if not isinstance(model_revision, str) or not _SHA.fullmatch(model_revision):
+        raise ValueError("Pinned semantic model revision required")
+    previous_body = Path(previous_body)
+    previous_semantic = Path(previous_semantic)
+    current_body = Path(current_body)
+    output = Path(output)
+    if output.resolve() in (previous_body.resolve(), previous_semantic.resolve(),
+                            current_body.resolve()):
+        raise ValueError("Incremental semantic output cannot overwrite input evidence")
+    with sqlite3.connect(f"file:{previous_body.resolve().as_posix()}?mode=ro", uri=True) as old_body, \
+         sqlite3.connect(f"file:{previous_semantic.resolve().as_posix()}?mode=ro", uri=True) as old_vectors, \
+         sqlite3.connect(f"file:{current_body.resolve().as_posix()}?mode=ro", uri=True) as new_body:
+        for role, db in (("previous-body", old_body),
+                         ("previous-semantic", old_vectors),
+                         ("current-body", new_body)):
+            if db.execute("PRAGMA integrity_check").fetchone() != ("ok",):
+                raise ValueError(role + " SQLite integrity failed")
+        old_metadata = dict(old_body.execute("SELECT key,value FROM metadata"))
+        old_semantic_metadata = dict(old_vectors.execute("SELECT key,value FROM metadata"))
+        new_metadata = dict(new_body.execute("SELECT key,value FROM metadata"))
+        if (old_metadata.get("schema") != "nav-source-body-fts-v4"
+                or new_metadata.get("schema") != "nav-source-body-fts-v4"
+                or old_semantic_metadata.get("schema") != SCHEMA
+                or old_semantic_metadata.get("source_sha256") !=
+                    old_metadata.get("source_sha256")
+                or old_semantic_metadata.get("body_index_sha256") !=
+                    hashlib.sha256(previous_body.read_bytes()).hexdigest()
+                or old_semantic_metadata.get("model") != MODEL_ID
+                or old_semantic_metadata.get("model_revision") != model_revision
+                or old_semantic_metadata.get("source_body_schema") !=
+                    old_metadata.get("schema")
+                or old_semantic_metadata.get("dimension") != "384"):
+            raise ValueError("Unverified source/model lineage for previous embeddings")
+        select = ("SELECT id,object_type,object_id,procedure,unit_kind,"
+                  "object_sha256 FROM units ORDER BY id")
+        old_rows = old_body.execute(select).fetchall()
+        new_rows = new_body.execute(select).fetchall()
+        if (len(old_rows) != int(old_metadata.get("unit_count", "-1"))
+                or len(new_rows) != int(new_metadata.get("unit_count", "-1"))
+                or not 0 < len(new_rows) <= MAX_UNITS):
+            raise ValueError("Missing original-source semantic unit coverage")
+        vector_rows = old_vectors.execute(
+            "SELECT unit_id,chunk_index,embedding FROM vectors ORDER BY unit_id,chunk_index"
+        ).fetchall()
+        if (len(vector_rows) != int(old_semantic_metadata.get("vector_count", "-1"))
+                or len({row[0] for row in vector_rows}) != len(old_rows)):
+            raise ValueError("Prior semantic corpus incomplete; refusing unsafe reuse")
+        by_old_id = {}
+        for unit_id, chunk, blob in vector_rows:
+            if (len(blob) != 4 * 384 or
+                    not all(math.isfinite(x) for x in struct.unpack("<384f", blob))):
+                raise ValueError("Prior semantic vector malformed")
+            by_old_id.setdefault(unit_id, []).append((chunk, blob))
+        if any(chunks[0][0] != 0 or [x[0] for x in chunks] != list(range(len(chunks)))
+               for chunks in by_old_id.values()):
+            raise ValueError("Prior semantic chunks are not complete")
+
+        def identities(rows):
+            counts = {}
+            mapping = {}
+            for uid, typ, oid, procedure, kind, source_sha in rows:
+                group = (typ.casefold(), oid, procedure.casefold(),
+                         kind.casefold(), source_sha)
+                ordinal = counts.get(group, 0)
+                counts[group] = ordinal + 1
+                key = (*group, ordinal)
+                if key in mapping:
+                    raise ValueError("Ambiguous original NAV unit identity")
+                mapping[key] = uid
+            return mapping
+
+        previous = identities(old_rows)
+        current = identities(new_rows)
+        reused = {uid: previous[key] for key, uid in current.items()
+                  if key in previous}
+        new_ids = sorted(set(current.values()) - set(reused))
+        # Recover the original unstemmed text for all current units; this also
+        # independently measures the count of truncated source units.
+        # Encoding work itself is restricted to new or changed identities.
+        full_rows = new_body.execute(
+            "SELECT u.id,u.object_type,u.object_id,u.original_member,"
+            "u.object_source_start,u.procedure_start,u.procedure,u.unit_kind "
+            "FROM units u ORDER BY u.id"
+        ).fetchall()
+        original_texts, truncated_units = _original_unit_texts(
+            current_body, new_metadata, full_rows)
+    if encoder is None and new_ids:
+        encoder = _load_encoder(model_revision)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    tmp = output.with_name(output.name + ".building")
+    tmp.unlink(missing_ok=True)
+    inserted = 0
+    try:
+        with sqlite3.connect(tmp) as target:
+            target.execute("PRAGMA synchronous=FULL")
+            target.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT NOT NULL)")
+            target.execute("CREATE TABLE vectors(unit_id INTEGER NOT NULL,"
+                           "chunk_index INTEGER NOT NULL,embedding BLOB NOT NULL,"
+                           "PRIMARY KEY(unit_id,chunk_index))")
+            for uid in sorted(current.values()):
+                if uid in reused:
+                    for chunk, blob in by_old_id[reused[uid]]:
+                        target.execute("INSERT INTO vectors VALUES (?,?,?)",
+                                       (uid, chunk, blob))
+                        inserted += 1
+                else:
+                    chunks = original_texts[uid]
+                    for start in range(0, len(chunks), 32):
+                        encoded = _encode(encoder, chunks[start:start + 32])
+                        for offset, vector in enumerate(encoded):
+                            if len(vector) != 384:
+                                raise ValueError("Incremental encoder dimension changed")
+                            target.execute("INSERT INTO vectors VALUES (?,?,?)",
+                                           (uid, start + offset,
+                                            struct.pack("<384f", *vector)))
+                            inserted += 1
+            body_sha = hashlib.sha256(current_body.read_bytes()).hexdigest()
+            target.executemany("INSERT INTO metadata VALUES (?,?)", [
+                ("schema", SCHEMA), ("model", MODEL_ID),
+                ("model_revision", model_revision),
+                ("source_sha256", new_metadata["source_sha256"]),
+                ("body_index_sha256", body_sha),
+                ("source_body_schema", new_metadata["schema"]),
+                ("unit_count", str(len(new_rows))),
+                ("vector_count", str(inserted)),
+                ("truncated_units", str(truncated_units)),
+                ("dimension", "384"),
+            ])
+            if target.execute("PRAGMA integrity_check").fetchone() != ("ok",):
+                raise ValueError("Produced incremental semantic SQLite invalid")
+            count, distinct = target.execute(
+                "SELECT COUNT(*),COUNT(DISTINCT unit_id) FROM vectors"
+            ).fetchone()
+            if count != inserted or distinct != len(new_rows):
+                raise ValueError("Incremental semantic output incomplete")
+            target.commit()
+        os.replace(tmp, output)
+    finally:
+        tmp.unlink(missing_ok=True)
+    return {
+        "schema": SCHEMA, "model": MODEL_ID,
+        "source_sha256": new_metadata["source_sha256"],
+        "body_index_sha256": body_sha,
+        "model_revision": model_revision,
+        "indexed_units": len(new_rows), "indexed_vectors": inserted,
+        "truncated_units": truncated_units, "dimension": 384,
+        "reused_units": len(reused), "reencoded_units": len(new_ids),
+        "activation_authorized": False,
+        "semantic_answer_accuracy_verified": False,
+    }
+
+
 def semantic_candidates(company: str, query: str, data_dir: str, *,
                         source_sha256: str, search_terms=None, encoder=None,
                         limit: int = 80) -> dict:

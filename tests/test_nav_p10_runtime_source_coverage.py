@@ -3,6 +3,7 @@ import hashlib
 import sqlite3
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 from src.nav_history.test_runtime_coverage import (
@@ -56,6 +57,37 @@ class NavRuntimeSourceCoverageTests(unittest.TestCase):
         self.assertEqual(len(outer["tracked_reads"]), 1)
         self.assertEqual(len(inner["tracked_reads"]), 1)
         self.assertNotEqual(outer["tracked_reads"], inner["tracked_reads"])
+
+    def test_zip_member_access_is_observed_without_exposing_source_identity(self):
+        archive = self.root / "original-member-source.zip"
+        with zipfile.ZipFile(archive, "w") as z:
+            z.writestr("arbitrary/nav/object.txt", "OBJECT Codeunit 19")
+            z.writestr("arbitrary/nav/other.txt", "OBJECT Table 42")
+        with observe_nav_test_source_access([archive]) as trace:
+            with zipfile.ZipFile(archive) as z:
+                self.assertTrue(z.read("arbitrary/nav/object.txt"))
+                with z.open(z.getinfo("arbitrary/nav/object.txt")) as stream:
+                    self.assertTrue(stream.read())
+        receipt = self.receipt(trace)
+        self.assertEqual(len(receipt["observed_archive_member_accesses"]), 1)
+        self.assertEqual(receipt["unknown_archive_access"], 0)
+        self.assertFalse(receipt["safe_to_skip"])
+        self.assertNotIn("arbitrary/nav/object.txt", str(receipt))
+
+    def test_zip_member_access_is_isolated_per_test(self):
+        archive = self.root / "archive.zip"
+        with zipfile.ZipFile(archive, "w") as z:
+            z.writestr("one.txt", "one")
+            z.writestr("two.txt", "two")
+        with observe_nav_test_source_access([archive]) as first:
+            with zipfile.ZipFile(archive) as z:
+                z.read("one.txt")
+        with observe_nav_test_source_access([archive]) as second:
+            with zipfile.ZipFile(archive) as z:
+                z.read("two.txt")
+        self.assertEqual(len(first["archive_members"]), 1)
+        self.assertEqual(len(second["archive_members"]), 1)
+        self.assertNotEqual(first["archive_members"], second["archive_members"])
 
     def test_untracked_nonexistent_file_is_rejected(self):
         with self.assertRaises(FileNotFoundError):

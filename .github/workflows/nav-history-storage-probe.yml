@@ -21,7 +21,7 @@ jobs:
     environment: staging
     timeout-minutes: 15
     env:
-      PYTHONPATH: src:.
+      PYTHONPATH: scripts/workflows:src:.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

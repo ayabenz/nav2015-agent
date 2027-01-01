@@ -44,6 +44,16 @@ def plan_change_impact(changes: list[dict], previous_graph: Path | None,
         for item in changes if item.get("kind") in {"added", "modified", "removed"}
     }
     changed.discard("")
+    non_executable = {
+        "".join(str(item["object_key"]).split()).casefold()
+        for item in changes
+        if item.get("kind") == "modified"
+        and item.get("classification") == "non_executable_source_edit"
+    }
+    # A comment or whitespace-only edit still requires re-indexing its own
+    # source and citations. It cannot change callers' executable semantics.
+    # Never suppress propagation for an added/deleted/behavioral object.
+    propagation_roots = changed - non_executable
     if not changed:
         return {"mode": "no_change", "changed_objects": [],
                 "affected_objects": [], "runtime_verified": False,
@@ -58,8 +68,10 @@ def plan_change_impact(changes: list[dict], previous_graph: Path | None,
         return {"mode": "full_invalidation", "reason": "versioned_graph_unavailable_or_invalid",
                 "changed_objects": sorted(changed), "affected_objects": [],
                 "requires_full_analysis": True, "runtime_verified": False}
-    distance = _closure(changed, graphs)
+    distance = _closure(propagation_roots, graphs)
+    distance.update({key: 0 for key in changed if key not in distance})
     return {"mode": "static_conservative_invalidation",
+            "non_executable_source_edits": sorted(non_executable),
             "changed_objects": sorted(changed),
             "affected_objects": [{"object": key, "distance": distance[key]}
                                  for key in sorted(distance)],

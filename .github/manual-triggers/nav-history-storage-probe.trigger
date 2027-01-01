@@ -186,3 +186,7 @@ request: P11 source-discovered semantic smoke query, immutable complete four-SQL
 scope: tests/test_nav_p11_semantic_producer.py tests/test_nav_p11_incremental_semantic.py tests/test_nav_p12_incremental_e2e.py tests/test_nav_p10_runtime_source_coverage.py and relevant legacy contract scripts
 paid_model: none; full Hardened: disabled; production unchanged
 sequence: final-generalization-no-hardcoded-query-20270101
+
+request: P11 native 785 candidate inventory generalization; synthetic P11 current package includes catalog all per-candidate SQLite structural attachments; rejects missing/corrupt/stale source commit; no full Hardened or production
+scope: tests/test_nav_p11_native_candidate_inventory.py tests/test_nav_p12_incremental_e2e.py plus previously relevant stage and source integrity tests
+sequence: p11-native-per-candidate-completeness-20270101

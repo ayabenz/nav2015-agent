@@ -1,3 +1,13 @@
+## 2027-01-01 — Priority P1 source-history retrieval ACCEPTED (technical search scope)
+
+- **Root cause:** prior indexed change search required a full metadata substring; source FTS used unranked rowid ordering, poorly supporting unknown object IDs/procedure discovery.
+- **Reusable fix:** new `src/nav_history/history_discovery.py` performs read-only ranked FTS5 over all SHA-distinct source versions, parses canonical object identity generically, preserves version+commit provenance, validates original source bytes SHA-256 before excerpts, paginates with explicit remainder and reports limitations. `search_nav_source_history` retains original `results/source_hits/evidence_status` contract and adds `source_discovery`; no question-specific logic.
+- **Development/regression:** [#53167557552](https://github.com/ayabenz/nav2015-agent/actions/runs/53167557552) SUCCESS: 8 independent synthetic tests across Purchase, Warehouse, Finance and 1 legacy source-history test. Early independent test mistakes and compatibility status regression were corrected before holdout. No full suite.
+- **Untouched original-source evaluation:** [#53167757546](https://github.com/ayabenz/nav2015-agent/actions/runs/53167757546) SUCCESS; immutable Datascrip ZIP SHA `d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86`, 4,696 indexed NAV objects, 40 independently selected unseen procedure searches across Codeunit/Page/Report/Table/XMLport. **40/40** target objects returned within first 10 hits (predeclared threshold ≥90%, ≥24 cases, ≥4 object kinds), **0** missing provenance, **0** unresolved. No answer correctness or semantic multilingual accuracy claim; P1 specifically accepted for verified lexical source-history discovery and generic object/procedure/field names. Do not reuse 40 questions as proof of a subsequent change.
+- **Next allowed stage:** P2 historical IF/CASE/CALL/assignment/validation logic-delta evidence. P3–P6 remain NOT ACCEPTED and may not be marked completed until separately verified. NAV Test/Extended/Global stay legacy; no production/data branch/pointer change.
+
+---
+
 ## 2027-01-01 — Source History P1–P6 staging deployment blocked by Railway free-plan pause
 
 - Source-backed MCP history: four existing temporal tools retained plus new `compare_nav_historical_object_versions` exposing original-source SHA-attested procedure/field differences and static control/data-flow summaries.

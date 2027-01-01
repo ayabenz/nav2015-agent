@@ -1,3 +1,21 @@
+## Original 4.696 object source P9 acceptance — 1 Januari 2027
+
+[Run #53106552582](https://github.com/ayabenz/nav2015-agent/actions/runs/53106552582) **SUCCESS**, original source SHA `d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86`, 4.696 object. Synthetic edit comments only, preserves Windows CRLF/line offsets; requires one per-object reparse and zero removed. Result symbols SHA `d713548e2c3cca5807e48d91d9d79dc336df4029fa5d9e54e00db03bcc4186de` **identik** dengan independent full `build_index` pada ZIP synthetic yang sama.
+
+| Metrik | Detik |
+|---|---:|
+| Initial full seed with per-object provenance | 11,733 |
+| Incremental one-object update | **1,531** |
+| Full reference rebuild | 11,224 |
+
+Incremental vs full per-update ~**7,33×** lebih cepat. Initial seed ~4,5% lebih lambat dari ordinary full (dua run berbeda pada mesin yang sama; bukan benchmark statistik). Tidak ada source asli atau sintetik yang dipublikasikan; hanya metrik, SHA dan count.
+
+[Initial #53106349131](https://github.com/ayabenz/nav2015-agent/actions/runs/53106349131) gagal akibat pembuat fixture awal tidak mengenali CRLF `BEGIN`; root cause umum diperbaiki lewat `\r?` dan [`test_nav_p9_original_comment_injection.py`](../../../../tests/test_nav_p9_original_comment_injection.py) lulus pada run final.
+
+P9 **symbol-index producer VERIFIED** untuk satu perubahan non-executable original 4.696 object (bukan universal semantic index/Hardened unit delta). P10 selector / P11 source-backed gate telah berhasil pada 31 tes terpilih, tetapi acceptance penuh current Native+semantic+graph+authenticated MCP staging pada ZIP baru belum terbukti. **Overall P9–P11 PARTIAL / NOT ACCEPTED.**
+
+---
+
 # NAV2015 MCP — P9–P11 Producer Integration (1 Januari 2027)
 
 **Status keseluruhan: PARTIAL / NOT ACCEPTED.** Fungsionalitas dan kontrak baru berjalan pada staging/fixture, tetapi belum ada pembuktian penerimaan seluruh current knowledge generation dari ZIP pengguna yang baru.

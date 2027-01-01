@@ -127,6 +127,36 @@ class OriginalProducerParityTests(unittest.TestCase):
         self.assertTrue(original[2]["event_publishers"])
         self.assertTrue(original[2]["event_subscribers"][0]["publisher_declaration_found"])
 
+        # The separate Extended Validation producer must also preserve
+        # cross-object publisher/subscriber linkage after worker aggregation.
+        items = [
+            (f"Codeunit{oid}.txt", f"Codeunit{oid}.txt",
+             publisher if oid == self.ids[0] else
+             subscriber if oid == self.ids[1] else fixture_source(oid))
+            for oid in self.ids
+        ]
+        validation._CACHE_OBJECT_LINE_OFFSETS.clear()
+
+        def extended_extract(unit):
+            with mock.patch.dict(
+                os.environ, {"NAV_EXTENDED_UNIT_CACHE": "1"} if unit else {},
+            ):
+                if not unit:
+                    os.environ.pop("NAV_EXTENDED_UNIT_CACHE", None)
+                output, _metrics = validation._parallel_extended_extract(
+                    items, self.graph, {}, {},
+                    self.root / ("extended-cross-unit" if unit else "extended-cross-legacy"),
+                )
+                return output
+
+        old_extended = extended_extract(False)
+        new_extended = extended_extract(True)
+        warmed_extended = extended_extract(True)
+        self.assertEqual(old_extended, new_extended)
+        self.assertEqual(old_extended, warmed_extended)
+        self.assertTrue(old_extended["event_subscribers"])
+        self.assertTrue(old_extended["event_subscribers"][0]["publisher_declaration_found"])
+
     def test_extended_full_vs_unit_cold_and_warm_same_source(self):
         items = [
             (f"Codeunit{oid}.txt", f"Codeunit{oid}.txt", fixture_source(oid))

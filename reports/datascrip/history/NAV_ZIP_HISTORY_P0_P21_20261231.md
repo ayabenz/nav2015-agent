@@ -1,3 +1,49 @@
+## 2027-01-01 — Incremental history resume + zero duplicate SQLite when ZIP unchanged
+
+Root cause umum: staging workflow dahulu membangun ulang SQLite setiap run,
+walau `datascrip.zip` tidak berubah. SQLite berubah byte-level akibat inisialisasi
+database; content-hash filename berbeda sehingga upload ulang besar dan
+cleanup berulang. Tidak ada ZIP baru dari pengguna.
+
+Implementasi pada branch `feature/nav-source-history-20261231`:
+
+- Restore checkpoint SQLite privat *sebelum* `index_history()`; jika belum
+  ada checkpoint, inisialisasi baseline seperti biasa.
+- `index_history()` memvalidasi exact Git ZIP commit/blob lineage dan
+  menolak checkpoint yang ahead/stale terhadap ref. Bila semua source
+  ZIP snapshots sudah terindeks pada schema 2 dan FTS/source integrity cocok,
+  jalur **read-only**: tidak membuka SQLite untuk schema write sama sekali.
+- `private_store.publish()` mengenali immutable generation dengan SHA,
+  size, source commit dan private manifest identik, memverifikasi remote
+  bytes, lalu **tidak mengunggah ulang** file SQLite.
+- Current source commit untuk publikasi dihitung dari snapshot terakhir
+  yang benar-benar mengubah ZIP, bukan commit `datascrip` HEAD yang boleh
+  berisi perubahan non-ZIP.
+- Regression tambahan: re-run SHA SQLite identik, perubahan non-ZIP bukan
+  snapshot baru, checkpoint ahead ditolak, remote corrupt ditolak, no
+  duplicate upload. **Tidak memanggil Gemini/Vertex AI berbayar.**
+
+[First staging #53093551566](https://github.com/ayabenz/nav2015-agent/actions/runs/53093551566)
+SUCCESS 28+18+4 focused tests, source/MCP/S3 integrity, tetapi
+`storage_reused=false` karena SQLite masih berubah dari init path; satu
+generation baru dipublikasikan dan replika lama dibersihkan. Temuan ini
+menjadi dasar perbaikan read-only secara umum, bukan special case snapshot.
+
+[Final staging #53093726323](https://github.com/ayabenz/nav2015-agent/actions/runs/53093726323)
+**SUCCESS 28+18+4 focused tests; 4 MCP stdio tools, private S3 install**.
+Log publikasi: `storage_reused=true`; tidak ada upload ulang SQLite ketika
+source tidak berubah. Retention `delete_keys=[]`,
+`reclaim_bytes=0`, `total_bytes=390512640` (dua generation dipertahankan).
+Tidak ada pertumbuhan bucket historical SQLite pada run final.
+
+**Scope**: current source still 4.696 objects / 1 baseline; tidak ada
+source ZIP terbaru, sehingga multi-snapshot real delta belum diterima.
+P12/P13 full Native/current evidence, Railway HTTP deployment dan
+independent real-source semantic QA tetap **PARTIAL / NOT ACCEPTED**.
+Production dan branch `datascrip` tidak diubah.
+
+---
+
 ## 2026-12-31 — Optimasi kapasitas SQLite History pada Railway staging
 
 **Selesai dan diuji khusus staging**, belum delta-only. Akar pemborosan:

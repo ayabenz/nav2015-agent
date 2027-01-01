@@ -40,3 +40,8 @@ request: isolated feature flag producer full-versus-unit parity including cross-
 scope: four targeted cache/parity/workflow tests plus source impact and private storage
 model_spend: no Gemini/Vertex; Hardened: no
 sequence: safe-unit-mode-20270101-03
+
+request: final YAML parse + isolated experimental cache artifact, per-object parity on Extended and Global cross-object subscriber/publisher, full targeted regression
+scope: test_nav_incremental_workflow_contract.py; test_nav_unit_producer_parity.py; test_nav_universal_pipeline.py; cache tests
+paid_ai: no
+sequence: incremental-experimental-isolation-final-20270101

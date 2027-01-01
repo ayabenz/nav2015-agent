@@ -28,6 +28,18 @@ def reconcile_knowledge_units(impact: dict, stage: str,
     old_allowed = set(plan["reusable_objects"]) if (
         plan["mode"] == "reuse_verified" and plan["producer_skip_permitted"]
     ) else set()
+    changes = impact.get("source_changes", [])
+    if (plan["mode"] == "selective_candidate"
+            and changes
+            and all(item.get("kind") == "modified"
+                    and item.get("classification") == "non_executable_source_edit"
+                    for item in changes)
+            and impact.get("previous_graph_sha256")
+            and impact["previous_graph_sha256"] == impact.get("current_graph_sha256")):
+        # Source/graph-proven comment-only or whitespace-only updates cannot
+        # change another object's executable dependency. Changed objects
+        # themselves must still produce new source/citation evidence.
+        old_allowed.update(plan["reusable_objects"])
     if plan["mode"] == "selective_candidate" and isinstance(dependency_attestation, dict):
         # A graph edge is not an independent proof of completeness.
         # Partial reuse requires complete externally SHA-pinned dependency scope.

@@ -43,6 +43,20 @@ def _snapshot(db: sqlite3.Connection, commit: str) -> tuple[dict[str, str], str]
     mapped = dict(rows)
     if len(mapped) != len(rows):
         raise ValueError("Duplicate historical source mapping")
+    # SQLite structural integrity is not enough: a deleted or swapped original
+    # C/AL source would otherwise poison reuse without breaking the database.
+    verified = 0
+    for source_hash, data in db.execute("""
+        SELECT o.source_sha256, v.source_data
+        FROM snapshot_objects o
+        LEFT JOIN object_versions v ON v.source_sha256=o.source_sha256
+        WHERE o.commit_sha=?
+    """, (commit,)):
+        if data is None or hashlib.sha256(data).hexdigest() != source_hash:
+            raise ValueError("Original NAV source digest mismatch or missing")
+        verified += 1
+    if verified != len(mapped):
+        raise ValueError("History snapshot original source coverage incomplete")
     return mapped, row[0]
 
 

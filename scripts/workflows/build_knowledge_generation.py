@@ -60,6 +60,12 @@ def refresh_search(repository):
         count, counts, skipped = build_index([source], temporary)
         if skipped or not count:
             raise ValueError('incomplete symbol index: '+str(skipped))
+        # Seed exact per-object source receipts in the same first generation.
+        # Otherwise the next source update must reparse every unchanged unit
+        # despite an apparently valid symbol index.
+        seeded, removed, errors = update_index_incremental([source], temporary)
+        if errors or removed or seeded != count:
+            raise ValueError('initial source/index receipt coverage incomplete')
         action = 'rebuild'
         reason = 'prior_index_or_producer_unverified'
     temporary.replace(index)

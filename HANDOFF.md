@@ -1,3 +1,36 @@
+## 2027-01-01 — Universal Incremental NAV Pipeline P0–P6 (PARTIAL / NOT ACCEPTED)
+
+Implementasi pada feature/nav-source-history-20261231 (bukan datascrip):
+P0 SHA-verified original source + old/new graph change-impact manifest;
+P1 Extended opt-in per-object extraction cache with full shared-context key;
+P2 Global opt-in per-object source/body/extended cache;
+P3 immutable offline Stage Knowledge per-unit reconciliation, no auto activate;
+P4 coverage-receipt SHA-required test impact selection, otherwise full explicit test scope;
+P5 conservative current generation completeness/SHA gate; P6 independent focused regression.
+P1/P2 NOT enabled in production; P3–P5 have not been wired to producer pipeline,
+so complete end-to-end and changed-ZIP full-output parity remain OPEN. Do not
+claim all pipeline incremental or Answer Quality improved.
+
+[Focused #53095734390](https://github.com/ayabenz/nav2015-agent/actions/runs/53095734390):
+SUCCESS 40 scoped tests (18+17+2+3).
+[Original source staging #53095827993](https://github.com/ayabenz/nav2015-agent/actions/runs/53095827993):
+SUCCESS 67 selected tests (28+17+18+4), original 4,696 object source
+manifest and five stage fail-closed contracts verified, 4 MCP stdio tools,
+S3 SHA readback, storage_reused=true and 0 newly published SQLite
+generations, history staging 390,512,640 bytes. No Gemini/Vertex spend, no
+Hardened rebuild, no protected datascrip/production/Railway OAuth change.
+Detailed acceptance matrix:
+reports/datascrip/history/NAV_INCREMENTAL_P0_P6_20270101.md
+
+Next: independently verify Extended/Global full-vs-unit output parity,
+memory/time and source-change graph/catalog invalidation before enabling
+feature flags; wire verified receipts to Stage Knowledge and existing
+NAV Test/Current evidence producers; evaluate new ZIP and authenticated
+Railway staging with independent expected answers. Acceptance remains
+**PARTIAL / NOT ACCEPTED**.
+
+---
+
 ## 2026-12-31 — NAV ZIP Source History P0–P21 (PARTIAL / NOT ACCEPTED)
 
 Branch `feature/nav-source-history-20261231` berasal dari `datascrip` baseline immutable

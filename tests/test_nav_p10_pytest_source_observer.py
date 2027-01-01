@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import zipfile
 
 
 class PytestNavSourceRuntimeCoverageTests(unittest.TestCase):
@@ -49,6 +50,18 @@ class PytestNavSourceRuntimeCoverageTests(unittest.TestCase):
         self.assertFalse(receipt["safe_to_skip"])
         self.assertFalse(receipt["trace_completeness_proved"])
         self.assertNotIn(str(self.source), str(receipt))
+
+    def test_pytest_observes_original_archive_member_read(self):
+        with zipfile.ZipFile(self.source, "w") as archive:
+            archive.writestr("nested/source.txt", "OBJECT Codeunit 12")
+        receipt = self.run_pytest(
+            "from zipfile import ZipFile\\n"
+            "def test_zip_member():\\n"
+            f"    with ZipFile({str(self.source)!r}) as archive:\\n"
+            "        assert archive.read('nested/source.txt')\\n")
+        self.assertEqual(len(receipt["observed_archive_member_accesses"]), 1)
+        self.assertFalse(receipt["safe_to_skip"])
+        self.assertNotIn("nested/source.txt", str(receipt))
 
     def test_pytest_no_observed_source_does_not_justify_skip(self):
         receipt = self.run_pytest(

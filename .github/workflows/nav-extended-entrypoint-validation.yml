@@ -15,6 +15,14 @@ on:
         description: Optional exact successful upstream NAV Test run
         required: false
         type: string
+      unit_cache_mode:
+        description: Experimental source-backed per-object extraction; manual opt-in only
+        required: false
+        type: choice
+        options:
+          - legacy
+          - verified-unit
+        default: legacy
 
 permissions:
   actions: write
@@ -256,6 +264,7 @@ jobs:
         if: steps.validation-cache.outputs.cache-hit != 'true'
         env:
           PYTHONUNBUFFERED: "1"
+          NAV_EXTENDED_UNIT_CACHE: ${{ inputs.unit_cache_mode == 'verified-unit' && '1' || '0' }}
           SOURCE_OBJECT_CACHE_READY: ${{ steps.source_object_cache.outputs.cache-ready }}
           SOURCE_OBJECT_CACHE_DIR: ${{ steps.source_object_cache.outputs.cache-dir }}
         run: |

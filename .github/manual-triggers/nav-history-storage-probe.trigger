@@ -119,3 +119,8 @@ request: final combined P9 symbol producer and P10/P11 source-bound staged gener
 scope: explicit P9/P10/P11 source, producer, generation and lifecycle test scripts only
 paid_ai: disabled
 sequence: p9p11-combined-final-envfix-20270101-02
+
+request: P10 independently reproducible static test source non-dependency attestation, forged signed receipt fails closed; P11 physical SQLite integrity plus semantic original source provenance
+scope: tests/test_nav_p10_coverage_producer.py; tests/test_nav_p11_runtime_evidence.py; tests/test_nav_universal_pipeline.py; tests/test_nav_p12_incremental_e2e.py; existing relevant stage lifecycle
+model_spend: no Gemini or Vertex; no full Hardened rebuild or staging publication
+sequence: p10p11-independent-coverage-runtime-check-20270101-01

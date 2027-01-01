@@ -1,3 +1,24 @@
+## Verifikasi akhir terhadap original source — 1 Januari 2027
+
+[Workflow #53095827993](https://github.com/ayabenz/nav2015-agent/actions/runs/53095827993)
+**SUCCESS**, 67 tes terpilih (28 source history, 17 universal P0–P5,
+18 private storage, 4 runtime). Source History berisi original NAV
+4.696 object baseline; universal impact manifest SHA dan lima stage consumer
+fail-closed lulus; semua empat tool MCP stdio berjalan pada hasil private S3
+readback. `storage_reused=true`; `delete_keys=[]`,
+`reclaim_bytes=0`; total history staging tetap 390.512.640 byte.
+Tidak ada generation baru saat ZIP tidak berubah. Tidak ada panggilan Gemini
+atau Vertex AI.
+
+**Acceptance boundary:** P1/P2 cache unit-level masih feature-gated,
+belum lolos full source cold-vs-incremental output parity/performance,
+sedangkan P3/P4/P5 baru provider-agnostic consumer/generation gate dan belum
+di-wire ke producer pipeline lama. P6 full independent correctness serta
+real post-baseline ZIP update belum dilakukan. **P0–P6 overall PARTIAL /
+NOT ACCEPTED; tidak boleh promote production atau mengaktifkan auto rebuild.**
+
+---
+
 ## Checkpoint final — 1 Januari 2027 (scoped implementation, not full acceptance)
 
 **[Focused CI #53095734390](https://github.com/ayabenz/nav2015-agent/actions/runs/53095734390): SUCCESS**, 40 tes terpilih (18 storage, 17 universal impact/knowledge/current/test selection, 2 Extended cache, 3 Global cache), private bucket read-only. Tidak ada Gemini/Vertex AI atau full Hardened rebuild.

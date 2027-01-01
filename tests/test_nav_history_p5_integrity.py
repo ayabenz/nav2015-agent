@@ -100,6 +100,22 @@ class P5LogicalHistoryTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "object identity mismatch|FTS object identity mismatch"):
             verify_history_database(self.path)
 
+    def test_code_fingerprint_tampering_does_not_masquerade_as_metadata_only(self):
+        self._mutate(
+            "UPDATE object_versions SET code_sha256=? WHERE source_sha256=(SELECT source_sha256 FROM snapshot_objects WHERE commit_sha=? AND object_key=?)",
+            ("0" * 64, self.modified, "Codeunit721"),
+        )
+        with self.assertRaisesRegex(ValueError, "canonical executable source SHA mismatch"):
+            verify_history_database(self.path)
+
+    def test_procedure_metadata_json_corruption_is_not_accepted(self):
+        self._mutate(
+            "UPDATE object_versions SET procedures_json=? WHERE source_sha256=(SELECT source_sha256 FROM snapshot_objects WHERE commit_sha=? AND object_key=?)",
+            ('{not valid JSON', self.modified, "Codeunit721"),
+        )
+        with self.assertRaisesRegex(ValueError, "invalid procedures"):
+            verify_history_database(self.path)
+
     def test_missing_fts_posting_rejected_even_when_mapping_count_is_complete(self):
         with sqlite3.connect(self.path) as db:
             rowid = db.execute("SELECT rowid FROM history_fts_sources LIMIT 1").fetchone()[0]

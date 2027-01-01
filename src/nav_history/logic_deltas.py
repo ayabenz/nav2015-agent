@@ -6,7 +6,7 @@ statements are paired by canonical tokens, never by guessed business intent.
 """
 from __future__ import annotations
 
-from collections import defaultdict
+from difflib import SequenceMatcher
 import hashlib
 from nav_ai.analysis.control_flow import analyze_control_flow, tokenize
 from nav_ai.analysis.interprocedural import _calls
@@ -53,56 +53,91 @@ def source_logic_events(block: str, *, line_offset: int = 0) -> dict:
                 "runtime_verified": False}
     cfg = analyze_control_flow(block, line_offset=line_offset)
     collected = []
+    statement_spans = []
 
-    def emit(kind: str, statement: str, line: int):
+    def _sha(value: str) -> str:
+        return hashlib.sha256(value.encode("utf-8", "surrogateescape")).hexdigest()
+
+    def emit(kind: str, statement: str, line: int, context=()):
         normalized = _normalized(statement)
         if not normalized:
             return
+        path = tuple(context)
         collected.append({
             "kind": kind, "statement": statement.strip()[:400],
             "statement_truncated": len(statement.strip()) > 400,
             "normalized": normalized[:800],
             "normalized_truncated": len(normalized) > 800,
-            "normalized_sha256": hashlib.sha256(normalized.encode(
-                "utf-8", "surrogateescape")).hexdigest(),
+            "normalized_sha256": _sha(normalized),
+            "guard_context": list(path[:8]),
+            "guard_context_truncated": len(path) > 8,
+            "guard_context_sha256": _sha("\x00".join(path)),
             "line": line, "source_scope": "original_object_C_AL",
             "runtime_executed": False,
         })
 
-    def walk(node):
+    def walk(node, context=()):
         if isinstance(node, list):
             for item in node:
-                walk(item)
-        elif isinstance(node, dict):
-            kind = node.get("type")
-            if kind in {"if", "loop"} and node.get("condition"):
-                emit("condition", node["condition"],
-                     node.get("condition_span", {}).get("line_start", node.get("line_start", 1)))
-            elif kind == "case":
-                if node.get("expression"):
-                    emit("case_expression", node["expression"],
-                         node.get("expression_span", {}).get("line_start", node.get("line_start", 1)))
-                for arm in node.get("arms", []):
-                    if arm.get("labels"):
-                        emit("case_arm", arm["labels"],
-                             arm.get("label_span", {}).get("line_start", node.get("line_start", 1)))
-            elif kind == "statement":
-                statement = node.get("source", "")
-                emit(_category(node, statement), statement, node.get("line_start", 1))
-            for item_key in ("children", "body", "true_branch", "false_branch",
-                             "arms", "default"):
-                child = node.get(item_key)
-                if child is not None:
-                    walk(child)
+                walk(item, context)
+            return
+        if not isinstance(node, dict):
+            return
+        kind = node.get("type")
+        if kind == "if":
+            condition = node.get("condition", "")
+            if condition:
+                emit("condition", condition,
+                     node.get("condition_span", {}).get("line_start", node.get("line_start", 1)),
+                     context)
+            guard = _normalized(condition)
+            walk(node.get("true_branch"), context + ("IF " + guard + " THEN",))
+            walk(node.get("false_branch"), context + ("IF " + guard + " ELSE",))
+            return
+        if kind == "case":
+            expression = node.get("expression", "")
+            if expression:
+                emit("case_expression", expression,
+                     node.get("expression_span", {}).get("line_start", node.get("line_start", 1)),
+                     context)
+            case_expr = _normalized(expression)
+            for arm in node.get("arms", []):
+                labels = arm.get("labels", "")
+                if labels:
+                    emit("case_arm", labels,
+                         arm.get("label_span", {}).get("line_start", node.get("line_start", 1)),
+                         context)
+                walk(arm.get("body"), context + ("CASE " + case_expr + " => " + _normalized(labels),))
+            walk(node.get("default"), context + ("CASE " + case_expr + " => ELSE",))
+            return
+        if kind == "loop":
+            condition = node.get("condition", "")
+            if condition:
+                emit("condition", condition,
+                     node.get("condition_span", {}).get("line_start", node.get("line_start", 1)),
+                     context)
+            walk(node.get("body"), context + (
+                "LOOP " + str(node.get("loop_kind", "")) + " " + _normalized(condition),))
+            return
+        if kind == "statement":
+            statement = node.get("source", "")
+            emit(_category(node, statement), statement, node.get("line_start", 1), context)
+            statement_spans.append((node.get("line_start", 1),
+                                    node.get("line_end", node.get("line_start", 1)), context))
+        for item_key in ("children", "body", "true_branch", "false_branch",
+                         "arms", "default"):
+            child = node.get(item_key)
+            if child is not None:
+                walk(child, context)
 
     walk(cfg["nodes"])
     for matched, arguments in _calls(block):
-        receiver = matched.group("receiver")
-        procedure = matched.group("procedure")
-        label = f"{receiver}.{procedure}({', '.join(arguments)})"
-        emit("qualified_call", label,
-             line_offset + block.count("\n", 0, matched.start()) + 1)
-    # Bound response without falsely stating that omitted events are absent.
+        label = f"{matched.group('receiver')}.{matched.group('procedure')}({', '.join(arguments)})"
+        call_line = line_offset + block.count("\n", 0, matched.start()) + 1
+        relevant = [(end - start, context) for start, end, context in statement_spans
+                    if start <= call_line <= end]
+        context = min(relevant, key=lambda item: item[0])[1] if relevant else ()
+        emit("qualified_call", label, call_line, context)
     events = collected[:_MAX_EVENTS]
     return {
         "events": events, "event_count": len(collected),
@@ -118,18 +153,19 @@ def compare_logic_events(old: str | None, new: str | None, *,
         "events": [], "event_count": 0, "partial": False, "diagnostics": []}
     after = source_logic_events(new, line_offset=new_offset) if new else {
         "events": [], "event_count": 0, "partial": False, "diagnostics": []}
-    groups = (defaultdict(list), defaultdict(list))
-    for index, result in enumerate((before, after)):
-        for event in result["events"]:
-            groups[index][(event["kind"], event["normalized_sha256"])].append(event)
+    previous = before["events"]
+    current = after["events"]
+    def key(event):
+        return (event["kind"], event["normalized_sha256"],
+                event["guard_context_sha256"])
+    matcher = SequenceMatcher(None, [key(e) for e in previous],
+                              [key(e) for e in current], autojunk=False)
     removed, added = [], []
-    for key in sorted(set(groups[0]) | set(groups[1])):
-        previous = groups[0][key]
-        current = groups[1][key]
-        if len(previous) > len(current):
-            removed.extend(previous[len(current):])
-        elif len(current) > len(previous):
-            added.extend(current[len(previous):])
+    for operation, ai, aj, bi, bj in matcher.get_opcodes():
+        if operation in {"replace", "delete"}:
+            removed.extend(previous[ai:aj])
+        if operation in {"replace", "insert"}:
+            added.extend(current[bi:bj])
     removed.sort(key=lambda item: (item["line"], item["kind"]))
     added.sort(key=lambda item: (item["line"], item["kind"]))
     return {

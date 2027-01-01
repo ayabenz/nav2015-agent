@@ -94,3 +94,8 @@ request: P11 mandatory native semantic symbol graph roles, P9 complete physical 
 scope: tests/test_nav_universal_pipeline.py; tests/test_nav_p12_incremental_e2e.py; tests/test_nav_p11_stage_builder.py
 paid_ai: none; full Hardened rebuild: no
 sequence: p9p11-evidence-role-invariants-20270101
+
+request: P9/P10/P11 final full scoped contract tests including signed independent test coverage, four mandatory evidence types, physically staged per-unit files and protected producer workflow gating
+scope: tests/test_nav_universal_pipeline.py; tests/test_nav_p12_incremental_e2e.py; tests/test_nav_incremental_workflow_contract.py; tests/test_nav_p11_stage_builder.py and private store
+paid_ai: disabled; hardened full rebuild: no
+sequence: p9p11-final-scoped-20270101-05

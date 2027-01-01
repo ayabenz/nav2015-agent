@@ -51,7 +51,7 @@ jobs:
           else
             echo 'mode=normal' >> "$GITHUB_OUTPUT"
           fi
-      - name: Evaluate sealed eight-domain P2 changes and MCP transport
+      - name: Run P2 discovered-failure regression and MCP transport
         if: steps.scope.outputs.mode == 'history_p2_holdout'
         env:
           PYTHONPATH: src:.

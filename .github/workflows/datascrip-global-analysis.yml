@@ -253,6 +253,7 @@ jobs:
           PY
 
       - name: Restore immutable Global Analysis computation cache
+        if: inputs.unit_cache_mode != 'verified-unit'
         id: global_cache
         uses: actions/cache/restore@v6
         with:
@@ -332,7 +333,7 @@ jobs:
           key: nav-global-unit-v1-${{ runner.os }}-${{ github.run_id }}
 
       - name: Save immutable Global Analysis computation cache
-        if: steps.global_cache.outputs.cache-hit != 'true'
+        if: steps.global_cache.outputs.cache-hit != 'true' && inputs.unit_cache_mode != 'verified-unit'
         uses: actions/cache/save@v6
         with:
           path: |
@@ -390,6 +391,7 @@ jobs:
           print(json.dumps(manifest, indent=2))
           PY
       - name: Initialize or validate the global inventory checkpoint
+        if: inputs.unit_cache_mode != 'verified-unit'
         env:
           SOURCE_SHA: ${{ steps.source.outputs.sha }}
           SOURCE_FINGERPRINT: ${{ steps.fingerprint.outputs.fingerprint }}
@@ -495,12 +497,12 @@ jobs:
       - name: Upload immutable Global Analysis artifact
         uses: actions/upload-artifact@v7
         with:
-          name: nav-datascrip-global-${{ steps.fingerprint.outputs.fingerprint }}
+          name: ${{ inputs.unit_cache_mode == 'verified-unit' && format('nav-global-unit-experiment-{0}', github.run_id) || format('nav-datascrip-global-{0}', steps.fingerprint.outputs.fingerprint) }}
           path: global-analysis/
           if-no-files-found: error
           retention-days: 90
       - name: Dispatch Candidate Inventory after Global Analysis
-        if: success() && inputs.dispatch_candidate_inventory != false
+        if: success() && inputs.unit_cache_mode != 'verified-unit' && inputs.dispatch_candidate_inventory != false
         uses: actions/github-script@v9
         with:
           script: |

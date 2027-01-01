@@ -1,3 +1,11 @@
+## 2027-01-01 — P9–P11 integrated selective Stage Knowledge checkpoint
+
+[Combined CI #53106971833](https://github.com/ayabenz/nav2015-agent/actions/runs/53106971833): **SUCCESS 62 selected unittest + 29 selected pytest = 91 tests**. Source-backed P9 symbol-index producer and original 4,696-object comment edit regression passed; actual P9 per-unit old/new artifacts staged and physically bundled into P11 immutable generation. Unit source/graph/analyzer SHA, duplicate artifact paths, missing roles, active pointer, tamper and stale manifest are checked. P11 requires native_sqlite/semantic_index/dependency_graph/symbol_index roles. Stage Knowledge default and protected `datascrip` unchanged. P10 manual `nav_impact_config` now requires separate trusted HMAC signed coverage; missing certification = test all files in explicit scope. 29 legacy knowledge generation and NAV selector tests pass, no regression found in scoped checks. No paid Gemini/Vertex, no Hardened full rebuild or production deploy.
+
+**Acceptance: PARTIAL / NOT ACCEPTED.** P10 complete independently verified coverage has not been produced. P11 actual NEW current generation across Native/semantic/graph on authenticated Railway HTTP has not been proven. No user-uploaded second ZIP. P9 symbol-index original-source incremental and P9/P11 synthetic unit packing are scoped verified only. Keep legacy defaults and manual-only workflows. Details: `reports/datascrip/history/NAV_INCREMENTAL_P9_P11_20270101.md`.
+
+---
+
 ## 2027-01-01 — P9 real 4.696 source incremental symbol producer acceptance
 
 [GitHub Actions #53106552582](https://github.com/ayabenz/nav2015-agent/actions/runs/53106552582) SUCCESS: source ZIP 4.696 objects verified SHA, one synthetic comment-only codeunit procedure changed without changing line count; `refresh_search()` re-processed exactly **1** object, preserved 4.695 other object symbol rows, and resulting symbols were exact byte/canonical row-equal with independent full `build_index` reference: digest `d713548e2c3cca5807e48d91d9d79dc336df4029fa5d9e54e00db03bcc4186de`. Initial full 11.733s; incremental update 1.531s; reference full rebuild 11.224s (~7.33x faster update). No production artifact mutated or published.

@@ -2,7 +2,7 @@
 
 **Sumber:** `src/nav_ai/mcp_server.py` pada branch `feature/nav-source-history-20261231`. **Diperbarui:** 1 Januari 2027.
 
-**Cakupan branch ini:** 46 implementasi tools: 29 terlihat oleh AI dan 17 hanya internal. Empat pembaca knowledge index monolitik tetap internal sampai dependensinya tersedia. Koneksi MCP yang sedang berjalan mungkin memakai versi deployment lebih lama; selalu verifikasi `tools/list` yang sesungguhnya.
+**Cakupan branch ini:** 47 implementasi tools: 30 terlihat oleh AI dan 17 hanya internal. Empat pembaca knowledge index monolitik tetap internal sampai dependensinya tersedia. Koneksi MCP yang sedang berjalan mungkin memakai versi deployment lebih lama; selalu verifikasi `tools/list` yang sesungguhnya.
 
 ## Temporal NAV source tools (branch ini — staging)
 

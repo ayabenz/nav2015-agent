@@ -11,6 +11,8 @@ import ast
 import hashlib
 import hmac
 import json
+import os
+import subprocess
 from pathlib import Path
 
 _PURE_EXPR = (
@@ -20,6 +22,33 @@ _PURE_EXPR = (
     ast.Lt, ast.LtE, ast.Gt, ast.GtE, ast.Is, ast.IsNot,
     ast.Tuple, ast.List, ast.Set,
 )
+
+
+def read_pinned_test_bytes(repository: Path, relative_name: str) -> bytes:
+    """Read exact test bytes from checkout or HEAD when CI uses sparse checkout."""
+    root = repository.resolve()
+    relative = Path(relative_name)
+    if (relative.is_absolute() or ".." in relative.parts
+            or not relative_name.startswith("tests/test_")
+            or not relative_name.endswith(".py")):
+        raise ValueError("Unsafe NAV test path")
+    target = (root / relative).resolve()
+    target.relative_to(root)
+    if target.is_file():
+        body = target.read_bytes()
+    elif os.environ.get("NAV_SPARSE_TEST_SELECTION") == "1":
+        try:
+            body = subprocess.check_output(
+                ["git", "show", f"HEAD:{relative.as_posix()}"], cwd=root,
+                stderr=subprocess.DEVNULL, timeout=10,
+            )
+        except (OSError, subprocess.SubprocessError) as exc:
+            raise ValueError("NAV test Git blob unavailable from pinned HEAD") from exc
+    else:
+        raise ValueError("NAV test file not materialized")
+    if len(body) > 2 * 1024 * 1024:
+        raise ValueError("NAV test exceeds bounded static coverage proof size")
+    return body
 
 
 def _pure_expression(node) -> bool:
@@ -90,9 +119,7 @@ def produce_conservative_coverage(impact: dict, test_files: list[str],
         if (rel.is_absolute() or ".." in rel.parts
                 or not name.startswith("tests/test_") or not name.endswith(".py")):
             raise ValueError("Untrusted NAV test inventory")
-        path = (root / rel).resolve(strict=True)
-        path.relative_to(root)
-        body = path.read_bytes()
+        body = read_pinned_test_bytes(root, name)
         pure = not hooks_present and is_source_independent_by_closed_ast(body)
         tests[name] = {
             "test_sha256": hashlib.sha256(body).hexdigest(),

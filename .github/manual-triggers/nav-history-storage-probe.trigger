@@ -144,3 +144,8 @@ request: final original NAV Test inventory audit without hardcoded object mappin
 scope: tests/test_nav_p10_coverage_producer.py tests/test_nav_p11_runtime_evidence.py tests/test_nav_universal_pipeline.py tests/test_nav_p12_incremental_e2e.py, original related lifecycle
 paid_ai: disabled; full Hardened rebuild: disabled; Railway production: untouched
 sequence: p10p11-real-test-inventory-final-20270101
+
+request: P11 NEW generic source-backed incremental semantic producer full-reference byte-row parity changed added removed unchanged NAV object and fail-closed model/source mismatch; existing P10 exact scoped selection and lifecycle preserved
+scope: test_nav_p11_incremental_semantic.py, test_nav_p10_coverage_producer.py and explicitly listed existing related scripts only
+paid_model: none; full Hardened rebuild: none; production: unchanged
+sequence: p11-incremental-semantic-first-20270101-01

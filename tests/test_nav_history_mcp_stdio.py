@@ -63,3 +63,12 @@ async def test_historical_comparison_is_available_to_real_mcp_client(tmp_path):
             })
             assert not bad.is_error
             assert bad.structured_content["error"]["code"] == "NAV_HISTORY_SNAPSHOT_NOT_FOUND"
+            impact = await session.call_tool("trace_nav_historical_call_impact", {
+                "before_commit": "1" * 40,
+                "after_commit": "2" * 40,
+                "object_key": "Codeunit731", "procedure_name": "Process",
+            })
+            assert not impact.is_error
+            assert impact.structured_content["status"] == "success"
+            assert impact.structured_content["runtime_executed"] is False
+            assert impact.structured_content["deployment_verified"] is False

@@ -34,6 +34,12 @@ class P10CoverageProofTests(unittest.TestCase):
         )
         self.tests = [self.pure, self.source]
         self.key = "trusted-independent-coverage-" + "z" * 44
+        isolated = mock.patch.dict(os.environ, {
+            "NAV_TEST_COVERAGE_ISOLATED_RUNNER": "1",
+            "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+        })
+        isolated.start()
+        self.addCleanup(isolated.stop)
         self.impact = {
             "plan_sha256": "b" * 64,
             "impact": {"changed_objects": ["codeunit1"],

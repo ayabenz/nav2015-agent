@@ -1,0 +1,72 @@
+name: P11 Original Semantic Delta from Verified GitHub Artifact (manual)
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/nav-source-history-20261231]
+    paths: ['.github/manual-triggers/nav-p11-github-artifact.trigger']
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: nav-p11-verified-github-semantic
+  cancel-in-progress: false
+jobs:
+  source-backed-semantic:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 100
+    env:
+      PYTHONPATH: scripts/workflows:src:.
+      HF_HOME: /tmp/p11-pinned-local-model
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Validate exact differential source-semantic producer
+        run: |
+          python -m pip install -q 'pytest>=8,<10'
+          python -m pytest -q tests/test_nav_p11_incremental_semantic.py tests/test_nav_p11_semantic_producer.py
+      - name: Download previous verified full original semantic index from GitHub
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          set -euo pipefail
+          python scripts/workflows/download_verified_nav_semantic_artifact.py \
+            --source data/input/datascrip/datascrip.zip --output "$RUNNER_TEMP/p11-old"
+      - name: Install pinned public CPU embedding model without paid model APIs
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu 'torch==2.6.0+cpu'
+          python -m pip install -q 'sentence-transformers==5.2.2' 'huggingface-hub>=0.36,<1'
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          from verify_prebuilt_semantic import REVISION
+          snapshot_download(repo_id='sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2',revision=REVISION)
+          print('P11_PINNED_PUBLIC_LOCAL_MODEL_AVAILABLE')
+          PY
+      - name: Real 4696-object NAV ZIP change with no active generation mutation
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os,pathlib
+          from verify_nav_p11_original_semantic_delta import simulate_verified_delta
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          receipt=simulate_verified_delta(root/'p11-old',root/'p11-synthetic',os.environ['GITHUB_SHA'])
+          if receipt['active_pointer_changed'] or receipt['synthetic_source_published']:
+              raise SystemExit('Unsafe generation publication')
+          (root/'p11-nonsensitive-result.json').write_text(json.dumps(receipt,indent=2,sort_keys=True))
+          PY
+      - name: Publish only evidence SHA and aggregate counts
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: p11-real-source-semantic-proof-\${{ github.run_id }}
+          path: /tmp/p11-nonsensitive-result.json
+          retention-days: 14
+      - name: Erase private source working copies
+        if: always()
+        run: |
+          rm -rf "$RUNNER_TEMP/p11-old" "$RUNNER_TEMP/p11-synthetic"

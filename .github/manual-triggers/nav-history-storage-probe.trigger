@@ -30,3 +30,8 @@ request: producer parity original NAV fixtures cold vs unit cache cold/warm, old
 scope: tests/test_nav_unit_producer_parity.py + related focused contract tests
 paid_ai: disabled, Hardened: no rebuild
 sequence: parity-producer-20270101-01
+
+request: parity of real NAV event publish/subscriber cross-object and validated legacy-by-default manually gated producer integration
+scope: tests/test_nav_unit_producer_parity.py and tests/test_nav_incremental_workflow_contract.py plus related focused tests
+paid_ai: disabled
+sequence: incremental-integration-20270101-02

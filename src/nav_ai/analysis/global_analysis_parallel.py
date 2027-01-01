@@ -7,6 +7,8 @@ remain in business_inventory.py so the production artifact contract is unchanged
 from __future__ import annotations
 
 import json
+import hashlib
+from pathlib import Path
 import os
 import sqlite3
 import threading
@@ -47,12 +49,75 @@ def _open_graph(path: str) -> sqlite3.Connection:
     return connection
 
 
+def _global_unit_results(source_items, graph, table_catalog, query_catalog,
+                         cache_root, context_sha256):
+    """Opt-in source entrypoint cache keyed by exact shared analysis context.
+
+    Complete graph/catalog and implementation hash bind each unit. Any changed
+    shared dependency invalidates every unit. No producer may assume runtime
+    effects from these static source-analysis results.
+    """
+    root = Path(cache_root)
+    root.mkdir(parents=True, exist_ok=True)
+    results = []
+    hit = miss = 0
+    for source_item in source_items:
+        h = hashlib.sha256(context_sha256.encode("ascii"))
+        for field in source_item:
+            data = str(field).encode("utf-8", "surrogateescape")
+            h.update(len(data).to_bytes(8, "big"))
+            h.update(data)
+        input_sha = h.hexdigest()
+        target = root / (input_sha + ".json")
+        result = None
+        if target.is_file():
+            try:
+                record = json.loads(target.read_text(encoding="utf-8"))
+                encoded = json.dumps(record["data"], ensure_ascii=False,
+                                     sort_keys=True).encode("utf-8")
+                if (record.get("schema") == 1
+                        and record.get("input_sha256") == input_sha
+                        and record.get("context_sha256") == context_sha256
+                        and record.get("sha256") == hashlib.sha256(encoded).hexdigest()
+                        and set(record["data"]) ==
+                        {"source_entrypoints", "entrypoint_bodies", "extended_entrypoints"}):
+                    result = record["data"]
+                    hit += 1
+            except (KeyError, TypeError, ValueError, OSError):
+                result = None
+        if result is None:
+            source = discover_source_entrypoints(source_items=[source_item])
+            bodies = discover_entrypoint_bodies(source_items=[source_item])
+            extended = discover_extended_entrypoints(
+                graph=graph, source_items=[source_item],
+                shared_table_catalog=table_catalog,
+                shared_query_catalog=query_catalog,
+            )
+            result = {"source_entrypoints": source, "entrypoint_bodies": bodies,
+                      "extended_entrypoints": extended}
+            encoded = json.dumps(result, ensure_ascii=False, sort_keys=True).encode("utf-8")
+            record = {"schema": 1, "input_sha256": input_sha,
+                      "context_sha256": context_sha256,
+                      "sha256": hashlib.sha256(encoded).hexdigest(),
+                      "data": result}
+            temporary = target.with_name(target.name + f".{os.getpid()}.tmp")
+            temporary.write_text(json.dumps(record, ensure_ascii=False,
+                                            sort_keys=True), encoding="utf-8")
+            os.replace(temporary, target)
+            miss += 1
+        results.append(result)
+    _log("global_unit_cache_summary", "per_object", hits=hit, misses=miss)
+    return results
+
+
 def _worker(
     worker_id: int,
     source_items: list[tuple[str, str, str]],
     graph_path: str,
     table_catalog: dict[int, dict[str, Any]],
     query_catalog: dict[int, set[str]],
+    cache_root: str | None = None,
+    context_sha256: str | None = None,
 ) -> dict[str, Any]:
     started = time.perf_counter()
     current_stage = {"name": "initializing"}
@@ -71,6 +136,33 @@ def _worker(
     try:
         graph = _open_graph(graph_path)
         try:
+            if cache_root and context_sha256:
+                current_stage["name"] = "per_object_global_analysis"
+                unit_results = _global_unit_results(
+                    source_items, graph, table_catalog, query_catalog,
+                    cache_root, context_sha256,
+                )
+                source_entries = [row for unit in unit_results
+                                  for row in unit["source_entrypoints"]["entries"]]
+                body_entries = [row for unit in unit_results
+                                for row in unit["entrypoint_bodies"]["entries"]]
+                keys = ("typed_variable_calls", "dynamic_run_targets",
+                        "event_subscribers", "event_publishers",
+                        "job_queue_evidence", "table_field_triggers")
+                source = {"entrypoint_count": len(source_entries),
+                          "entries": source_entries,
+                          "semantics": unit_results[0]["source_entrypoints"]["semantics"]}
+                bodies = {"entry_body_count": len(body_entries),
+                          "entries": body_entries,
+                          "semantics": unit_results[0]["entrypoint_bodies"]["semantics"]}
+                extended = {key: [value for unit in unit_results
+                                  for value in unit["extended_entrypoints"][key]]
+                            for key in keys}
+                extended["semantics"] = unit_results[0]["extended_entrypoints"]["semantics"]
+                extended["counts"] = {key: len(extended[key]) for key in keys}
+                return {"source_entrypoints": source,
+                        "entrypoint_bodies": bodies,
+                        "extended_entrypoints": extended}
             current_stage["name"] = "discover_source_entrypoints"
             _log("worker_stage_started", current_stage["name"], worker_id=worker_id)
             source = discover_source_entrypoints(source_items=source_items)
@@ -322,11 +414,28 @@ def build_parallel_entrypoint_evidence(
         progress(f"dispatching six workers; object counts={counts}; shard bytes={shard_bytes}")
 
         stage["name"] = "six_worker_processing"
+        unit_cache_root = None
+        context_sha256 = None
+        if os.environ.get("NAV_GLOBAL_UNIT_CACHE") == "1":
+            configured = os.environ.get("NAV_GLOBAL_UNIT_CACHE_DIR")
+            if not configured:
+                raise ValueError("NAV_GLOBAL_UNIT_CACHE_DIR required for opt-in global unit cache")
+            unit_cache_root = configured
+            graph_hash = hashlib.sha256(Path(graph_path).read_bytes()).hexdigest()
+            implementation = hashlib.sha256()
+            for module in sorted(Path(__file__).resolve().parent.glob("*.py")):
+                implementation.update(module.name.encode("utf-8"))
+                implementation.update(hashlib.sha256(module.read_bytes()).digest())
+            context = [graph_hash, implementation.hexdigest(),
+                       json.dumps(table_catalog, sort_keys=True, default=str),
+                       json.dumps({str(k): sorted(v) for k,v in query_catalog.items()}, sort_keys=True)]
+            context_sha256 = hashlib.sha256(json.dumps(
+                context, sort_keys=True).encode("utf-8")).hexdigest()
         parallel_started = time.perf_counter()
         worker_results: list[dict[str, Any]] = []
         with ProcessPoolExecutor(max_workers=WORKER_COUNT) as executor:
             futures = [
-                executor.submit(_worker, index + 1, shard, graph_path, table_catalog, query_catalog)
+                executor.submit(_worker, index + 1, shard, graph_path, table_catalog, query_catalog, unit_cache_root, context_sha256)
                 for index, shard in enumerate(shards)
             ]
             for future in as_completed(futures):

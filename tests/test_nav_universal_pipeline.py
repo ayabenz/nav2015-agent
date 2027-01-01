@@ -446,28 +446,33 @@ class UniversalPipelineTests(unittest.TestCase):
                 }
             stages[stage] = reconcile_knowledge_units(
                 impact, stage, {}, fresh, root)
-        artifact = root / "native-evidence.sqlite"
-        artifact.write_bytes(b"fixture verified byte content")
-        evidence = {
-            "native-evidence": {
+        evidence = {}
+        roles = ("native_sqlite", "semantic_index", "dependency_graph", "symbol_index")
+        for role in roles:
+            artifact = root / (role + ".bin")
+            artifact.write_bytes(("fixture-" + role).encode())
+            evidence[role] = {
                 "path": artifact.name,
                 "sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
                 "source_zip_sha256": impact["after_zip_sha256"],
                 "analyzer_fingerprint": self.fp,
             }
-        }
         proposed = propose_current_generation(
-            impact, stages, evidence, ["native-evidence"], root)
+            impact, stages, evidence, list(roles), root)
         self.assertFalse(proposed["activation_authorized"])
         self.assertFalse(proposed["semantic_answer_accuracy_verified"])
         with self.assertRaisesRegex(ValueError, "mandatory"):
             propose_current_generation(
                 impact, {"extended_validation": stages["extended_validation"]},
-                evidence, ["native-evidence"], root)
-        artifact.write_bytes(b"tampered")
+                evidence, list(roles), root)
+        with self.assertRaisesRegex(ValueError, "mandatory current MCP evidence"):
+            propose_current_generation(
+                impact, stages, {"native_sqlite": evidence["native_sqlite"]},
+                ["native_sqlite"], root)
+        (root / "native_sqlite.bin").write_bytes(b"tampered")
         with self.assertRaisesRegex(ValueError, "digest mismatch"):
             propose_current_generation(
-                impact, stages, evidence, ["native-evidence"], root)
+                impact, stages, evidence, list(roles), root)
 
     def test_missing_graph_fails_closed(self):
         plan = self.plan(prior=False)

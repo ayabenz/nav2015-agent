@@ -226,6 +226,7 @@ jobs:
           echo "key=extended-entrypoints-v9-layered-${cache_hash}" >> "$GITHUB_OUTPUT"
 
       - name: Restore extended validation result
+        if: inputs.unit_cache_mode != 'verified-unit'
         id: validation-cache
         uses: actions/cache/restore@v6
         with:
@@ -242,13 +243,22 @@ jobs:
       # Each shard and parsed snapshot is independently fingerprinted and
       # integrity-checked by validate_extended_entrypoints.py.
       - name: Restore content-addressed extended extraction and parsed snapshot
-        if: steps.validation-cache.outputs.cache-hit != 'true'
+        if: steps.validation-cache.outputs.cache-hit != 'true' && inputs.unit_cache_mode != 'verified-unit'
         uses: actions/cache/restore@v4
         with:
           path: .cache/extended-entrypoint-extraction/
           key: extended-extraction-v1-${{ runner.os }}-${{ github.run_id }}
           restore-keys: |
             extended-extraction-v1-${{ runner.os }}-
+
+      - name: Restore isolated per-object extraction cache (experimental manual mode only)
+        if: steps.validation-cache.outputs.cache-hit != 'true' && inputs.unit_cache_mode == 'verified-unit'
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache/extended-unit-experiment/
+          key: nav-extended-unit-experiment-v1-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            nav-extended-unit-experiment-v1-${{ runner.os }}-
 
       - name: Audit Codeunit 9180 from verified source-object cache
         if: steps.validation-cache.outputs.cache-hit != 'true'
@@ -274,22 +284,33 @@ jobs:
           test "$SOURCE_OBJECT_CACHE_READY" = "true"
           echo "Using verified source-object snapshot: $SOURCE_OBJECT_CACHE_DIR"
           echo "Starting six-worker extended entry-point validation."
+          EXTRACTION_DIR=".cache/extended-entrypoint-extraction"
+          if [ "$NAV_EXTENDED_UNIT_CACHE" = "1" ]; then
+            EXTRACTION_DIR=".cache/extended-unit-experiment"
+          fi
           python -u scripts/validate_extended_entrypoints.py \
             --source data/input/datascrip/datascrip.zip \
             --graph-db data/depgraph/datascrip/depgraph.db \
             --output-dir "$OUTPUT_DIR" \
             --source-object-cache "$SOURCE_OBJECT_CACHE_DIR" \
-            --extraction-cache .cache/extended-entrypoint-extraction 2>&1 | tee "$OUTPUT_DIR/validation-live.log"
+            --extraction-cache "$EXTRACTION_DIR" 2>&1 | tee "$OUTPUT_DIR/validation-live.log"
 
       - name: Save verified extended extraction and parsed snapshot cache
-        if: steps.validation-cache.outputs.cache-hit != 'true' && success()
+        if: steps.validation-cache.outputs.cache-hit != 'true' && inputs.unit_cache_mode != 'verified-unit' && success()
         uses: actions/cache/save@v4
         with:
           path: .cache/extended-entrypoint-extraction/
           key: extended-extraction-v1-${{ runner.os }}-${{ github.run_id }}
 
+      - name: Save isolated experimental unit extraction cache after verified output
+        if: steps.validation-cache.outputs.cache-hit != 'true' && inputs.unit_cache_mode == 'verified-unit' && success()
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/extended-unit-experiment/
+          key: nav-extended-unit-experiment-v1-${{ runner.os }}-${{ github.run_id }}
+
       - name: Stage extended validation result for cache
-        if: steps.validation-cache.outputs.cache-hit != 'true' && success()
+        if: steps.validation-cache.outputs.cache-hit != 'true' && inputs.unit_cache_mode != 'verified-unit' && success()
         run: |
           set -euo pipefail
           mkdir -p .cache/extended_entrypoint_validation
@@ -300,7 +321,7 @@ jobs:
           test -s .cache/extended_entrypoint_validation/extended_entrypoint_validation_metrics.json
 
       - name: Save extended validation result
-        if: steps.validation-cache.outputs.cache-hit != 'true' && success()
+        if: steps.validation-cache.outputs.cache-hit != 'true' && inputs.unit_cache_mode != 'verified-unit' && success()
         uses: actions/cache/save@v6
         with:
           path: .cache/extended_entrypoint_validation/
@@ -388,7 +409,7 @@ jobs:
         if: success()
         uses: actions/upload-artifact@v7
         with:
-          name: nav-extended-entrypoint-runtime-validation
+          name: ${{ inputs.unit_cache_mode == 'verified-unit' && format('nav-extended-unit-experiment-{0}', github.run_id) || 'nav-extended-entrypoint-runtime-validation' }}
           path: |
             reports/datascrip/runtime_validation/extended_entrypoints/
             reports/datascrip/runtime_validation/extended-entrypoint-validation.zip
@@ -397,7 +418,7 @@ jobs:
           compression-level: 1
 
       - name: Dispatch Global Analysis with validation attestation
-        if: success()
+        if: success() && inputs.unit_cache_mode != 'verified-unit'
         uses: actions/github-script@v9
         env:
           EXPECTED_COMMIT_SHA: ${{ inputs.expected_commit_sha }}

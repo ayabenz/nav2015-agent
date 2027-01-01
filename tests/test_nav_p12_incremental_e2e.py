@@ -23,6 +23,7 @@ from src.nav_history.incremental_pipeline import make_impact_manifest, verify_im
 from src.nav_history.knowledge_delta import reconcile_knowledge_units
 from src.nav_history.current_generation_gate import propose_current_generation
 from src.nav_history.runtime_evidence_gate import verify_runtime_evidence_roles
+from src.nav_history.current_generation_bundle import package_current_generation
 from scripts.workflows.verify_nav_incremental_generation import verify_staging_config
 from scripts.workflows.build_nav_incremental_units import stage_from_config
 from knowledge_generation import GenerationStore, verify_incremental_unit_link, _staged_verified_unit_files, bind_incremental_source_snapshot
@@ -69,6 +70,7 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
             first = archive([cal_source(1), cal_source(2), cal_source(3)])
             second = archive([cal_source(1), cal_source(2, "ERROR('changed');"),
                               cal_source(4)])
+            (self.root / "current-nav-source.zip").write_bytes(second)
             ingest_snapshot(db, self.initial, None, "zip-one", first,
                             "2027-01-01", "fixture", "baseline")
             ingest_snapshot(db, self.updated, self.initial, "zip-two", second,
@@ -160,6 +162,38 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
         candidate["candidate_sha256"] = digest({
             k: v for k, v in candidate.items() if k != "candidate_sha256"
         })
+        complete_store = GenerationStore(self.root / "complete-current-generation")
+        bundled = package_current_generation(
+            candidate, evidence, stages, self.root, complete_store,
+            "current-nav-source.zip", semantic_manifest.name,
+        )
+        self.assertFalse(bundled["activation_authorized"])
+        self.assertEqual(bundled["unit_artifact_count"],
+                         3 * len(plan["current_object_sha256"]))
+        folder, manifest = complete_store.validate(bundled["generation"])
+        self.assertEqual(len(manifest["files"]), bundled["artifact_count"])
+        self.assertTrue((folder / "source/original-nav.zip").is_file())
+        self.assertTrue((folder / "evidence/native_sqlite.sqlite").is_file())
+        self.assertTrue((folder / "evidence/semantic_index.sqlite").is_file())
+        self.assertTrue((folder / "evidence/dependency_graph.sqlite").is_file())
+        self.assertTrue((folder / "evidence/symbol_index.sqlite").is_file())
+        self.assertIsNone(complete_store.state()["active"])
+        replay = package_current_generation(
+            candidate, evidence, stages, self.root, complete_store,
+            "current-nav-source.zip", semantic_manifest.name,
+        )
+        self.assertEqual(replay["generation"], bundled["generation"])
+        # An independently rehashed but missing stage byte cannot be used to
+        # smuggle an incomplete current MCP generation into staging.
+        original = self.root / stages["global_analysis"]["receipts"]["codeunit1"]["artifact_path"]
+        saved = original.read_bytes()
+        original.write_bytes(b"tampered")
+        with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+            package_current_generation(
+                candidate, evidence, stages, self.root,
+                complete_store, "current-nav-source.zip", semantic_manifest.name,
+            )
+        original.write_bytes(saved)
         # P9 producer is now materialized as real immutable bytes, not merely
         # a candidate list, and must attach to the *same* P11 current snapshot.
         p9_old = {"codeunit1": self.receipt("hardened_stage_knowledge", "codeunit1")}

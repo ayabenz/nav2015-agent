@@ -1,0 +1,42 @@
+name: NAV P9 Original Source Incremental Symbol Parity (manual)
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/nav-source-history-20261231]
+    paths: ['.github/manual-triggers/nav-incremental-p9-original.trigger']
+permissions:
+  contents: read
+concurrency:
+  group: nav-p9-original-parity-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  original-symbol-parity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PYTHONPATH: src:.:scripts/workflows
+      PYTHONUNBUFFERED: '1'
+      OPENBLAS_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install native NAV parser without any paid AI
+        run: python -m pip install -q --disable-pip-version-check -e .
+      - name: Original 4696-object P9 selective symbol index vs independent full reference
+        run: |
+          python scripts/workflows/verify_nav_p9_original_symbol_parity.py \
+            --source data/input/datascrip/datascrip.zip \
+            --source-graph-manifest data/depgraph/datascrip/depgraph_manifest.json \
+            --report "$RUNNER_TEMP/p9-original-source-index-parity.json"
+      - name: Report only SHA/count/performance metadata, never original NAV source
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: nav-p9-original-source-parity-${{ github.run_id }}
+          path: ${{ runner.temp }}/p9-original-source-index-parity.json
+          if-no-files-found: warn
+          retention-days: 30

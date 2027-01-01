@@ -407,7 +407,7 @@ class UniversalPipelineTests(unittest.TestCase):
                            "test_sha256": hashlib.sha256(names[0].encode()).hexdigest(),
                            "dynamic_dependencies_resolved": True},
                 names[1]: {"source_dependencies": [],
-                           "test_sha256": hashlib.sha256(names[1].encode()).hexdigest(),
+                           "test_sha256": hashlib.sha256((base / names[1]).read_bytes()).hexdigest(),
                            "dynamic_dependencies_resolved": True,
                            "static_source_independence_proved": True},
             },

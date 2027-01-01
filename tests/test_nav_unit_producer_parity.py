@@ -78,6 +78,55 @@ class OriginalProducerParityTests(unittest.TestCase):
         self.assertEqual(modified_old, modified_cached)
         self.assertNotEqual(old[0], {})  # non-empty source index, not mock output
 
+    def test_cross_object_subscriber_publisher_relink_parity(self):
+        publisher = (
+            "OBJECT Codeunit 50000 Publisher\n"
+            "  CODE\n"
+            "    [IntegrationEvent(false,false)]\n"
+            "    LOCAL PROCEDURE OnAfterPost()\n"
+            "    BEGIN\n"
+            "    END;\n"
+        )
+        subscriber = (
+            "OBJECT Codeunit 50001 Subscriber\n"
+            "  CODE\n"
+            "    [EventSubscriber(ObjectType::Codeunit, Codeunit::50000, 'OnAfterPost', '', false, false)]\n"
+            "    LOCAL PROCEDURE HandleEvent()\n"
+            "    BEGIN\n"
+            "    END;\n"
+        )
+        with zipfile.ZipFile(self.archive, "w") as archive:
+            archive.writestr("objects.txt", "\n".join(
+                (publisher if oid == self.ids[0] else
+                 subscriber if oid == self.ids[1] else
+                 fixture_source(oid))
+                for oid in self.ids
+            ))
+
+        def analyze(unit):
+            with mock.patch.dict(
+                os.environ,
+                {"NAV_GLOBAL_UNIT_CACHE": "1",
+                 "NAV_GLOBAL_UNIT_CACHE_DIR": str(self.root / "cross-unit")}
+                if unit else {},
+            ):
+                if not unit:
+                    os.environ.pop("NAV_GLOBAL_UNIT_CACHE", None)
+                    os.environ.pop("NAV_GLOBAL_UNIT_CACHE_DIR", None)
+                with sqlite3.connect(self.graph) as graph:
+                    graph.row_factory = sqlite3.Row
+                    return build_parallel_entrypoint_evidence(
+                        graph, [str(self.archive)], progress=lambda _: None)[:3]
+
+        original = analyze(False)
+        optin = analyze(True)
+        repeated = analyze(True)
+        self.assertEqual(original, optin)
+        self.assertEqual(original, repeated)
+        self.assertTrue(original[2]["event_subscribers"])
+        self.assertTrue(original[2]["event_publishers"])
+        self.assertTrue(original[2]["event_subscribers"][0]["publisher_declaration_found"])
+
     def test_extended_full_vs_unit_cold_and_warm_same_source(self):
         items = [
             (f"Codeunit{oid}.txt", f"Codeunit{oid}.txt", fixture_source(oid))

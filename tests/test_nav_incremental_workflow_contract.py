@@ -20,6 +20,10 @@ class IncrementalProducerWorkflowTests(unittest.TestCase):
         self.assertIn("Restore extended validation result", text)
         self.assertIn("Validate full Datascrip source with six-worker engine", text)
         self.assertIn("Write immutable Extended Validation attestation", text)
+        self.assertIn("nav-extended-unit-experiment-", text)
+        self.assertIn("nav-extended-unit-experiment-v1-", text)
+        self.assertIn("if: success() && inputs.unit_cache_mode != 'verified-unit'", text)
+        self.assertIn("Save isolated experimental unit extraction cache", text)
         self.assertIn("Verify and install fingerprint-matched symbol index and dependency graph", text)
         self.assertNotIn("schedule:", text)
 
@@ -33,6 +37,10 @@ class IncrementalProducerWorkflowTests(unittest.TestCase):
         self.assertIn("Save source-backed global unit cache after valid output", text)
         self.assertIn("Validate cached or freshly built Global Analysis outputs", text)
         self.assertIn("Write immutable artifact manifest and checksums", text)
+        self.assertIn("nav-global-unit-experiment-", text)
+        self.assertIn("if: inputs.unit_cache_mode != 'verified-unit'", text)
+        self.assertIn("if: success() && inputs.unit_cache_mode != 'verified-unit' && inputs.dispatch_candidate_inventory != false", text)
+        self.assertIn("Save source-backed global unit cache after valid output", text)
         self.assertNotIn("schedule:", text)
 
 

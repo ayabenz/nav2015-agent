@@ -25,3 +25,8 @@ request: final focused P0-P6 test including NAV Test coverage, knowledge generat
 scope: tests/test_nav_universal_pipeline.py tests/test_nav_extended_unit_cache.py tests/test_nav_global_unit_cache.py tests/test_nav_history_private_store.py
 paid_ai: disabled; no Hardened or full NAV tests
 sequence: universal-p0-p6-final-focused-20270101-01
+
+request: producer parity original NAV fixtures cold vs unit cache cold/warm, old/new depgraph regression
+scope: tests/test_nav_unit_producer_parity.py + related focused contract tests
+paid_ai: disabled, Hardened: no rebuild
+sequence: parity-producer-20270101-01

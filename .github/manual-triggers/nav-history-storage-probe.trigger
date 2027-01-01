@@ -69,3 +69,8 @@ request: real immutable P9 stage source-backed unit producer with P11 snapshot b
 scope: test_nav_p12_incremental_e2e.py and test_nav_universal_pipeline.py with private storage focused tests
 paid_ai: disabled, Hardened: no rebuild
 sequence: p9-p11-stage-integration-20270101-01
+
+request: P9-P11 final original source generation integration, stage candidate evidence must be present in same immutable payload, P11 builder regression
+scope: test_nav_p11_stage_builder.py test_nav_universal_pipeline.py test_nav_p12_incremental_e2e.py
+paid_ai: disabled
+sequence: p9-p11-builder-evidence-proof-20270101

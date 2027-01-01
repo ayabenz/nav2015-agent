@@ -7,11 +7,13 @@ statements are paired by canonical tokens, never by guessed business intent.
 from __future__ import annotations
 
 from collections import defaultdict
+import hashlib
 from nav_ai.analysis.control_flow import analyze_control_flow, tokenize
 from nav_ai.analysis.interprocedural import _calls
 from .procedure_diff import HEADER, TRIGGER
 
 _MAX_EVENTS = 160
+_MAX_BLOCK_CHARS = 128000
 _MAX_DELTAS = 80
 _ACTION_WORDS = frozenset({
     "ERROR", "TESTFIELD", "FIELDERROR", "VALIDATE", "INSERT", "MODIFY",
@@ -45,6 +47,10 @@ def _category(node: dict, source: str) -> str:
 
 
 def source_logic_events(block: str, *, line_offset: int = 0) -> dict:
+    if len(block) > _MAX_BLOCK_CHARS:
+        return {"events": [], "event_count": 0, "partial": True,
+                "diagnostics": ["historical_logic_block_budget_exceeded"],
+                "runtime_verified": False}
     cfg = analyze_control_flow(block, line_offset=line_offset)
     collected = []
 
@@ -54,7 +60,11 @@ def source_logic_events(block: str, *, line_offset: int = 0) -> dict:
             return
         collected.append({
             "kind": kind, "statement": statement.strip()[:400],
+            "statement_truncated": len(statement.strip()) > 400,
             "normalized": normalized[:800],
+            "normalized_truncated": len(normalized) > 800,
+            "normalized_sha256": hashlib.sha256(normalized.encode(
+                "utf-8", "surrogateescape")).hexdigest(),
             "line": line, "source_scope": "original_object_C_AL",
             "runtime_executed": False,
         })
@@ -111,7 +121,7 @@ def compare_logic_events(old: str | None, new: str | None, *,
     groups = (defaultdict(list), defaultdict(list))
     for index, result in enumerate((before, after)):
         for event in result["events"]:
-            groups[index][(event["kind"], event["normalized"])].append(event)
+            groups[index][(event["kind"], event["normalized_sha256"])].append(event)
     removed, added = [], []
     for key in sorted(set(groups[0]) | set(groups[1])):
         previous = groups[0][key]

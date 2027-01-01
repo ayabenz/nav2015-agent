@@ -22,6 +22,10 @@ on:
         description: "Optional staging-only source/history, unit receipts and all-evidence SHA preflight config"
         type: string
         default: ""
+      incremental_unit_config:
+        description: "Optional P9 staged unit reconciliation config; requires P11 gate config"
+        type: string
+        default: ""
       candidate_ids:
         description: "Optional exact candidate object IDs, comma/newline separated. Leave empty for automatic pending candidates."
         required: false
@@ -2208,9 +2212,27 @@ jobs:
       - name: Bind staged dependency graph to verified index inputs
         if: needs.prepare.outputs.zero_work_verified != 'true'
         run: python scripts/workflows/restore_generation_graph.py candidate-analysis-indexes
+      - name: Stage validated P9 selective units from source-backed receipts
+        if: inputs.incremental_unit_config != ''
+        env:
+          NAV_P9_UNIT_CONFIG: ${{ inputs.incremental_unit_config }}
+          NAV_P11_GATE_CONFIG: ${{ inputs.incremental_gate_config || '' }}
+        run: |
+          set -euo pipefail
+          test -n "$NAV_P11_GATE_CONFIG" || {
+            echo "P9 producer requires complete P11 source/evidence preflight" >&2; exit 1;
+          }
+          [[ "$NAV_P9_UNIT_CONFIG" != /* && "$NAV_P9_UNIT_CONFIG" != *..* ]] || {
+            echo "Unsafe unit producer config path" >&2; exit 1;
+          }
+          test -f "$NAV_P9_UNIT_CONFIG"
+          python scripts/workflows/build_nav_incremental_units.py \
+            --config "$NAV_P9_UNIT_CONFIG" \
+            --receipt p9-verified-unit-generation.json
       - name: Reconcile and validate staged knowledge generation
         env:
           NAV_INCREMENTAL_GATE_CONFIG: ${{ inputs.incremental_gate_config || '' }}
+          NAV_INCREMENTAL_UNIT_CONFIG: ${{ inputs.incremental_unit_config || '' }}
         run: |
           set -euo pipefail
           EXTRA_GATES=()
@@ -2222,6 +2244,12 @@ jobs:
             }
             test -f "$NAV_INCREMENTAL_GATE_CONFIG" || { echo "Missing complete P11 staging config" >&2; exit 1; }
             EXTRA_GATES=(--incremental-gate-config "$NAV_INCREMENTAL_GATE_CONFIG")
+          fi
+          if [ -n "$NAV_INCREMENTAL_UNIT_CONFIG" ]; then
+            test -f p9-verified-unit-generation.json || {
+              echo "Missing immutable P9 unit producer receipt" >&2; exit 1;
+            }
+            EXTRA_GATES+=(--incremental-unit-receipt p9-verified-unit-generation.json)
           fi
           python scripts/workflows/build_knowledge_generation.py --reconcile --store "${{ runner.temp }}/knowledge-generations" --receipt generation-receipt.json "${EXTRA_GATES[@]}"
       - name: Validate immutable staged generation manifest and payload

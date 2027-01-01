@@ -2,6 +2,9 @@
 import io
 import json
 import hashlib
+import hmac
+import os
+from unittest import mock
 import zipfile
 import sqlite3
 import subprocess
@@ -414,16 +417,33 @@ class UniversalPipelineTests(unittest.TestCase):
         sha = hashlib.sha256(json.dumps(
             receipt, sort_keys=True, separators=(",", ":")
         ).encode()).hexdigest()
-        selection = plan_nav_test_impact(plan, receipt, names, base, sha)
-        self.assertEqual(selection["selected"], [names[0]])
-        self.assertEqual(selection["skipped"], [names[1]])
-        # Unknown dependency and tampered receipts must not silently omit tests.
-        receipt["tests"][names[1]]["source_dependencies"] = ["unindexed_object"]
-        sha2 = hashlib.sha256(json.dumps(
+        unsigned = plan_nav_test_impact(plan, receipt, names, base, sha)
+        self.assertEqual(unsigned["mode"], "conservative_all")
+        self.assertEqual(unsigned["reason"], "coverage_provenance_not_authenticated")
+        # Only a separately authenticated coverage producer may authorize skip.
+        secret = "independent-coverage-test-key-" + "x" * 48
+        receipt["independent_attestation_sha256"] = hmac.new(
+            secret.encode(),
+            json.dumps(receipt, sort_keys=True, separators=(",", ":")).encode(),
+            hashlib.sha256,
+        ).hexdigest()
+        signed_sha = hashlib.sha256(json.dumps(
             receipt, sort_keys=True, separators=(",", ":")
         ).encode()).hexdigest()
-        self.assertEqual(plan_nav_test_impact(plan, receipt, names, base, sha2)["mode"],
-                         "conservative_all")
+        with mock.patch.dict(os.environ, {"NAV_TEST_COVERAGE_ATTESTATION_KEY": secret}):
+            selection = plan_nav_test_impact(plan, receipt, names, base, signed_sha)
+            self.assertEqual(selection["selected"], [names[0]])
+            self.assertEqual(selection["skipped"], [names[1]])
+            # Unknown dependency and tampered receipts must never omit tests,
+            # even with a freshly calculated matching file SHA.
+            receipt["tests"][names[1]]["source_dependencies"] = ["unindexed_object"]
+            tampered_sha = hashlib.sha256(json.dumps(
+                receipt, sort_keys=True, separators=(",", ":")
+            ).encode()).hexdigest()
+            self.assertEqual(
+                plan_nav_test_impact(plan, receipt, names, base, tampered_sha)["mode"],
+                "conservative_all",
+            )
 
     def test_current_generation_candidate_requires_complete_stage_and_evidence(self):
         impact = self.plan(before=self.b, after=self.b)

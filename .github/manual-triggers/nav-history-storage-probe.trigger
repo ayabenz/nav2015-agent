@@ -104,3 +104,8 @@ request: P9-P11 backward-compat selected pytest: immutable generation promotion/
 scope: tests/test_knowledge_generation.py tests/test_nav_test_batch_selector.py and focused 8 unit scripts
 paid_ai: disabled, no full rebuild
 sequence: p9p11-existing-contract-nonregression-20270101-01
+
+request: final P9 pre-stage active pointer refusal, distinct per-unit artifact identity, P10 signed coverage, P11 complete source-role generation, original knowledge lifecycle nonregression
+scope: 8 targeted unittest scripts, pytest tests/test_knowledge_generation.py tests/test_nav_test_batch_selector.py
+paid_ai: disabled; full hardened rebuild: no
+sequence: p9p11-final-gate-20270101-06

@@ -1,3 +1,14 @@
+## 2027-01-01 — Priority P2 historical source logic diff ACCEPTED (static-source scope)
+
+- Generic `src/nav_history/logic_deltas.py` now extracts source-line evidence for IF/ELSE, CASE, assignment, validations/effects and qualified CALLs using existing C/AL CFG tokenizer. It compares **ordered source events with exact source character spans and guard-context hashes**, ensuring same-line THEN/ELSE CALL swaps and statement reorder are not silently classified unchanged. Identical comments do not create executable deltas. Source expressions beyond snippets use full SHA-256 for comparison; oversized analysis fails closed as partial.
+- The existing `compare_nav_historical_object_versions` response now includes per-procedure `statement_deltas`; existing original historical source before/after SHA and runtime/deploy unknown claims are preserved.
+- Development CI [#53168397403](https://github.com/ayabenz/nav2015-agent/actions/runs/53168397403) **SUCCESS** after generic order/context correction, with relevant code-level and MCP comparison tests.
+- **First holdout [#53168507220](https://github.com/ayabenz/nav2015-agent/actions/runs/53168507220) FAILED 2/25** on same-line IF/ELSE CALL swaps: old CALL-to-guard lookup used line span and conflated multiple branches. Root cause fixed via precise CFG character offsets; this dataset is now contaminated regression, not untouched proof. [#53168689450](https://github.com/ayabenz/nav2015-agent/actions/runs/53168689450) **SUCCESS 25/25** including actual MCP stdio contract.
+- Fresh independently authored cross-domain 24-case holdout [#53168855712](https://github.com/ayabenz/nav2015-agent/actions/runs/53168855712) **SUCCESS 24/24**, eight functional NAV domains, 22 changed-source expected facts and 2 nonexecuting comment/literal controls. No runtime/deployment validation claim. **P2 ACCEPTED for original-source static logic deltas only**, not general NAV business semantic QA or dynamic runtime correctness.
+- P1 previously ACCEPTED for source-backed lexical discovery. **Proceed to P3 only after P2 acceptance**; P3–P6 still NOT ACCEPTED until separately verified.
+
+---
+
 ## 2027-01-01 — Priority P1 source-history retrieval ACCEPTED (technical search scope)
 
 - **Root cause:** prior indexed change search required a full metadata substring; source FTS used unranked rowid ordering, poorly supporting unknown object IDs/procedure discovery.

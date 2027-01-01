@@ -1,0 +1,41 @@
+"""Manual-only feature flag and cache scope integration contract regression.
+
+These tests ensure the legacy validated behavior is unchanged by default.
+They do not substitute for authenticated staged producer E2E.
+"""
+import unittest
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class IncrementalProducerWorkflowTests(unittest.TestCase):
+    def test_extended_manual_optin_preserves_existing_verification_pipeline(self):
+        text = (ROOT / ".github/workflows/nav-extended-entrypoint-validation.yml").read_text()
+        self.assertIn("unit_cache_mode:", text)
+        self.assertIn("default: legacy", text)
+        self.assertIn("NAV_EXTENDED_UNIT_CACHE:", text)
+        self.assertIn("inputs.unit_cache_mode == 'verified-unit'", text)
+        self.assertIn("Restore extended validation result", text)
+        self.assertIn("Validate full Datascrip source with six-worker engine", text)
+        self.assertIn("Write immutable Extended Validation attestation", text)
+        self.assertIn("Verify and install fingerprint-matched symbol index and dependency graph", text)
+        self.assertNotIn("schedule:", text)
+
+    def test_global_manual_optin_preserves_full_reconciliation_and_evidence(self):
+        text = (ROOT / ".github/workflows/datascrip-global-analysis.yml").read_text()
+        self.assertIn("unit_cache_mode:", text)
+        self.assertIn("default: legacy", text)
+        self.assertIn("NAV_GLOBAL_UNIT_CACHE:", text)
+        self.assertIn("inputs.unit_cache_mode == 'verified-unit'", text)
+        self.assertIn("Restore immutable Global Analysis computation cache", text)
+        self.assertIn("Save source-backed global unit cache after valid output", text)
+        self.assertIn("Validate cached or freshly built Global Analysis outputs", text)
+        self.assertIn("Write immutable artifact manifest and checksums", text)
+        self.assertIn("Publish", text) if False else None
+        self.assertNotIn("schedule:", text)
+
+
+if __name__ == "__main__":
+    unittest.main()

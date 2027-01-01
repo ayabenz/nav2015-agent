@@ -13,6 +13,7 @@ from src.nav_history.incremental_pipeline import make_impact_manifest, verify_im
 from src.nav_history.stage_reuse import plan_verified_unit_reuse
 from src.nav_history.knowledge_delta import reconcile_knowledge_units, write_immutable_generation_manifest
 from src.nav_history.test_impact import plan_nav_test_impact
+from src.nav_history.current_generation_gate import propose_current_generation
 def archive(body):
     target = io.BytesIO()
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as z:
@@ -244,6 +245,50 @@ class UniversalPipelineTests(unittest.TestCase):
         ).encode()).hexdigest()
         self.assertEqual(plan_nav_test_impact(plan, receipt, names, base, sha2)["mode"],
                          "conservative_all")
+
+    def test_current_generation_candidate_requires_complete_stage_and_evidence(self):
+        impact = self.plan(before=self.b, after=self.b)
+        root = Path(self.tmp.name) / "generation"
+        root.mkdir()
+        stages = {}
+        for stage in ("extended_validation", "global_analysis",
+                      "hardened_stage_knowledge"):
+            fresh = {}
+            for unit, digest in impact["current_object_sha256"].items():
+                filename = stage + "." + unit + ".json"
+                (root / filename).write_text(stage + unit)
+                fresh[unit] = {
+                    "stage": stage,
+                    "object_source_sha256": digest,
+                    "analyzer_fingerprint": self.fp,
+                    "artifact_path": filename,
+                    "artifact_sha256": hashlib.sha256(
+                        (stage + unit).encode()).hexdigest(),
+                }
+            stages[stage] = reconcile_knowledge_units(
+                impact, stage, {}, fresh, root)
+        artifact = root / "native-evidence.sqlite"
+        artifact.write_bytes(b"fixture verified byte content")
+        evidence = {
+            "native-evidence": {
+                "path": artifact.name,
+                "sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
+                "source_zip_sha256": impact["after_zip_sha256"],
+                "analyzer_fingerprint": self.fp,
+            }
+        }
+        proposed = propose_current_generation(
+            impact, stages, evidence, ["native-evidence"], root)
+        self.assertFalse(proposed["activation_authorized"])
+        self.assertFalse(proposed["semantic_answer_accuracy_verified"])
+        with self.assertRaisesRegex(ValueError, "mandatory"):
+            propose_current_generation(
+                impact, {"extended_validation": stages["extended_validation"]},
+                evidence, ["native-evidence"], root)
+        artifact.write_bytes(b"tampered")
+        with self.assertRaisesRegex(ValueError, "digest mismatch"):
+            propose_current_generation(
+                impact, stages, evidence, ["native-evidence"], root)
 
     def test_missing_graph_fails_closed(self):
         plan = self.plan(prior=False)

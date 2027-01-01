@@ -3,13 +3,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from pathlib import Path
 
-from src.nav_history.stage_reuse import plan_verified_unit_reuse
 
 
 def plan_nav_test_impact(impact: dict, coverage: dict | None,
-                         all_test_files: list[str], source_root: Path) -> dict:
+                         all_test_files: list[str], source_root: Path,
+                         expected_coverage_sha256: str | None = None) -> dict:
     """Never infer test coverage from object IDs, procedure names or test titles.
 
     Coverage receipts must be independently produced and authenticated by CI.
@@ -26,6 +27,14 @@ def plan_nav_test_impact(impact: dict, coverage: dict | None,
     }
     # Mandatory contract/regression set is supplied by the caller and never
     # inferred from an arbitrary business object or hardcoded domain rule.
+    if (not isinstance(expected_coverage_sha256, str)
+            or not re.fullmatch(r"[0-9a-f]{64}", expected_coverage_sha256)
+            or not isinstance(coverage, dict)
+            or hashlib.sha256(json.dumps(
+                coverage, sort_keys=True, separators=(",", ":")
+            ).encode()).hexdigest() != expected_coverage_sha256):
+        return {"mode": "conservative_all", "reason": "unattested_coverage_receipt",
+                "selected": tests, "skipped": [], "semantic_correctness_verified": False}
     if not isinstance(coverage, dict) or coverage.get("schema") != "nav-test-coverage-v1":
         return {"mode": "conservative_all", "reason": "coverage_receipt_missing",
                 "selected": tests, "skipped": [], "semantic_correctness_verified": False}

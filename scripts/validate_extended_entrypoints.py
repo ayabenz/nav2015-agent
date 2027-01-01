@@ -286,6 +286,7 @@ def _extract_with_individual_cache(shard, connection, table_catalog,
                 ).encode("utf-8")).hexdigest()
                 if (outer.get("schema") == 1
                         and outer.get("context_sha256") == shared_hash
+                        and outer.get("input_sha256") == digest.hexdigest()
                         and outer.get("sha256") == actual
                         and data.get("counts") ==
                         {key: len(data.get(key, [])) for key in EXTENDED_KEYS}):
@@ -305,6 +306,7 @@ def _extract_with_individual_cache(shard, connection, table_catalog,
             manifest = {
                 "schema": 1,
                 "context_sha256": shared_hash,
+                "input_sha256": digest.hexdigest(),
                 "sha256": hashlib.sha256(payload).hexdigest(),
                 "data": unit,
             }
@@ -449,6 +451,7 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog, 
         # and every Python source file in the analysis package. No stale reuse.
         graph_hash = hashlib.sha256(Path(graph_path).read_bytes()).hexdigest()
         analyzer = hashlib.sha256()
+        analyzer.update(Path(__file__).read_bytes())
         for source_file in sorted((REPO_ROOT / "src/nav_ai/analysis").glob("*.py")):
             analyzer.update(source_file.name.encode("utf-8"))
             analyzer.update(source_file.read_bytes())

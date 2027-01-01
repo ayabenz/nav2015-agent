@@ -99,3 +99,8 @@ request: P9/P10/P11 final full scoped contract tests including signed independen
 scope: tests/test_nav_universal_pipeline.py; tests/test_nav_p12_incremental_e2e.py; tests/test_nav_incremental_workflow_contract.py; tests/test_nav_p11_stage_builder.py and private store
 paid_ai: disabled; hardened full rebuild: no
 sequence: p9p11-final-scoped-20270101-05
+
+request: P9-P11 backward-compat selected pytest: immutable generation promotion/rollback, no active mutation, NAV Test legacy selector; plus scoped P9/P11 integration
+scope: tests/test_knowledge_generation.py tests/test_nav_test_batch_selector.py and focused 8 unit scripts
+paid_ai: disabled, no full rebuild
+sequence: p9p11-existing-contract-nonregression-20270101-01

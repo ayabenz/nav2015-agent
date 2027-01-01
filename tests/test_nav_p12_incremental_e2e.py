@@ -19,6 +19,7 @@ from src.nav_history.zip_history import init_db, ingest_snapshot
 from src.nav_history.incremental_pipeline import make_impact_manifest, verify_impact_manifest
 from src.nav_history.knowledge_delta import reconcile_knowledge_units
 from src.nav_history.current_generation_gate import propose_current_generation
+from scripts.workflows.verify_nav_incremental_generation import verify_staging_config
 
 
 def cal_source(oid, suffix=""):
@@ -138,6 +139,27 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
         self.assertFalse(candidate["activation_authorized"])
         self.assertFalse(candidate["semantic_answer_accuracy_verified"])
         self.assertEqual(set(candidate["evidence"]), set(roles))
+        (self.root / "impact.json").write_text(json.dumps(plan))
+        for stage, receipt in stages.items():
+            (self.root / (stage + ".json")).write_text(json.dumps(receipt))
+        config = self.root / "staging-config.json"
+        config.write_text(json.dumps({
+            "schema": "nav-staging-current-evidence-config-v1",
+            "impact_manifest": "impact.json",
+            "history_database": "history.sqlite",
+            "previous_graph": "before.sqlite",
+            "current_graph": "after.sqlite",
+            "artifact_root": ".",
+            "stage_receipts": {
+                stage: stage + ".json" for stage in stages
+            },
+            "evidence_artifacts": evidence,
+            "required_evidence_roles": list(roles),
+        }))
+        self.assertEqual(
+            verify_staging_config(config)["candidate_sha256"],
+            candidate["candidate_sha256"],
+        )
 
         unchanged = make_impact_manifest(
             self.history, self.updated, self.updated, self.after_graph,

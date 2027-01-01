@@ -16,6 +16,14 @@ on:
         required: false
         type: boolean
         default: true
+      unit_cache_mode:
+        description: Experimental per-object source extraction; opt-in only, default unchanged
+        required: false
+        type: choice
+        options:
+          - legacy
+          - verified-unit
+        default: legacy
 
 permissions:
   actions: write
@@ -275,8 +283,20 @@ jobs:
           test -d "$SOURCE_ROOT"
           echo "NAV_SOURCE_ROOT=$SOURCE_ROOT" >> "$GITHUB_ENV"
           echo "Global Analysis will read the verified per-object snapshot: $SOURCE_ROOT"
+      - name: Restore verified-unit source extraction cache (manual opt-in only)
+        if: steps.global_cache.outputs.cache-hit != 'true' && inputs.unit_cache_mode == 'verified-unit'
+        uses: actions/cache/restore@v6
+        with:
+          path: .cache/nav-global-unit-extraction/
+          key: nav-global-unit-v1-${{ runner.os }}-${{ github.run_id }}
+          restore-keys: |
+            nav-global-unit-v1-${{ runner.os }}-
+
       - name: Build company-wide analysis with six workers after one source read
         if: steps.global_cache.outputs.cache-hit != 'true'
+        env:
+          NAV_GLOBAL_UNIT_CACHE: ${{ inputs.unit_cache_mode == 'verified-unit' && '1' || '0' }}
+          NAV_GLOBAL_UNIT_CACHE_DIR: .cache/nav-global-unit-extraction/units-v1
         run: |
           nav-intel --company datascrip inventory \
             --source-root "$NAV_SOURCE_ROOT" \
@@ -303,6 +323,13 @@ jobs:
               raise SystemExit("Global Analysis cache/output is incomplete: " + ", ".join(missing))
           print(f"Validated {len(required)} Global Analysis files.")
           PY
+
+      - name: Save source-backed global unit cache after valid output (manual opt-in only)
+        if: steps.global_cache.outputs.cache-hit != 'true' && inputs.unit_cache_mode == 'verified-unit' && success()
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/nav-global-unit-extraction/
+          key: nav-global-unit-v1-${{ runner.os }}-${{ github.run_id }}
 
       - name: Save immutable Global Analysis computation cache
         if: steps.global_cache.outputs.cache-hit != 'true'

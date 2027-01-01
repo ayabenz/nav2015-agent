@@ -1,3 +1,14 @@
+## 2027-01-01 — P9–P11 producer integration failure classes and fixes
+
+- [#53105491998](https://github.com/ayabenz/nav2015-agent/actions/runs/53105491998) failed import `knowledge_generation`: standalone test runner lacked `scripts/workflows` in PYTHONPATH. Fixed dedicated CI import path, not business logic.
+- [#53105605039](https://github.com/ayabenz/nav2015-agent/actions/runs/53105605039) source-backed unit generation link failed NameError for `folder` after validating store. Correct source now binds `folder,manifest = unit_store.validate()`; [#53105747569](https://github.com/ayabenz/nav2015-agent/actions/runs/53105747569) SUCCESS 30 targeted tests.
+- [#53106349131](https://github.com/ayabenz/nav2015-agent/actions/runs/53106349131) original 4.696 object fixture failed because `BEGIN` regexp assumed LF only; NAV source uses Windows CRLF. Fixed CRLF-safe source-line match, added cross-format regression. [#53106552582](https://github.com/ayabenz/nav2015-agent/actions/runs/53106552582) SUCCESS exact original-source full-vs-incremental symbol parity, 1 changed, 0 removed, update 1.531s vs full 11.224s.
+- Root performance regression: initial per-object source SHA seeding previously reparsed entire ZIP. `search.build_index(...,seed_source_state=True)` writes exact compatible SHA receipts on first parse; changed-object later update parses exactly changed object. [#53106050565](https://github.com/ayabenz/nav2015-agent/actions/runs/53106050565) SUCCESS 31 tests including parser-call count and P10/P11 gates.
+
+No automatic paid model, full Hardened rebuild or datascrip/production promotion. P9 symbol producer verified; overall P9–P11 acceptance remains PARTIAL because complete independent NAV test coverage and full current Native/semantic/graph generation from a new real ZIP are not yet available.
+
+---
+
 ## 2027-01-01 — Universal incremental P7–P12 failure classes resolved
 
 1. **Object identity mismatch**: initial P12 test [#53099810952](https://github.com/ayabenz/nav2015-agent/actions/runs/53099810952) failed because SQLite source changes used `Codeunit2` but dependency/receipts used `codeunit2`. Fixed canonical casefold identity in `src/nav_history/incremental_pipeline.py`, reject normalized collisions, tested [#53099933959](https://github.com/ayabenz/nav2015-agent/actions/runs/53099933959) success.

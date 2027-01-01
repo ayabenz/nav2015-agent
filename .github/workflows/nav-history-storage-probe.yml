@@ -32,6 +32,8 @@ jobs:
         run: |
           if grep -qx 'scope=p11_store_isolation' .github/manual-triggers/nav-history-storage-probe.trigger; then
             echo 'mode=p11_store_isolation' >> "$GITHUB_OUTPUT"
+          elif grep -qx 'scope=history_p2_holdout_v2' .github/manual-triggers/nav-history-storage-probe.trigger; then
+            echo 'mode=history_p2_holdout_v2' >> "$GITHUB_OUTPUT"
           elif grep -qx 'scope=history_p2_holdout' .github/manual-triggers/nav-history-storage-probe.trigger; then
             echo 'mode=history_p2_holdout' >> "$GITHUB_OUTPUT"
           elif grep -qx 'scope=history_p2_logic' .github/manual-triggers/nav-history-storage-probe.trigger; then
@@ -51,6 +53,14 @@ jobs:
           else
             echo 'mode=normal' >> "$GITHUB_OUTPUT"
           fi
+      - name: Evaluate untouched P2 second holdout after root-cause fix
+        if: steps.scope.outputs.mode == 'history_p2_holdout_v2'
+        env:
+          PYTHONPATH: src:.
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q 'pytest>=8,<10' 'PyYAML>=6,<7'
+          python -m pytest -q tests/test_nav_history_logic_holdout_v2.py
       - name: Run P2 discovered-failure regression and MCP transport
         if: steps.scope.outputs.mode == 'history_p2_holdout'
         env:

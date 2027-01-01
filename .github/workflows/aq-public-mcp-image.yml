@@ -6,8 +6,10 @@ on:
   push:
     branches:
       - aq-universal-p0-p2-20261221
+      - feature/nav-source-history-20261231
     paths:
       - '.github/manual-triggers/aq-public-mcp.trigger'
+      - '.github/manual-triggers/nav-history-public-overlay.trigger'
 
 permissions:
   contents: read
@@ -22,6 +24,7 @@ env:
 
 jobs:
   public-app:
+    if: github.ref == 'refs/heads/aq-universal-p0-p2-20261221'
     runs-on: ubuntu-24.04
     timeout-minutes: 85
     steps:
@@ -115,3 +118,61 @@ jobs:
           echo "APP_ONLY_IMAGE_BUILT=$PUBLIC_IMAGE:$GITHUB_SHA"
           cat "$RUNNER_TEMP/public-image-summary.txt"
           echo "STAGING_DEPLOYMENT_NOT_REQUESTED_WITHOUT_PRIVATE_EVIDENCE"
+
+  history-staging-overlay:
+    if: github.ref == 'refs/heads/feature/nav-source-history-20261231'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construct source-free overlay from pinned public runtime
+        shell: bash
+        run: |
+          set -euo pipefail
+          destination="$RUNNER_TEMP/nav-history-overlay"
+          mkdir -p "$destination/src/nav_ai" "$destination/src/nav_history" "$destination/scripts/workflows"
+          find src/nav_history -type f ! -name '*.py' -print -quit | grep -q . && { echo "Non-source file in NAV history application package" >&2; exit 1; } || true
+          cp src/nav_history/*.py "$destination/src/nav_history/"
+          cp src/nav_ai/mcp_server.py "$destination/src/nav_ai/"
+          cp scripts/workflows/start_public_mcp.py "$destination/scripts/workflows/"
+          cat > "$destination/Dockerfile" <<'EOF'
+          FROM ghcr.io/ayabenz/nav2015-agent-mcp-public@sha256:b008f163a6824bdb7409a186774b79e4bd5569ba1ffb08bcc3581d8af47a9db3
+          COPY src/nav_history/ /app/src/nav_history/
+          COPY src/nav_ai/mcp_server.py /app/src/nav_ai/mcp_server.py
+          COPY scripts/workflows/start_public_mcp.py /app/scripts/workflows/start_public_mcp.py
+          RUN python -m py_compile /app/src/nav_ai/mcp_server.py /app/src/nav_history/mcp_compare.py /app/scripts/workflows/start_public_mcp.py
+          LABEL org.opencontainers.image.revision="${GITHUB_SHA}"
+          EOF
+          test ! -e "$destination/data"
+          test ! -e "$destination/reports"
+          echo "Source-free overlay contains only NAV MCP application .py files"
+      - uses: docker/setup-buildx-action@v3
+      - name: Build existing runtime overlay without rebuilding semantic encoder
+        run: |
+          set -euo pipefail
+          docker build -f "$RUNNER_TEMP/nav-history-overlay/Dockerfile" -t "$PUBLIC_IMAGE:history-$GITHUB_SHA" "$RUNNER_TEMP/nav-history-overlay"
+      - name: Verify runtime module and absence of proprietary source
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint /bin/sh "$PUBLIC_IMAGE:history-$GITHUB_SHA" -c '
+            set -eu
+            test ! -e /app/data
+            test ! -e /app/reports
+            test ! -e /app/knowledge
+            test ! -e /app/native-candidates
+            test ! -e /app/.git
+            test ! -e /app/.env
+            python -c "from nav_ai.mcp_server import create_server; from nav_history.mcp_compare import compare_historical_versions; print(\"SOURCE_FREE_HISTORY_MCP_MODULES_VERIFIED\")"
+            if find /app -type f \( -name "datascrip.zip" -o -name "nav_source_history.sqlite" \) | grep .; then exit 1; fi
+          '
+      - name: Push source-free overlay image to existing public GHCR package
+        env:
+          GHCR_TOKEN: ${{ secrets.GHCR_PRIVATE_PUSH_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$GHCR_TOKEN" || { echo "::error::GHCR push token unavailable"; exit 1; }
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u ayabenz --password-stdin
+          docker push "$PUBLIC_IMAGE:history-$GITHUB_SHA" | tee "$RUNNER_TEMP/history-image-push.log"
+          docker logout ghcr.io
+          echo "SOURCE_FREE_HISTORY_IMAGE=$PUBLIC_IMAGE:history-$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          grep -E 'digest: sha256:[0-9a-f]{64}' "$RUNNER_TEMP/history-image-push.log" | tail -1 >> "$GITHUB_STEP_SUMMARY"

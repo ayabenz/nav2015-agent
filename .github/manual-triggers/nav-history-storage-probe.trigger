@@ -149,3 +149,8 @@ request: P11 NEW generic source-backed incremental semantic producer full-refere
 scope: test_nav_p11_incremental_semantic.py, test_nav_p10_coverage_producer.py and explicitly listed existing related scripts only
 paid_model: none; full Hardened rebuild: none; production: unchanged
 sequence: p11-incremental-semantic-first-20270101-01
+
+request: P11 entire original ZIP to new FTS and selective multilingual embedding all-unit generated index, independent full semantic row parity, prebuilt semantic consumer acceptance, old-source tamper and immutable staging rejection
+scope: tests/test_nav_p11_semantic_producer.py tests/test_nav_p11_incremental_semantic.py and already opted-in targeted source/history/lifecycle tests
+paid models: none; full Hardened rebuild: no; production: unchanged
+sequence: p11-full-semantic-generation-first-20270101

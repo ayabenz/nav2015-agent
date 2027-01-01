@@ -79,19 +79,18 @@ def verify_staging_config(config_path: Path) -> dict:
         raise ValueError("P11 requires physical SQLite and original semantic provenance")
     if not isinstance(config.get("semantic_manifest_path"), str) or not config["semantic_manifest_path"]:
         raise ValueError("P11 requires source-bound semantic manifest path")
-    if True:
-        from src.nav_history.runtime_evidence_gate import verify_runtime_evidence_roles
-        physical = verify_runtime_evidence_roles(
-            evidence, artifact_dir, impact["after_zip_sha256"],
-            config.get("semantic_manifest_path"),
-        )
-        generation["runtime_evidence_integrity"] = physical
-        # The candidate digest must remain bound to the complete content:
-        # never attach post-hoc verification metadata without rehashing.
-        from src.nav_history.current_generation_gate import _digest
-        generation["candidate_sha256"] = _digest({
-            k: v for k, v in generation.items() if k != "candidate_sha256"
-        })
+    from src.nav_history.runtime_evidence_gate import verify_runtime_evidence_roles
+    physical = verify_runtime_evidence_roles(
+        evidence, artifact_dir, impact["after_zip_sha256"],
+        config.get("semantic_manifest_path"),
+    )
+    generation["runtime_evidence_integrity"] = physical
+    # The candidate digest must remain bound to the complete content:
+    # never attach post-hoc verification metadata without rehashing.
+    from src.nav_history.current_generation_gate import _digest
+    generation["candidate_sha256"] = _digest({
+        k: v for k, v in generation.items() if k != "candidate_sha256"
+    })
     if generation["activation_authorized"] or generation["semantic_answer_accuracy_verified"]:
         raise ValueError("Staging preflight must not authorize MCP activation")
     return generation

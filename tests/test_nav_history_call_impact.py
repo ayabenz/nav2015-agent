@@ -72,6 +72,16 @@ class HistoricalImpactIndependentTests(unittest.TestCase):
         params.update(overrides)
         return trace_historical_call_impact(**params)
 
+    def test_underlying_call_binding_parser_diagnostics(self):
+        from src.nav_ai.analysis.interprocedural import analyze_direct_call_bindings
+        try:
+            result = analyze_direct_call_bindings(
+                self.caller, self.target, "Execute",
+                caller_file="Codeunit735", callee_file="Codeunit734")
+        except ValueError as exc:
+            self.fail("Generic C/AL binding failure: " + str(exc)[:240])
+        self.assertTrue(result["call_sites"], result)
+
     def test_two_hop_reverse_impact_from_removed_direct_caller(self):
         result = self._trace()
         self.assertEqual(result["status"], "success", result)

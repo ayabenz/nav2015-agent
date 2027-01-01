@@ -55,10 +55,10 @@ class PytestNavSourceRuntimeCoverageTests(unittest.TestCase):
         with zipfile.ZipFile(self.source, "w") as archive:
             archive.writestr("nested/source.txt", "OBJECT Codeunit 12")
         receipt = self.run_pytest(
-            "from zipfile import ZipFile\\n"
-            "def test_zip_member():\\n"
-            f"    with ZipFile({str(self.source)!r}) as archive:\\n"
-            "        assert archive.read('nested/source.txt')\\n")
+            "from zipfile import ZipFile\n"
+            "def test_zip_member():\n"
+            f"    with ZipFile({str(self.source)!r}) as archive:\n"
+            "        assert archive.read('nested/source.txt')\n")
         self.assertEqual(len(receipt["observed_archive_member_accesses"]), 1)
         self.assertFalse(receipt["safe_to_skip"])
         self.assertNotIn("nested/source.txt", str(receipt))

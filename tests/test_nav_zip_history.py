@@ -1,5 +1,6 @@
 """Focused historical ZIP extraction and checkpoint regression tests."""
 import io
+import hashlib
 import sqlite3
 import unittest
 import zipfile
@@ -71,11 +72,16 @@ class HistoryTests(unittest.TestCase):
                 self.assertEqual(rows, [(baseline, "baseline"), (latest, "modified")])
                 self.assertEqual(conn.execute("SELECT count(*) FROM snapshots").fetchone()[0], 2)
                 self.assertNotIn(legacy, [row[0] for row in rows])
+                before_replay = hashlib.sha256(db_path.read_bytes()).hexdigest()
                 again = index_history(
                     db_path, "HEAD", "data/input/datascrip/datascrip.zip", baseline
                 )
                 self.assertEqual([x["status"] for x in again],
                                  ["already_indexed", "already_indexed"])
+                self.assertEqual(
+                    hashlib.sha256(db_path.read_bytes()).hexdigest(), before_replay,
+                    "Read-only no-source-change replay must preserve SQLite bytes",
+                )
                 # A Git commit that does not change the ZIP is not a new
                 # NAV snapshot and must not create a new history generation.
                 (root / "readme.txt").write_text("unrelated change")

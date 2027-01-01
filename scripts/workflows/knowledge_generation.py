@@ -209,7 +209,7 @@ def add_verified_semantic_evidence(repository, paths, dependencies, source, sour
     return paths, dependencies
 
 
-def stage_repository(store, repository):
+def stage_repository(store, repository, *, incremental_attestation=None):
     """Migrate verified repository artifacts without rewriting their provenance.
 
     Historical candidate reports remain historical. This validates storage lineage,
@@ -338,6 +338,28 @@ def stage_repository(store, repository):
         else:
             snapshot['observed_build_identities_status'] = 'unavailable_no_git_metadata'
     snapshot['lifecycle_compatibility'] = 'unproved'
+    if incremental_attestation is not None:
+        # Staging proof only: retain historical producer lineage and never
+        # interpret SHA receipt as authenticated deployment confirmation.
+        from src.nav_history.current_generation_gate import _digest
+        candidate = incremental_attestation
+        if (not isinstance(candidate, dict)
+                or candidate.get('schema') != 'nav-current-generation-candidate-v1'
+                or candidate.get('source_zip_sha256') != source_digest
+                or candidate.get('candidate_sha256') != _digest({
+                    k: v for k, v in candidate.items() if k != 'candidate_sha256'
+                })
+                or candidate.get('activation_authorized') is not False
+                or candidate.get('semantic_answer_accuracy_verified') is not False):
+            raise ValueError('Incremental staging candidate does not match repository source')
+        snapshot['incremental_current_evidence_candidate'] = {
+            'source_zip_sha256': source_digest,
+            'candidate_sha256': candidate['candidate_sha256'],
+            'stage_generations': dict(candidate['stages']),
+            'required_evidence_sha256': dict(candidate['evidence']),
+            'activation_authorized': False,
+            'semantic_answer_accuracy_verified': False,
+        }
     return store.stage(repository,snapshot=snapshot,files=files,dependencies=bound)
 
 

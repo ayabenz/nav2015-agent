@@ -23,6 +23,7 @@ from src.nav_history.knowledge_delta import reconcile_knowledge_units
 from src.nav_history.current_generation_gate import propose_current_generation
 from scripts.workflows.verify_nav_incremental_generation import verify_staging_config
 from scripts.workflows.build_nav_incremental_units import stage_from_config
+from knowledge_generation import GenerationStore, verify_incremental_unit_link
 
 
 def cal_source(oid, suffix=""):
@@ -142,6 +143,46 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
         self.assertFalse(candidate["activation_authorized"])
         self.assertFalse(candidate["semantic_answer_accuracy_verified"])
         self.assertEqual(set(candidate["evidence"]), set(roles))
+        # P9 producer is now materialized as real immutable bytes, not merely
+        # a candidate list, and must attach to the *same* P11 current snapshot.
+        p9_old = {"codeunit1": self.receipt("hardened_stage_knowledge", "codeunit1")}
+        p9_new = {unit: self.receipt("hardened_stage_knowledge", unit)
+                  for unit in ("codeunit2", "codeunit4")}
+        for filename, payload in (
+            ("p9-impact.json", plan),
+            ("p9-old.json", p9_old),
+            ("p9-new.json", p9_new),
+            ("p9-proof.json", proof),
+        ):
+            (self.root / filename).write_text(json.dumps(payload))
+        config = {
+            "schema": "nav-unit-stage-config-v1",
+            "stage": "hardened_stage_knowledge",
+            "impact_manifest": "p9-impact.json",
+            "history_database": "history.sqlite",
+            "previous_graph": "before.sqlite",
+            "current_graph": "after.sqlite",
+            "previous_receipts": "p9-old.json",
+            "new_receipts": "p9-new.json",
+            "dependency_attestation": "p9-proof.json",
+            "dependency_attestation_sha256": sha,
+            "artifact_directory": ".",
+            "isolated_store": "p9-units",
+        }
+        (self.root / "p9-config.json").write_text(json.dumps(config))
+        unit_receipt = stage_from_config(
+            self.root / "p9-config.json", self.root / "p9-receipt.json")
+        unit_store = GenerationStore(self.root / "p9-units")
+        linked = verify_incremental_unit_link(candidate, unit_receipt, unit_store)
+        self.assertEqual(linked["unit_count"], len(plan["current_object_sha256"]))
+        self.assertEqual(linked["reused_unit_count"], 1)
+        self.assertEqual(linked["replaced_unit_count"], 2)
+        self.assertFalse(linked["activation_authorized"])
+        self.assertIsNone(unit_store.state()["active"])
+        corrupted_candidate = dict(candidate)
+        corrupted_candidate["source_zip_sha256"] = "0" * 64
+        with self.assertRaisesRegex(ValueError, "exact subset"):
+            verify_incremental_unit_link(corrupted_candidate, unit_receipt, unit_store)
         (self.root / "impact.json").write_text(json.dumps(plan))
         for stage, receipt in stages.items():
             (self.root / (stage + ".json")).write_text(json.dumps(receipt))

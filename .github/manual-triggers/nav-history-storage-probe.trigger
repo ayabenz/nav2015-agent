@@ -89,3 +89,8 @@ request: focused P9-P11 fully bundled immutable source unit and P11 Stage Knowle
 scope: tests/test_nav_p12_incremental_e2e.py, test_nav_p11_stage_builder.py, test_nav_universal_pipeline.py, private-store check
 paid_ai: disabled
 sequence: p9p11-staged-bundle-20270101-04
+
+request: P11 mandatory native semantic symbol graph roles, P9 complete physical unit copy with matching SHA and no active pointer, P10 selector regression
+scope: tests/test_nav_universal_pipeline.py; tests/test_nav_p12_incremental_e2e.py; tests/test_nav_p11_stage_builder.py
+paid_ai: none; full Hardened rebuild: no
+sequence: p9p11-evidence-role-invariants-20270101

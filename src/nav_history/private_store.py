@@ -221,12 +221,14 @@ def publish(db_path: Path, expected_commit: str) -> dict:
         Body=json.dumps({**manifest, "activation_status": "checkpointed"}, sort_keys=True).encode("utf-8"),
         ContentType="application/json",
     )
-    if os.environ.get("NAV_HISTORY_REQUIRE_CURRENT_SOURCE") == "1":
-        try:
-            verify_current_source_generation(s3, bucket, manifest["source_zip_sha256"])
-        except ValueError:
-            manifest["activation_status"] = "pending_full_evidence"
-            return manifest
+    # Always gate history activation against the independently VERIFIED MCP
+    # source generation. A checkpoint can be published early, but must never
+    # become the active historical layer merely because an env flag is absent.
+    try:
+        verify_current_source_generation(s3, bucket, manifest["source_zip_sha256"])
+    except ValueError:
+        manifest["activation_status"] = "pending_full_evidence"
+        return manifest
     manifest["activation_status"] = "active"
     s3.put_object(Bucket=bucket, Key=f"{history_prefix()}/active.json",
                   Body=json.dumps(manifest, sort_keys=True).encode("utf-8"),

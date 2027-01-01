@@ -51,6 +51,36 @@ def read_pinned_test_bytes(repository: Path, relative_name: str) -> bytes:
     return body
 
 
+def has_untrusted_pytest_hooks(root: Path) -> bool:
+    """Check both materialized and sparse Git HEAD for auto-executed fixtures."""
+    root = root.resolve()
+    for relative in ("conftest.py", "tests/conftest.py"):
+        if (root / relative).exists():
+            return True
+        if os.environ.get("NAV_SPARSE_TEST_SELECTION") == "1":
+            try:
+                result = subprocess.run(
+                    ["git", "cat-file", "-e", f"HEAD:{relative}"],
+                    cwd=root, stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL, check=False, timeout=10,
+                )
+                if result.returncode == 0:
+                    return True
+                if result.returncode not in (1, 128):
+                    return True
+            except (OSError, subprocess.SubprocessError):
+                return True
+    return False
+
+
+def isolated_pytest_runner_attested() -> bool:
+    # The same flag must apply both when selecting tests and executing them.
+    # Without explicit runner isolation, arbitrary autoloaded pytest plugins
+    # could turn a syntactically pure test into a source-dependent test.
+    return (os.environ.get("NAV_TEST_COVERAGE_ISOLATED_RUNNER") == "1"
+            and os.environ.get("PYTEST_DISABLE_PLUGIN_AUTOLOAD") == "1")
+
+
 def _pure_expression(node) -> bool:
     return all(isinstance(element, _PURE_EXPR) for element in ast.walk(node))
 
@@ -111,8 +141,8 @@ def produce_conservative_coverage(impact: dict, test_files: list[str],
         raise ValueError("Source-backed NAV change manifest required")
     # Auto-loaded fixtures can run arbitrary source-reading code even when an
     # individual test module is pure. Reject all skips if such hooks exist.
-    hook_paths = [root / "conftest.py", root / "tests/conftest.py"]
-    hooks_present = any(path.exists() for path in hook_paths)
+    hooks_present = has_untrusted_pytest_hooks(root)
+    isolation_attested = isolated_pytest_runner_attested()
     tests = {}
     for name in sorted(set(test_files)):
         rel = Path(name)
@@ -120,7 +150,8 @@ def produce_conservative_coverage(impact: dict, test_files: list[str],
                 or not name.startswith("tests/test_") or not name.endswith(".py")):
             raise ValueError("Untrusted NAV test inventory")
         body = read_pinned_test_bytes(root, name)
-        pure = not hooks_present and is_source_independent_by_closed_ast(body)
+        pure = (not hooks_present and isolation_attested
+                and is_source_independent_by_closed_ast(body))
         tests[name] = {
             "test_sha256": hashlib.sha256(body).hexdigest(),
             "source_dependencies": [],

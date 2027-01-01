@@ -158,3 +158,7 @@ sequence: p11-full-semantic-generation-first-20270101
 request: P11 semantic source-to-generation after correcting zero-unit test fixture; ensure source parser produces nonempty procedure and independently full-equal vectors
 scope: explicit P11 semantic producer test and existing related source tests; no Hardened
 sequence: p11-semantic-correct-cal-fixture-20270101-02
+
+request: P11 source-to-semantic complete pipeline with fixture exact documented C/AL parser indentation, full rebuild vector parity and verified source-backed semantic manifest
+scope: test_nav_p11_semantic_producer.py and existing selected P11 checks only
+sequence: p11-canonical-cal-indentation-20270101-03

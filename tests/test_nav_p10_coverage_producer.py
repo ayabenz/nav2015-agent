@@ -126,6 +126,25 @@ class P10CoverageProofTests(unittest.TestCase):
                 )
             self.assertEqual(decision["skipped"], [self.pure])
 
+    def test_real_nav_test_inventory_conservatively_audited_without_question_maps(self):
+        from scripts.select_nav_test_batch import GROUPS
+        repository = Path(__file__).resolve().parents[1]
+        paths = sorted({"tests/" + name
+                        for group in GROUPS.values() for name in group})
+        impact = {"plan_sha256": "e" * 64}
+        report = produce_conservative_coverage(
+            impact, paths, repository, self.key
+        )
+        self.assertEqual(set(report["tests"]), set(paths))
+        safe = [name for name, proof in report["tests"].items()
+                if proof["static_source_independence_proved"]]
+        unknown = [name for name, proof in report["tests"].items()
+                   if proof["mandatory"]]
+        self.assertEqual(len(safe) + len(unknown), len(paths))
+        print("P10_REAL_NAV_TEST_STATIC_PROOF_AUDIT",
+              "total", len(paths), "source_independent", len(safe),
+              "mandatory_unknown", len(unknown))
+
     def test_analyzer_change_requires_all_tests_in_explicit_scope(self):
         report = produce_conservative_coverage(
             self.impact, self.tests, self.root, self.key

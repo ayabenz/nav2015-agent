@@ -2,6 +2,8 @@
 import hashlib
 import hmac
 import json
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,6 +11,7 @@ from unittest import mock
 
 from src.nav_history.test_coverage_producer import (
     is_source_independent_by_closed_ast, produce_conservative_coverage,
+    read_pinned_test_bytes,
 )
 from src.nav_history.test_impact import plan_nav_test_impact
 
@@ -91,6 +94,31 @@ class P10CoverageProofTests(unittest.TestCase):
             self.impact, self.tests, self.root, self.key
         )
         self.assertFalse(report["tests"][self.pure]["static_source_independence_proved"])
+
+    def test_sparse_checkout_reads_immutable_test_blob_from_git(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        subprocess.run(["git", "config", "user.name", "NAV test"], cwd=self.root, check=True)
+        subprocess.run(["git", "config", "user.email", "nav-test@example.invalid"],
+                       cwd=self.root, check=True)
+        subprocess.run(["git", "add", "tests"], cwd=self.root, check=True)
+        subprocess.run(["git", "commit", "-qm", "Pin independent test source"],
+                       cwd=self.root, check=True)
+        original = (self.root / self.pure).read_bytes()
+        (self.root / self.pure).unlink()
+        with mock.patch.dict(os.environ, {"NAV_SPARSE_TEST_SELECTION": "1"}):
+            recovered = read_pinned_test_bytes(self.root, self.pure)
+            self.assertEqual(recovered, original)
+            report = produce_conservative_coverage(
+                self.impact, self.tests, self.root, self.key
+            )
+            self.assertTrue(report["tests"][self.pure]["static_source_independence_proved"])
+            with mock.patch.dict(os.environ, {
+                "NAV_TEST_COVERAGE_ATTESTATION_KEY": self.key
+            }):
+                decision = plan_nav_test_impact(
+                    self.impact, report, self.tests, self.root, self.signed(report)
+                )
+            self.assertEqual(decision["skipped"], [self.pure])
 
     def test_analyzer_change_requires_all_tests_in_explicit_scope(self):
         report = produce_conservative_coverage(

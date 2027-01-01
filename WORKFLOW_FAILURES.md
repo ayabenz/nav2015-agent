@@ -1,3 +1,12 @@
+## 2027-01-02 — P5 history integrity scoped CI failures and root causes
+
+- [#53172851554](https://github.com/ayabenz/nav2015-agent/actions/runs/53172851554): 10/11 logical-integrity tests succeeded. The snapshot-mapping corruption test demanded a specific `journal version lineage` message, while the verifier correctly rejected earlier at `journal count mismatch`. Replaced overspecific test assertion with the generic **change journal inconsistency** invariant; no production special case added.
+- [#53173113592](https://github.com/ayabenz/nav2015-agent/actions/runs/53173113592): SyntaxError from manually assembled Python return-list dict missing closing `}` in `zip_history.index_history`. Fixed syntax; no attempt to bypass test or mark a failed run as accepted. [#53173208889](https://github.com/ayabenz/nav2015-agent/actions/runs/53173208889) subsequent focused 61 PASS.
+- Additional hardening identified missing semantic code SHA and `semantic_status` consistency, plus unconditional overwriting of an unreferenced immutable S3 key. Added generalized source-fingerprint checking and immutable reuse without overwrite. No per-question/per-object-ID special cases. Final [#53173975382](https://github.com/ayabenz/nav2015-agent/actions/runs/53173975382) **69/69 PASS**; [#53174107228](https://github.com/ayabenz/nav2015-agent/actions/runs/53174107228) **PASS** entire real NAV source 4.696 objects.
+- Historical active private bucket manifest checked read-only; no unauthenticated generation activation, private original-source upload, full Hardened rebuild, or production deploy. Railway remote image/byte-verification remains distinct P6; source-history semantic answer accuracy remains distinct P4.
+
+---
+
 ## 2027-01-01 — P10 ZIP-member test fixture dan P11 staging isolation
 
 - P10 [#53151899346](https://github.com/ayabenz/nav2015-agent/actions/runs/53151899346) FAILED pada fixture test yang menyimpan literal `\\n` ke `test_probe.py`, menyebabkan `SyntaxError` saat collect. Failure class: escaping template Python yang membuat file subprocess, bukan ketidakmampuan audit ZIP. Perbaikan pada test fixture (commit 5c5e460), focused [#53152001938](https://github.com/ayabenz/nav2015-agent/actions/runs/53152001938) SUCCESS. Enam unit observer sudah SUCCESS pada run gagal; rerun berikutnya hanya menguji satu fixture yang gagal dan sembilan kasus integrasi source NAV yang belum sempat berjalan.

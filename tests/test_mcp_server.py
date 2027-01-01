@@ -52,10 +52,11 @@ def test_mcp_stdio_discovers_and_invokes_nav_tools(tmp_path):
                 # Read-only BPR helpers remain in backend code, but their
                 # public model-facing tools/list registration is disabled.
                 from nav_ai.mcp_server import HIDDEN_BPR_DEPENDENT_TOOLS, HIDDEN_MODEL_INTERNAL_TOOLS
-                assert len(names) == 30
+                assert len(names) == 31
                 assert {"get_nav_source_history_status", "search_nav_source_history",
                         "read_nav_historical_object_source",
-                        "get_nav_source_change_report", "compare_nav_historical_object_versions"}.issubset(names)
+                        "get_nav_source_change_report", "compare_nav_historical_object_versions",
+                        "trace_nav_historical_call_impact"}.issubset(names)
                 assert names.isdisjoint(HIDDEN_BPR_DEPENDENT_TOOLS | HIDDEN_MODEL_INTERNAL_TOOLS)
                 assert {
                     "search_nav_source_symbols", "discover_nav_entrypoint_candidates",

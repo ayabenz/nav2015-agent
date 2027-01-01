@@ -137,7 +137,8 @@ def discover_source_candidates(
             "last_indexed_commit": commits[0][0] if commits else None,
             "last_snapshot_commit_time": commits[0][1] if commits else None,
             "relevance_score": round(float(-score), 6) if score is not None else None,
-            "evidence_status": "sha256_verified_lexical_candidate_not_semantic_proof",
+            "evidence_status": "fulltext_candidate_not_semantic_proof",
+            "source_sha256_verified": True,
         })
     return {
         "hits": hits, "has_more": len(matches) > limit,

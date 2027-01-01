@@ -125,13 +125,24 @@ def package_current_generation(candidate: dict, evidence: dict,
             )
             add("native/catalog.sqlite", safe(native_catalog_path),
                 native_inventory["catalog_sha256"])
+            # Catalog paths are rooted at its producer artifact root.
+            # Re-root them once inside the immutable bundle; never duplicate
+            # the existing catalog directory prefix.
+            catalog_parent = Path(native_catalog_path).parent
+            def bundled_native_path(original_path):
+                rel = Path(original_path)
+                try:
+                    rel = rel.relative_to(catalog_parent)
+                except ValueError:
+                    pass
+                return "native/" + rel.as_posix()
             for entry in native_inventory["artifacts"]:
                 unit = entry["sqlite"]
-                add("native/" + unit["path"], safe(unit["path"]),
+                add(bundled_native_path(unit["path"]), safe(unit["path"]),
                     unit["sha256"])
                 if "structural" in entry:
                     extra = entry["structural"]
-                    add("native/" + extra["path"], safe(extra["path"]),
+                    add(bundled_native_path(extra["path"]), safe(extra["path"]),
                         extra["sha256"])
         stage_file_labels = {}
         for stage, receipt in sorted(stage_receipts.items()):

@@ -410,7 +410,9 @@ def index_history(db_path: Path, ref: str, zip_path: str,
                     ).fetchone()[0]
                     if source_rows != fts_rows:
                         raise ValueError("Restored history FTS source mapping incomplete")
-                    return [{"commit": revision, "status": "already_indexed"}
+                    from .history_integrity import verify_history_database
+                    verify_history_database(db_path, expected_commit=commits[-1])
+                    return [{"commit": revision, "status": "already_indexed"
                             for revision in commits]
     db_path.parent.mkdir(parents=True, exist_ok=True)
     db = sqlite3.connect(db_path)

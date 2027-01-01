@@ -431,7 +431,11 @@ class UniversalPipelineTests(unittest.TestCase):
         signed_sha = hashlib.sha256(json.dumps(
             receipt, sort_keys=True, separators=(",", ":")
         ).encode()).hexdigest()
-        with mock.patch.dict(os.environ, {"NAV_TEST_COVERAGE_ATTESTATION_KEY": secret}):
+        with mock.patch.dict(os.environ, {
+            "NAV_TEST_COVERAGE_ATTESTATION_KEY": secret,
+            "NAV_TEST_COVERAGE_ISOLATED_RUNNER": "1",
+            "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
+        }):
             selection = plan_nav_test_impact(plan, receipt, names, base, signed_sha)
             self.assertEqual(selection["selected"], [names[0]])
             self.assertEqual(selection["skipped"], [names[1]])
@@ -461,6 +465,8 @@ class UniversalPipelineTests(unittest.TestCase):
         with mock.patch.dict(os.environ, {
             "NAV_TEST_COVERAGE_ATTESTATION_KEY":
                 "independent-p10-static-source-evidence-key-" + "x" * 48,
+            "NAV_TEST_COVERAGE_ISOLATED_RUNNER": "1",
+            "PYTEST_DISABLE_PLUGIN_AUTOLOAD": "1",
         }), mock.patch(
             "scripts.select_nav_test_batch.select", return_value=("selected", names)
         ):

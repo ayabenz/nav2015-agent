@@ -69,8 +69,18 @@ def build(previous_root: Path, current_root: Path, *,
             if count != delta["indexed_vectors"] or distinct != fts["unit_count"]:
                 raise ValueError("Incremental semantic vectors are incomplete")
         if verify_query:
+            # A smoke test must discover its probe from the current *actual*
+            # source, never from a hardcoded business question or object ID.
+            with sqlite3.connect(body) as db:
+                discovered = db.execute(
+                    "SELECT object_type,object_id,procedure "
+                    "FROM units WHERE trim(procedure)<>'' ORDER BY id LIMIT 1"
+                ).fetchone()
+            if not discovered:
+                raise ValueError("No discoverable original NAV procedure for semantic smoke test")
+            probe = " ".join(str(part) for part in discovered if part is not None)
             query = semantic_candidates(
-                "datascrip", "validasi jurnal posting transaksi",
+                "datascrip", probe,
                 str(current_root / "data"),
                 source_sha256=delta["source_sha256"], encoder=encoder, limit=10,
             )

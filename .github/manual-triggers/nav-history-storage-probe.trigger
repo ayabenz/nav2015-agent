@@ -1,1 +1,1 @@
-scope=history_mcp_p1_p4
+scope=history_mcp_contract_only

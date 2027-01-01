@@ -171,3 +171,8 @@ request: P11 strict mandatory physical source-backed native/semantic/graph/symbo
 scope: test_nav_p12_incremental_e2e.py, test_nav_p11_runtime_evidence.py, test_nav_p11_semantic_producer.py, test_nav_p11_incremental_semantic.py
 paid_ai: disabled, Hardened full rebuild: disabled
 sequence: p11-strict-current-source-gate-20270101-05
+
+request: P10 generic NAV original source and SQLite runtime access provenance audit does not certify unexecuted branches; P11 staged semantic safety integration maintained
+scope: test_nav_p10_runtime_source_coverage.py, test_nav_p10_coverage_producer.py, existing selected source impact+stage proof tests
+paid_ai: no; Hardened full rebuild: no; production: unchanged
+sequence: p10-runtime-source-provenance-20270101

@@ -75,8 +75,7 @@ def plan_nav_test_impact(impact: dict, coverage: dict | None,
                     "selected": tests, "skipped": [], "semantic_correctness_verified": False}
         if (not isinstance(proof, dict)
                 or proof.get("test_sha256") != hashlib.sha256(bytes_).hexdigest()
-                or not isinstance(proof.get("source_dependencies"), list)
-                or proof.get("dynamic_dependencies_resolved") is not True):
+                or not isinstance(proof.get("source_dependencies"), list)):
             return {"mode": "conservative_all", "reason": "test_coverage_unverifiable",
                     "selected": tests, "skipped": [], "semantic_correctness_verified": False}
         targets = set(proof["source_dependencies"])
@@ -85,10 +84,21 @@ def plan_nav_test_impact(impact: dict, coverage: dict | None,
         if not targets.issubset(set(impact.get("current_object_sha256", {}))):
             return {"mode": "conservative_all", "reason": "unmapped_source_dependency",
                     "selected": tests, "skipped": [], "semantic_correctness_verified": False}
-        if targets & affected or proof.get("mandatory") is True:
-            selected.append(test)
-        else:
+        # Independently reproduce a *negative* source dependency proof from
+        # the original test bytes. A signed but fabricated empty dependency
+        # list or unobserved dynamic branch cannot authorize skipping.
+        from src.nav_history.test_coverage_producer import is_source_independent_by_closed_ast
+        hooks = ((source_root / "conftest.py").exists()
+                 or (source_root / "tests/conftest.py").exists())
+        pure = (not hooks and proof.get("static_source_independence_proved") is True
+                and proof.get("dynamic_dependencies_resolved") is True
+                and not targets and is_source_independent_by_closed_ast(bytes_))
+        if pure and not (targets & affected) and proof.get("mandatory") is not True:
             skipped.append(test)
+        else:
+            # Tests with unknown imports, runtime dispatch, or observed source
+            # dependencies remain mandatory irrespective of a signed claim.
+            selected.append(test)
     if impact.get("requires_full_analysis"):
         return {"mode": "conservative_all", "reason": "source_or_analyzer_invalidation",
                 "selected": tests, "skipped": [], "semantic_correctness_verified": False}

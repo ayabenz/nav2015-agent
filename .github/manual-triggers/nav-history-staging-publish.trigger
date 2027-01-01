@@ -24,3 +24,8 @@ sequence: incremental-history-20270101-02
 request: universal NAV pipeline change impact manifest, synthetic DAG regression and S3 staging integration
 scope: 3 focused history/test files, no Hardened, no paid model API
 sequence: universal-incremental-p0-20270101-01
+
+request: P0-P6 shared NAV pipeline impact + per-object reuse receipt gate regression
+scope: test_nav_universal_pipeline.py, test_nav_zip_history.py, private-store and MCP runtime verification
+paid_ai: disabled
+sequence: universal-incremental-p0p6-20270101-02

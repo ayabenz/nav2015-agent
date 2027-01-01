@@ -83,6 +83,7 @@ jobs:
           import sqlite3
           from pathlib import Path
           from src.nav_history.incremental_pipeline import make_impact_manifest, verify_impact_manifest
+          from src.nav_history.stage_reuse import plan_verified_unit_reuse
           db = Path("output/nav_source_history.sqlite")
           with sqlite3.connect(db) as connection:
               snapshots = connection.execute(
@@ -96,6 +97,14 @@ jobs:
           # This stage has no paired depgraphs: fail closed for changed source.
           plan = make_impact_manifest(db, before, after)
           verify_impact_manifest(plan, db)
+          # No prior per-unit producer receipts were provided by this staging
+          # job: every consumer must schedule work, never infer safe reuse.
+          for stage in plan["stages"]:
+              proposal = plan_verified_unit_reuse(plan, stage, {}, Path("output"))
+              assert proposal["rebuild_count"] == len(plan["current_object_sha256"])
+              assert proposal["reusable_count"] == 0
+              assert proposal["activation_permitted"] is False
+          print("NAV_UNIVERSAL_STAGE_REUSE_FAIL_CLOSED_VERIFIED")
           output = Path("output/universal-impact-manifest.json")
           output.write_text(json.dumps(plan, sort_keys=True, indent=2) + "\\n")
           print("NAV_UNIVERSAL_IMPACT_VERIFIED", plan["plan_sha256"],

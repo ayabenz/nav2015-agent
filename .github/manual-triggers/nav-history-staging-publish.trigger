@@ -20,3 +20,7 @@ request: verify byte-immutable SQLite no-change source replay and reused private
 reason: previous source-stable run mutated DB SHA during init_db and unnecessarily uploaded 195MB
 paid_ai: disabled
 sequence: incremental-history-20270101-02
+
+request: universal NAV pipeline change impact manifest, synthetic DAG regression and S3 staging integration
+scope: 3 focused history/test files, no Hardened, no paid model API
+sequence: universal-incremental-p0-20270101-01

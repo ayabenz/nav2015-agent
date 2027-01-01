@@ -60,3 +60,7 @@ request: P9-P12 final CLI integration with src object identity stable, verify st
 scope: test_nav_universal_pipeline.py and test_nav_p12_incremental_e2e.py, private-store tests only
 paid_ai: disabled
 sequence: p9p12-cli-integration-20270101-03
+
+request: P9/P12 comment-only lexical source classification and targeted knowledge reuse across arbitrary object IDs; protect real string literal changes
+scope: test_nav_universal_pipeline.py test_nav_p12_incremental_e2e.py and storage/producer parity, no model charges
+sequence: nav-comment-nonexecuting-invalidation-20270101-01

@@ -96,10 +96,14 @@ def simulate(original: Path, history: Path, graph: Path, report_path: Path) -> d
             analyzer, analyzer,
         )
         verify_impact_manifest(impact, clone, graph, graph)
-        if (len(impact["source_changes"]) != 1
-                or impact["source_changes"][0]["kind"] != "modified"
-                or impact["requires_full_analysis"]):
-            raise ValueError("Changed original source did not generate a conservative impact plan")
+        changed = impact["source_changes"]
+        affected = impact["stages"]["global_analysis"]["affected_objects"]
+        if (len(changed) != 1
+                or changed[0]["kind"] != "modified"
+                or changed[0]["classification"] != "non_executable_source_edit"
+                or impact["requires_full_analysis"]
+                or affected != [changed[0]["object_key"]]):
+            raise ValueError("Comment-only original source revision must invalidate only its own evidence")
         report = {
             "schema": "nav-p12-original-source-synthetic-update-v1",
             "baseline_objects": baseline[1],

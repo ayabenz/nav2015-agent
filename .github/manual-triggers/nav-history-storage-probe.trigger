@@ -176,3 +176,8 @@ request: P10 generic NAV original source and SQLite runtime access provenance au
 scope: test_nav_p10_runtime_source_coverage.py, test_nav_p10_coverage_producer.py, existing selected source impact+stage proof tests
 paid_ai: no; Hardened full rebuild: no; production: unchanged
 sequence: p10-runtime-source-provenance-20270101
+
+request: P11 atomic complete current-generation staging of source ZIP, real four SQLite roles, exact semantic manifest and all stage per-object files with checksum/dependency protection, no active pointer; P10 source runtime provenance
+scope: tests/test_nav_p12_incremental_e2e.py, tests/test_nav_p11_runtime_evidence.py, tests/test_nav_p10_runtime_source_coverage.py, relevant compatibility tests
+paid_ai: disabled; full Hardened: no; production: unchanged
+sequence: p11-current-generation-physical-complete-20270101-01

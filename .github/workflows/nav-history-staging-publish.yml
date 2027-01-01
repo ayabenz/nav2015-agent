@@ -36,6 +36,7 @@ jobs:
         run: |
           set -euo pipefail
           python -m unittest discover -s tests -p test_nav_zip_history.py -v
+          python -m unittest discover -s tests -p test_nav_universal_pipeline.py -v
           python -m unittest discover -s tests -p test_nav_history_private_store.py -v
           python -m unittest discover -s tests -p test_nav_history_runtime_install.py -v
       - name: Resolve Railway staging credentials inside ephemeral runner
@@ -74,6 +75,33 @@ jobs:
             --zip-path data/input/datascrip/datascrip.zip \
             --database output/nav_source_history.sqlite \
             --report output/history_report.json
+      - name: Build and verify universal impact manifest from original NAV snapshots
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json
+          import sqlite3
+          from pathlib import Path
+          from src.nav_history.incremental_pipeline import make_impact_manifest, verify_impact_manifest
+          db = Path("output/nav_source_history.sqlite")
+          with sqlite3.connect(db) as connection:
+              snapshots = connection.execute(
+                  "SELECT commit_sha,parent_snapshot FROM snapshots ORDER BY rowid"
+              ).fetchall()
+          if not snapshots:
+              raise SystemExit("Missing source history baseline")
+          after, parent = snapshots[-1]
+          before = parent or after
+          # Graph-aware selective output requires both immutable graph versions.
+          # This stage has no paired depgraphs: fail closed for changed source.
+          plan = make_impact_manifest(db, before, after)
+          verify_impact_manifest(plan, db)
+          output = Path("output/universal-impact-manifest.json")
+          output.write_text(json.dumps(plan, sort_keys=True, indent=2) + "\\n")
+          print("NAV_UNIVERSAL_IMPACT_VERIFIED", plan["plan_sha256"],
+                "source_changes", len(plan["source_changes"]),
+                "full_invalidation", plan["requires_full_analysis"])
+          PY
       - name: Verify private generation schema and original source integrity
         run: |
           python - <<'PY'

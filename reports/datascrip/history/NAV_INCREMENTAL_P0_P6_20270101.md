@@ -1,3 +1,24 @@
+## Checkpoint final — 1 Januari 2027 (scoped implementation, not full acceptance)
+
+**[Focused CI #53095734390](https://github.com/ayabenz/nav2015-agent/actions/runs/53095734390): SUCCESS**, 40 tes terpilih (18 storage, 17 universal impact/knowledge/current/test selection, 2 Extended cache, 3 Global cache), private bucket read-only. Tidak ada Gemini/Vertex AI atau full Hardened rebuild.
+
+| P | Pekerjaan kode | Status penerapan |
+|---|---|---|
+| P0 | SHA source per object, ancestor snapshot, old/new depgraph fingerprints, impact manifest deterministik, verifikasi ulang dan invalidasi saat evidence tidak lengkap | IMPLEMENTED, staging verified |
+| P1 | `scripts/validate_extended_entrypoints.py`: unit-cache per object, hash source + graph lengkap + shared catalogs + validator/analyzer, readback checks | IMPLEMENTED opt-in `NAV_EXTENDED_UNIT_CACHE=1`, **belum diaktifkan pada production** dan semantic parity full belum lulus |
+| P2 | `src/nav_ai/analysis/global_analysis_parallel.py`: opt-in unit-cache untuk source/body/extended evidence berdasarkan graph/catalog/analyzer/source SHA, tetap menggunakan final global relink | IMPLEMENTED opt-in `NAV_GLOBAL_UNIT_CACHE=1` dengan `NAV_GLOBAL_UNIT_CACHE_DIR`, **belum diaktifkan**; full-source output parity & performance OPEN |
+| P3 | `src/nav_history/knowledge_delta.py`: verifikasi seluruh unit SHA dan source generation, no-change reuse; source changes tanpa complete dependency evidence wajib fresh receipt semua unit, candidate manifest immutable, **tidak mengaktifkan pointer** | IMPLEMENTED as offline gate, live Stage Knowledge wiring OPEN |
+| P4 | `src/nav_history/test_impact.py`: source-to-test dependency selection memerlukan coverage receipt lengkap dan SHA eksternal yang sudah diautentikasi; tanpa bukti semua test eksplisit dipilih | IMPLEMENTED as safe selector, production coverage producer & NAV Test wiring OPEN |
+| P5 | `src/nav_history/current_generation_gate.py`: memvalidasi seluruh Extended/Global/Knowledge unit receipts dan semua artifact current evidence berdasarkan SHA+source+analyzer, hasil candidate non-active | IMPLEMENTED offline gate, current Native/semantic/graph publisher dan Railway activation OPEN |
+| P6 | Ketepatan per-objek dan source/S3/manifests fail-closed, cache hit/miss, mutation/ancestry, original byte SHA, knowledge/source generation consistency | 40 scoped regression PASS; independent full-vs-incremental semantic output, real ZIP update dan throughput belum diukur |
+
+**P1 dan P2 tetap opt-in** demi tidak menurunkan kemampuan yang telah terverifikasi.
+Keberhasilan unit test bukan bukti kesetaraan output NAV full corpus.
+Source validasi belum berubah: 4.696 object baseline, satu snapshot, tidak ada ZIP baru.
+Tidak ada promosi ke `datascrip`, Railway HTTP staging/production, OAuth, image, atau current evidence. Stage P0–P6 keseluruhan **PARTIAL / NOT ACCEPTED**.
+
+---
+
 # NAV2015 MCP — Universal Incremental Pipeline P0–P6 (1 Januari 2027)
 
 **Status keseluruhan: PARTIAL / NOT ACCEPTED.** P0 dan mesin perencanaan reuse

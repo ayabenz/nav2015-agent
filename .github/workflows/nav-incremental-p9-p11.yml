@@ -1,0 +1,33 @@
+name: NAV Incremental P9-P11 Producer Integration Tests (manual)
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/nav-source-history-20261231]
+    paths: ['.github/manual-triggers/nav-incremental-p9-p11.trigger']
+permissions:
+  contents: read
+concurrency:
+  group: nav-incremental-p9p11-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: src:.
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install local parser without paid AI
+        run: python -m pip install -q --disable-pip-version-check -e .
+      - name: P9 selective symbol index vs independently rebuilt full reference
+        run: python -m unittest discover -s tests -p test_nav_p9_symbol_producer.py -v
+      - name: P10 source and paired graph NAV Test selector contract
+        run: python -m unittest discover -s tests -p test_nav_universal_pipeline.py -v
+      - name: P11 knowledge generator source and semantic evidence binding
+        run: python -m unittest discover -s tests -p test_nav_p11_stage_builder.py -v
+      - name: P11-P12 two-ZIP current evidence integration
+        run: python -m unittest discover -s tests -p test_nav_p12_incremental_e2e.py -v

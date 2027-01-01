@@ -211,3 +211,7 @@ sequence: p10-pytest-plugin-installer-20270101
 request: final P11 release gate refuses full current generation without every per-candidate Native SQLite and verified source-commit catalog, no hidden fallback; P10 observer CI remains opt-in
 scope: tests/test_nav_p12_incremental_e2e.py and tests/test_nav_p11_native_candidate_inventory.py plus relevant original source integrity and lifecycle tests
 sequence: p11-native-mandatory-final-20270101
+
+request: final mandatory Native per-candidate catalog gate with explicit catalog argument in stage artifact tamper negative case
+scope: tests/test_nav_p11_native_candidate_inventory.py and tests/test_nav_p12_incremental_e2e.py
+sequence: p11-native-mandatory-tamper-correct-20270101

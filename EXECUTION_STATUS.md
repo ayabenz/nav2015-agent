@@ -1,3 +1,18 @@
+## 2027-01-02 — Source History P5 storage consistency ACCEPTED (technical scope)
+
+**P5 ACCEPTED** untuk integritas dan deduplikasi SQLite history, source provenance, immutable private S3 publish/restore, serta aktivasi history yang wajib cocok dengan evidence NAV aktif. Pemeriksaan ini tidak membuktikan kualitas jawaban AI maupun deployment Railway terbaru.
+
+- `src/nav_history/history_integrity.py` membaca database secara read-only dan memverifikasi SHA BLOB original, code SHA executable, object identity, journal semantic_status, FTS, snapshot parent/mapping, dan checkpoint. Validator diintegrasikan pada publish/restore, runtime install, serta no-op replay tanpa mengubah file SQLite.
+- S3 generation existing diverifikasi sebelum dipakai ulang; **tidak boleh menimpa key immutable** yang sudah ada. Aktivasi history tidak lagi boleh melewati kecocokan `nav2015/active.json` hanya karena flag opsional tidak diaktifkan.
+- [Focused CI #53173975382](https://github.com/ayabenz/nav2015-agent/actions/runs/53173975382) **SUCCESS 69/69** (14 integritas, 21 private-store, 6 runtime, 28 ZIP history).
+- [Original Datascrip CI #53174107228](https://github.com/ayabenz/nav2015-agent/actions/runs/53174107228) **SUCCESS** mengaudit ulang **4.696 original object, source SHA d448bdcb..., seluruh original executable fingerprint, dan no-op SHA-stable replay**.
+- Verified read-only Railway private bucket manifests (`history/staging/active.json`, `checkpoint.json`, `nav2015/active.json`): source SHA cocok dan active/checkpoint merujuk satu generation 195.256.320 byte; **belum ada audit binary penuh remote**.
+- Dokumentasi lengkap [P5 Storage Acceptance](reports/datascrip/history/NAV_HISTORY_P5_STORAGE_ACCEPTANCE_20270102.md).
+- **P4 masih PARTIAL / NOT ACCEPTED**, perlu actual AI answers + reviewer independen; **P6 belum dikerjakan**, memerlukan image staging dan remote authenticated verification. Hanya satu ZIP Datascrip resmi tersedia, semua versi tambahan untuk uji dedup bersifat sintetis dan tidak dipromosikan.
+- Branch `feature/nav-source-history-20261231`; `datascrip` dilindungi, NAV Test/Extended/Global legacy tetap, tidak ada deploy atau full Hardened rebuild.
+
+---
+
 ## 2027-01-01 — P4 semantic history answer evaluation BLOCKED; sequential acceptance gate enforced
 
 - User requested **P1→P6 in order, continue only after preceding priority ACCEPTED**. P1 source-backed history discovery ACCEPTED scoped, original-source 40/40; P2 source-backed static condition/CALL/assignment delta ACCEPTED scoped, fresh independent fixture 24/24; P3 typed historical reverse-CALL evidence ACCEPTED scoped, 8/8 new cross-domain two-hop positive, 8/8 false-edge rejects, 8/8 partial-budget cases and 2 real MCP stdio passes [#53169605124](https://github.com/ayabenz/nav2015-agent/actions/runs/53169605124). These are static evidence gates, **not end-to-end AI answer semantic correctness**.

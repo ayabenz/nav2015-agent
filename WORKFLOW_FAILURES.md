@@ -1,3 +1,12 @@
+## 2027-01-01 — P11 original-source immutable semantic acceptance fails on stale Railway runner token
+
+- Run [#53124438709](https://github.com/ayabenz/nav2015-agent/actions/runs/53124438709) failed before any private artifacts were downloaded: `railway bucket credentials` returned `Invalid RAILWAY_TOKEN` for GitHub secret `RAILWAY_STAGING_TOKEN`. The secret is present but not valid for the resource; it cannot be repaired by modifying source code. No attempts to print, rotate or replace credentials. Fix requires a separately authorized Railway token with staging-bucket access stored in the GitHub Actions secret; then manually re-run the dedicated workflow.
+- P11 generic vector producer [#53123716834](https://github.com/ayabenz/nav2015-agent/actions/runs/53123716834) SUCCESS across synthetic changed/add/remove/comment/no-op ZIPs; [#53124172321](https://github.com/ayabenz/nav2015-agent/actions/runs/53124172321) SUCCESS strict physical SQLite and semantic-source checks. These do not establish remote new-source current generation.
+- Prior failure [#53123209384](https://github.com/ayabenz/nav2015-agent/actions/runs/53123209384) from zero-unit invalid synthetic C/AL fixture; corrected using parser-compatible CODE/procedure indentation and an explicit unit_count >0 assertion; [#53123487390](https://github.com/ayabenz/nav2015-agent/actions/runs/53123487390) SUCCESS. The general producer did not require a business-object special case.
+- Railway existing staging MCP authenticated inventory/symbol/graph verifiers remain VERIFIED but use old generation. No modified current generation was remotely installed and proven. **Overall acceptance P10/P11: PARTIAL / NOT ACCEPTED.**
+
+---
+
 ## 2027-01-01 — P9/P10/P11 exact unit provenance, coverage authenticity and regression
 
 - Root cause P9: a unit receipt can identify reusable outputs without physically packaging the bytes into the immutable current generation. Fixed with SHA-verified Stage Knowledge selective unit producer, immutable unit sub-generation, exact P9/P11 manifest cross-link and cleanup-safe overlay that copies all required files into canonical generation; test verifies actual byte inclusion, refuses duplicate artifact path/active store/tamper. No special-case NAV business object logic.

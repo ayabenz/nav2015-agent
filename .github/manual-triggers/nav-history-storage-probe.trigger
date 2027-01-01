@@ -109,3 +109,8 @@ request: final P9 pre-stage active pointer refusal, distinct per-unit artifact i
 scope: 8 targeted unittest scripts, pytest tests/test_knowledge_generation.py tests/test_nav_test_batch_selector.py
 paid_ai: disabled; full hardened rebuild: no
 sequence: p9p11-final-gate-20270101-06
+
+request: P9/P10/P11 final combined actual symbol producer and unchanged independent original-source symbol injection, immutable staged physical unit artifacts, signed source-test coverage, complete role evidence, old generation compatibility
+scope: test_nav_p9_symbol_producer.py, test_nav_p9_original_comment_injection.py, test_nav_universal_pipeline.py, test_nav_p12_incremental_e2e.py, test_nav_p11_stage_builder.py, test_nav_incremental_workflow_contract.py, test_knowledge_generation.py, test_nav_test_batch_selector.py, original private storage
+model_spend: no Gemini or Vertex
+sequence: p9-p11-combined-final-20270101-01

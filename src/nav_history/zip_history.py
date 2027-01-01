@@ -383,6 +383,20 @@ def index_history(db_path: Path, ref: str, zip_path: str,
     db = sqlite3.connect(db_path)
     try:
         init_db(db)
+        # Restored checkpoints must be an exact prefix of the requested Git
+        # ZIP transitions. Never silently reuse a future/stale database after
+        # a branch reset or a change of source ref.
+        persisted = db.execute(
+            "SELECT commit_sha, parent_snapshot, zip_blob FROM snapshots ORDER BY rowid"
+        ).fetchall()
+        if len(persisted) > len(commits):
+            raise ValueError("Restored history is ahead of requested source revision")
+        for index, (stored_commit, stored_parent, stored_blob) in enumerate(persisted):
+            expected_parent = commits[index - 1] if index else None
+            expected_blob = git("rev-parse", f"{commits[index]}:{zip_path}")
+            if (stored_commit, stored_parent, stored_blob) != (
+                    commits[index], expected_parent, expected_blob):
+                raise ValueError("Restored history differs from requested source lineage")
         output = []
         previous = None
         for commit in commits:

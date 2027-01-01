@@ -90,5 +90,35 @@ class HistoricalVersionComparisonTests(unittest.TestCase):
         result = compare_historical_versions(self.before, self.after, "Codeunit734")
         self.assertEqual(result["error"]["code"], "NAV_HISTORY_INTEGRITY_ERROR")
 
+    def test_table_field_added_source_verified(self):
+        old = ("OBJECT Table 736 Demo\n{\nFIELDS\n{\n"
+               " { 1; ; Number; Code[20] }\n}\nCODE\n{\n}\n}\n")
+        new = old.replace(" { 1; ; Number; Code[20] }",
+                          " { 1; ; Number; Code[20] }\n { 2; ; Status; Option }")
+        with sqlite3.connect(self.path) as db:
+            ingest_snapshot(db, "d" * 40, self.after, "blob-d",
+                            _archive(old), "2026-03-01", "tester", "table baseline")
+            ingest_snapshot(db, "e" * 40, "d" * 40, "blob-e",
+                            _archive(new), "2026-04-01", "tester", "field added")
+        result = compare_historical_versions("d" * 40, "e" * 40, "Table736")
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["field_changes"]["added"], ["2"])
+        self.assertEqual(result["procedure_changes"]["modified"], [])
+        self.assertFalse(result["runtime_verified"])
+
+    def test_comment_change_does_not_create_executable_token_delta(self):
+        changed = self.second.replace(" ERROR('new');",
+                                      " // documentary change\n ERROR('new');")
+        with sqlite3.connect(self.path) as db:
+            ingest_snapshot(db, "f" * 40, self.after, "blob-f",
+                            _archive(changed), "2026-03-01", "tester", "comment edit")
+        result = compare_historical_versions(self.after, "f" * 40, "Codeunit734")
+        self.assertEqual(result["status"], "success")
+        self.assertEqual(result["change_kind"], "modified")
+        self.assertEqual(result["procedure_changes"]["code_token_modified"], [])
+        self.assertEqual(result["procedure_changes"]["non_token_modifications"],
+                         ["procedure:process"])
+        self.assertFalse(result["deployment_verified"])
+
 if __name__ == "__main__":
     unittest.main()

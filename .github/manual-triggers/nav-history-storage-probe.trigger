@@ -1,1 +1,1 @@
-scope=history_mcp_contract_only
+scope=history_mcp_new_regressions

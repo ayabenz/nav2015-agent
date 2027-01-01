@@ -26,6 +26,7 @@ from src.nav_history.runtime_evidence_gate import verify_runtime_evidence_roles
 from src.nav_history.current_generation_bundle import package_current_generation
 from scripts.workflows.verify_nav_incremental_generation import verify_staging_config
 from scripts.workflows.build_nav_incremental_units import stage_from_config
+from scripts.workflows.stage_nav_complete_generation import stage_from_config as stage_complete_current
 from knowledge_generation import GenerationStore, verify_incremental_unit_link, _staged_verified_unit_files, bind_incremental_source_snapshot
 
 
@@ -288,11 +289,23 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
             "required_evidence_roles": list(roles),
             "verify_runtime_sqlite_integrity": True,
             "semantic_manifest_path": semantic_manifest.name,
+            "source_zip_path": "current-nav-source.zip",
+            "isolated_current_store": "staging-complete-current",
         }))
         self.assertEqual(
             verify_staging_config(config)["candidate_sha256"],
             candidate["candidate_sha256"],
         )
+        complete_receipt = self.root / "complete-current-receipt.json"
+        complete_cli = stage_complete_current(config, complete_receipt)
+        self.assertFalse(complete_cli["activation_authorized"])
+        self.assertEqual(complete_cli["candidate_sha256"], candidate["candidate_sha256"])
+        self.assertEqual(
+            complete_cli["generation"],
+            stage_complete_current(config, complete_receipt)["generation"],
+        )
+        self.assertIsNone(GenerationStore(
+            self.root / "staging-complete-current").state()["active"])
         incomplete = json.loads(config.read_text())
         incomplete.pop("verify_runtime_sqlite_integrity")
         config.write_text(json.dumps(incomplete))

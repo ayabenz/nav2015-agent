@@ -35,3 +35,8 @@ request: parity of real NAV event publish/subscriber cross-object and validated 
 scope: tests/test_nav_unit_producer_parity.py and tests/test_nav_incremental_workflow_contract.py plus related focused tests
 paid_ai: disabled
 sequence: incremental-integration-20270101-02
+
+request: isolated feature flag producer full-versus-unit parity including cross-object event linking, canonical cache nonpollution, downstream dispatch blocked
+scope: four targeted cache/parity/workflow tests plus source impact and private storage
+model_spend: no Gemini/Vertex; Hardened: no
+sequence: safe-unit-mode-20270101-03

@@ -1,8 +1,8 @@
-"""Sealed P2 static logic delta holdout across eight distinct NAV process domains.
+"""P2 static logic regression after initial independent holdout revealed shared-line CALL bug.
 
-Expected source differences were authored independently before this evaluation.
-These cases are not derived from the logic-delta output and are never used as
-development regression questions after the first evaluation.
+Expected differences were authored independently before initial evaluation.
+Two failures in the first run exposed a general CALL-to-branch binding defect.
+The entire set is now regression-only, never evidence of untouched generalization.
 """
 import pytest
 

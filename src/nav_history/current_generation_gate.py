@@ -15,6 +15,11 @@ from src.nav_history.stage_reuse import _source_receipt_valid
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _REQUIRED_STAGES = ("extended_validation", "global_analysis",
                     "hardened_stage_knowledge")
+# Technical evidence roles, not NAV business-specific names. A caller cannot
+# claim a complete current MCP generation by listing only convenient artifacts.
+_REQUIRED_CURRENT_EVIDENCE = frozenset(
+    ("native_sqlite", "semantic_index", "dependency_graph", "symbol_index")
+)
 
 
 def _digest(value: dict) -> str:
@@ -36,6 +41,9 @@ def propose_current_generation(impact: dict, stage_receipts: dict,
         raise ValueError("Explicit nonempty current evidence roles required")
     if len(set(required_evidence_roles)) != len(required_evidence_roles):
         raise ValueError("Duplicate required evidence role")
+    absent = _REQUIRED_CURRENT_EVIDENCE - set(required_evidence_roles)
+    if absent:
+        raise ValueError("Missing mandatory current MCP evidence roles: " + ", ".join(sorted(absent)))
     if not isinstance(evidence_artifacts, dict) or set(evidence_artifacts) != set(required_evidence_roles):
         raise ValueError("Current evidence artifact coverage incomplete")
     sources = impact.get("current_object_sha256")

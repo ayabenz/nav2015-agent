@@ -113,6 +113,7 @@ jobs:
           FULL_REQUESTED: ${{ inputs.full_suite || false }}
           MANUAL_SCOPES: ${{ inputs.nav_scopes || '' }}
           NAV_IMPACT_CONFIG: ${{ inputs.nav_impact_config || '' }}
+          NAV_TEST_COVERAGE_ATTESTATION_KEY: ${{ secrets.NAV_TEST_COVERAGE_ATTESTATION_KEY || '' }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         shell: bash
         run: |

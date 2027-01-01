@@ -29,7 +29,8 @@ def digest(path):
 
 
 def inject_one_comment(original, target):
-    source_pat = re.compile(r"(?mi)^([ \t]*BEGIN)[ \t]*$", re.M)
+    # Original NAV C/AL exports often use CRLF. Preserve line positions.
+    source_pat = re.compile(r"(?mi)^([ \t]*BEGIN)[ \t]*(?=\r?$)")
     altered = False
     with zipfile.ZipFile(original) as inp, zipfile.ZipFile(target, "w") as out:
         for info in inp.infolist():

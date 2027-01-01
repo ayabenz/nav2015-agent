@@ -1,3 +1,16 @@
+## 2027-01-01 — P0–P6 incremental producer integration checkpoint (PARTIAL / NOT ACCEPTED)
+
+Current branch `feature/nav-source-history-20261231`. P0 source + analyzer + **paired graph SHA** must agree before no-change reuse; missing/changed graph fails closed. P1/P2 opt-in per-object caches are now connected to existing Extended and Global workflow with `unit_cache_mode=verified-unit`, default `legacy`, **no production activation**. Experimental unit caches and artifact names are separate from canonical outputs. Experiments do not dispatch Global/Hardened nor update branch checkpoint state. P3/P4/P5 consumer preflights are implemented but **not yet wired to canonical producers**.
+
+CI focused:
+- [#53096912901](https://github.com/ayabenz/nav2015-agent/actions/runs/53096912901) SUCCESS: 46 tests, including YAML syntax, cold/warm full-vs-unit producer parity, changed object, EventPublisher/Subscriber cross-object reconciliation, old/new graph invalidation, SHA and private bucket.
+- [#53096699894](https://github.com/ayabenz/nav2015-agent/actions/runs/53096699894) SUCCESS: original 4,696 NAV source object baseline, 68 tests, four MCP stdio tools; S3 `storage_reused=true`, 0 new history generations.
+Details: `reports/datascrip/history/NAV_INCREMENTAL_P0_P6_20270101.md`.
+Acceptance remains **PARTIAL / NOT ACCEPTED**: full original-source Extended/Global parity, current knowledge producer integration, NAV Test source-to-test coverage, real ZIP delta/current generation, independent question correctness, authenticated staging HTTP still OPEN.
+No full Hardened rebuild, Gemini/Vertex charges, protected `datascrip` changes, or production deployment.
+
+---
+
 ## 2027-01-01 — Universal Incremental NAV Pipeline P0–P6 (PARTIAL / NOT ACCEPTED)
 
 Implementasi pada feature/nav-source-history-20261231 (bukan datascrip):

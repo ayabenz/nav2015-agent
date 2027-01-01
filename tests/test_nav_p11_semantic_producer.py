@@ -20,9 +20,10 @@ PRODUCER_SHA = "e" * 40
 def codeunit(oid, number):
     return (
         f"OBJECT Codeunit {oid} Universal Posting\n"
-        "{\n CODE\n {\n PROCEDURE ValidateQuantity()\n BEGIN\n"
-        f' IF Rec."Qty" <> 0 THEN Rec.VALIDATE("Qty",{number});\n'
-        " END;\n }\n}\n"
+        "{\n  CODE\n  {\n"
+        "    PROCEDURE ValidateQuantity()\n    BEGIN\n"
+        f'      IF Rec."Qty" <> 0 THEN Rec.VALIDATE("Qty",{number});\n'
+        "    END;\n  }\n}\n"
     )
 
 

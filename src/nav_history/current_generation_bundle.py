@@ -47,6 +47,8 @@ def package_current_generation(candidate: dict, evidence: dict,
         raise ValueError("Unverified current-generation candidate")
     if set(evidence) != _REQUIRED or set(stage_receipts) != _STAGES:
         raise ValueError("Incomplete native/semantic/graph/symbol/stage inventory")
+    if not native_catalog_path:
+        raise ValueError("Complete P11 current generation requires per-candidate Native SQLite inventory")
     if store.state()["active"] is not None:
         raise ValueError("Current generation staging requires isolated inactive store")
 

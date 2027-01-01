@@ -8,6 +8,11 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sys
+
+ROOT = str(Path(__file__).resolve().parents[2])
+if ROOT not in sys.path:
+    sys.path.insert(0, ROOT)
 
 from src.nav_history.incremental_pipeline import verify_impact_manifest
 from src.nav_history.current_generation_gate import propose_current_generation

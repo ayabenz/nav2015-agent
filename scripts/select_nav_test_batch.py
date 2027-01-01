@@ -47,6 +47,10 @@ def select_source_impact(impact_path, database_path, previous_graph,
     Any missing or stale source/graph/coverage input fails closed to the
     existing explicit test scope. Never silently select fewer tests.
     """
+    import sys
+    repository_root = str(Path(__file__).resolve().parents[1])
+    if repository_root not in sys.path:
+        sys.path.insert(0, repository_root)
     from src.nav_history.incremental_pipeline import verify_impact_manifest
     from src.nav_history.test_impact import plan_nav_test_impact
     _, tests = select({"nav_scopes": scopes})

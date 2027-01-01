@@ -1,2 +1,2 @@
-scope=history_p5_integrity
-# verification=5-semantic-status
+scope=history_p5_original
+# final-p5-acceptance-candidate

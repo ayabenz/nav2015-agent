@@ -259,6 +259,18 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
             verify_staging_config(config)["candidate_sha256"],
             candidate["candidate_sha256"],
         )
+        incomplete = json.loads(config.read_text())
+        incomplete.pop("verify_runtime_sqlite_integrity")
+        config.write_text(json.dumps(incomplete))
+        with self.assertRaisesRegex(ValueError, "physical SQLite"):
+            verify_staging_config(config)
+        incomplete["verify_runtime_sqlite_integrity"] = True
+        incomplete.pop("semantic_manifest_path")
+        config.write_text(json.dumps(incomplete))
+        with self.assertRaisesRegex(ValueError, "semantic manifest"):
+            verify_staging_config(config)
+        incomplete["semantic_manifest_path"] = semantic_manifest.name
+        config.write_text(json.dumps(incomplete))
         result_file = self.root / "candidate-verified.json"
         subprocess.run([
             sys.executable, "scripts/workflows/verify_nav_incremental_generation.py",

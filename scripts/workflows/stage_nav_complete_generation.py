@@ -24,6 +24,14 @@ from verify_nav_incremental_generation import verify_staging_config
 from src.nav_history.current_generation_bundle import package_current_generation
 
 
+def require_isolated_current_store(store: Path, source_root: Path, config_root: Path) -> None:
+    """Keep immutable generation output outside all input artifact trees."""
+    store, source_root, config_root = (p.resolve() for p in (store, source_root, config_root))
+    if (store == config_root or store.is_relative_to(source_root)
+            or source_root.is_relative_to(store)):
+        raise ValueError("Current evidence store overlaps input evidence or configuration root")
+
+
 def stage_from_config(config_file: Path, output_file: Path):
     config_file = config_file.resolve(strict=True)
     config = json.loads(config_file.read_text(encoding="utf-8"))
@@ -53,8 +61,7 @@ def stage_from_config(config_file: Path, output_file: Path):
     source_relative = str(source_path.relative_to(evidence_root))
     semantic_relative = str(semantic_path.relative_to(evidence_root))
     isolated_store = relative_path(config["isolated_current_store"], existing=False)
-    if isolated_store == base or isolated_store.is_relative_to(evidence_root) and isolated_store == evidence_root:
-        raise ValueError("Current evidence store must be a separate staging directory")
+    require_isolated_current_store(isolated_store, evidence_root, base)
     if output_file.resolve().is_relative_to(isolated_store):
         raise ValueError("Current evidence output cannot be inside its own generation")
     store = GenerationStore(isolated_store)

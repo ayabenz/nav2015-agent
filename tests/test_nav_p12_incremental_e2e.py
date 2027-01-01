@@ -23,7 +23,7 @@ from src.nav_history.knowledge_delta import reconcile_knowledge_units
 from src.nav_history.current_generation_gate import propose_current_generation
 from scripts.workflows.verify_nav_incremental_generation import verify_staging_config
 from scripts.workflows.build_nav_incremental_units import stage_from_config
-from knowledge_generation import GenerationStore, verify_incremental_unit_link
+from knowledge_generation import GenerationStore, verify_incremental_unit_link, _staged_verified_unit_files, bind_incremental_source_snapshot
 
 
 def cal_source(oid, suffix=""):
@@ -179,6 +179,42 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
         self.assertEqual(linked["replaced_unit_count"], 2)
         self.assertFalse(linked["activation_authorized"])
         self.assertIsNone(unit_store.state()["active"])
+        snapshot = bind_incremental_source_snapshot(
+            {"source_zip_sha256": plan["after_zip_sha256"]},
+            plan["after_zip_sha256"], candidate, linked)
+        self.assertEqual(
+            snapshot["incremental_current_evidence_candidate"]["candidate_sha256"],
+            candidate["candidate_sha256"])
+        self.assertEqual(
+            snapshot["incremental_verified_unit_generation"]["generation"],
+            unit_receipt["generation"])
+        self.assertNotIn("unit_directory",
+                         snapshot["incremental_verified_unit_generation"])
+        self.assertNotIn("unit_files",
+                         snapshot["incremental_verified_unit_generation"])
+
+        # Actual Staging producer MUST pack bytes, not only an external P9 ID.
+        output_store = GenerationStore(self.root / "main-staged-knowledge")
+        paths = set()
+        dependency_records = {}
+        with _staged_verified_unit_files(
+                self.root, linked, paths, dependency_records, "history.sqlite"):
+            self.assertEqual(len(paths), len(plan["current_object_sha256"]))
+            self.assertTrue(all((self.root / relative).is_file()
+                                for relative in paths))
+            file_digests = {
+                relative: hashlib.sha256((self.root / relative).read_bytes()).hexdigest()
+                for relative in paths
+            }
+            generation = output_store.stage(
+                self.root, snapshot=snapshot,
+                files=file_digests,
+                dependencies={relative: {} for relative in paths},
+            )
+        self.assertFalse((self.root / ".nav-incremental-unit-overlay").exists())
+        _, stored = output_store.validate(generation)
+        self.assertEqual(set(stored["files"]), paths)
+        self.assertIsNone(output_store.state()["active"])
         corrupted_candidate = dict(candidate)
         corrupted_candidate["source_zip_sha256"] = "0" * 64
         with self.assertRaisesRegex(ValueError, "exact subset"):

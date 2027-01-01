@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 import zipfile
 from pathlib import Path
 
@@ -302,6 +303,20 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
         # Replaying an identical source/receipt must be idempotent.
         repeated = stage_from_config(config_path, output)
         self.assertEqual(repeated["generation"], result["generation"])
+        # Active source generations must be rejected before staging writes.
+        with mock.patch.object(GenerationStore, "state",
+                               return_value={"active": "f" * 64}):
+            with self.assertRaisesRegex(ValueError, "isolated store"):
+                stage_from_config(config_path, output)
+        # Multiple logical units must not silently refer to the same source
+        # artifact, even when the file bytes and SHA appear valid.
+        duplicate = {key: dict(value) for key, value in changed.items()}
+        duplicate["codeunit2"]["artifact_path"] = old["codeunit1"]["artifact_path"]
+        duplicate["codeunit2"]["artifact_sha256"] = old["codeunit1"]["artifact_sha256"]
+        (self.root / "new.json").write_text(json.dumps(duplicate))
+        with self.assertRaisesRegex(ValueError, "Duplicate per-unit artifact path"):
+            stage_from_config(config_path, output)
+        (self.root / "new.json").write_text(json.dumps(changed))
         # A changed source byte without changing its receipt is always rejected.
         (self.root / old["codeunit1"]["artifact_path"]).write_text("corrupt")
         with self.assertRaisesRegex(ValueError, "Missing or invalid"):

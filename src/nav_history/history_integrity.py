@@ -117,6 +117,11 @@ def verify_history_database(path: Path, *, expected_commit: str | None = None) -
                  LEFT JOIN object_versions v ON v.source_sha256=o.source_sha256
                 WHERE v.source_sha256 IS NULL"""
         ).fetchone()[0] == 0, "snapshot source versions missing")
+        _ensure(db.execute(
+            """SELECT COUNT(*) FROM snapshot_objects o
+                 JOIN object_versions v ON v.source_sha256=o.source_sha256
+                WHERE o.object_key != v.object_type || v.object_id"""
+        ).fetchone()[0] == 0, "snapshot object identity differs from source")
 
         # Iterate immutable BLOB versions once, not once per snapshot. This
         # protects both deduplication and the entire original-source lineage.
@@ -163,8 +168,6 @@ def verify_history_database(path: Path, *, expected_commit: str | None = None) -
             ).fetchall())
             _ensure(len(items) == expected_count == counts.get(commit, 0),
                     "snapshot object mapping count mismatch")
-            _ensure(all(_source_match(db, key, digest) for key, digest in items.items()),
-                    "snapshot object identity differs from source")
             changed = {key for key in (set(previous) | set(items))
                        if previous.get(key) != items.get(key)}
             journal = db.execute(
@@ -215,9 +218,3 @@ def verify_history_database(path: Path, *, expected_commit: str | None = None) -
         }
 
 
-def _source_match(db: sqlite3.Connection, key: str, digest: str) -> bool:
-    row = db.execute(
-        "SELECT object_type,object_id FROM object_versions WHERE source_sha256=?",
-        (digest,),
-    ).fetchone()
-    return row is not None and key == f"{row[0]}{row[1]}"

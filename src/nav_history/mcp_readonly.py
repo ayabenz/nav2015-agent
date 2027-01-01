@@ -94,45 +94,12 @@ def search_history(query: str = "", object_key: str = "", limit: int = 20,
                  "details": json.loads(row["details_json"])}
                 for row in rows[:limit]
             ]
-            source_hits = []
-            source_more = False
-            tokens = re.findall(r"[A-Za-z0-9_]{3,}", text)[:8]
-            if tokens:
-                expression = " OR ".join('"' + token + '"' for token in tokens)
-                fts_rows = conn.execute(
-                    """SELECT m.object_key,m.source_sha256,v.source_data
-                         FROM history_source_fts f
-                         JOIN history_fts_sources m ON m.rowid=f.rowid
-                         JOIN object_versions v ON v.source_sha256=m.source_sha256
-                        WHERE history_source_fts MATCH ?
-                          AND (? = '' OR m.object_key = ?)
-                        ORDER BY m.rowid LIMIT ? OFFSET ?""",
-                    (expression, object_key, object_key, limit + 1, offset),
-                ).fetchall()
-                source_more = len(fts_rows) > limit
-                for row in fts_rows[:limit]:
-                    key, source_sha, original_bytes = row
-                    body = original_bytes.decode("utf-8", errors="replace")
-                    positions = [body.casefold().find(token.casefold())
-                                 for token in tokens]
-                    positions = [position for position in positions if position >= 0]
-                    center = min(positions) if positions else 0
-                    excerpt = ("..." if center > 0 else "") + body[
-                        max(0, center - 64):center + 176
-                    ] + ("..." if center + 176 < len(body) else "")
-                    commits = conn.execute(
-                        """SELECT commit_sha FROM snapshot_objects
-                            WHERE object_key=? AND source_sha256=?
-                            ORDER BY rowid DESC LIMIT 13""",
-                        (key, source_sha),
-                    ).fetchall()
-                    source_hits.append({
-                        "object_key": key, "source_sha256": source_sha,
-                        "excerpt": excerpt,
-                        "snapshot_commits": [entry[0] for entry in commits[:12]],
-                        "snapshot_commits_truncated": len(commits) > 12,
-                        "evidence_status": "fulltext_candidate_not_semantic_proof",
-                    })
+            from .history_discovery import discover_source_candidates
+            discovery = discover_source_candidates(
+                conn, text, object_key=object_key, limit=limit, offset=offset,
+            )
+            source_hits = discovery["hits"]
+            source_more = discovery["has_more"]
             return {
                 "status": "success", "results": changes, "source_hits": source_hits,
                 "returned": len(changes), "offset": offset,
@@ -140,6 +107,8 @@ def search_history(query: str = "", object_key: str = "", limit: int = 20,
                 "truncated": changes_more or source_more,
                 "change_results_truncated": changes_more,
                 "source_hits_truncated": source_more,
+                "source_discovery": {key: value for key, value in discovery.items()
+                                     if key != "hits"},
                 "search_scope": "indexed_source_change_metadata_and_fts_not_semantic_proof",
                 "runtime_verified": False,
             }

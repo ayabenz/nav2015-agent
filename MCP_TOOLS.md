@@ -2,7 +2,7 @@
 
 **Sumber:** `src/nav_ai/mcp_server.py` pada branch `feature/nav-source-history-20261231`. **Diperbarui:** 1 Januari 2027.
 
-**Cakupan branch ini:** 47 implementasi tools: 30 terlihat oleh AI dan 17 hanya internal. Empat pembaca knowledge index monolitik tetap internal sampai dependensinya tersedia. Koneksi MCP yang sedang berjalan mungkin memakai versi deployment lebih lama; selalu verifikasi `tools/list` yang sesungguhnya.
+**Cakupan branch ini:** 48 implementasi tools: 31 terlihat oleh AI dan 17 hanya internal. Empat pembaca knowledge index monolitik tetap internal sampai dependensinya tersedia. Koneksi MCP yang sedang berjalan mungkin memakai versi deployment lebih lama; selalu verifikasi `tools/list` yang sesungguhnya.
 
 ## Temporal NAV source tools (branch ini — staging)
 
@@ -14,7 +14,7 @@
 | `read_nav_historical_object_source` | `commit_sha: str`, `object_key: str`, `offset?: int`, `max_chars?: int` | Membaca C/AL original dari snapshot spesifik, memverifikasi hash source bytes, mengembalikan offset berikutnya jika dipotong. |
 | `compare_nav_historical_object_versions` | `before_commit: str`, `after_commit: str`, `object_key: str`, `max_symbols?: int` | Membandingkan dua snapshot yang diindeks berdasarkan SHA source, menjelaskan perubahan procedure/field, CFG dan aliran data secara statis. Mengembalikan error jelas bila commit tidak dikenal, object hilang di kedua snapshot, atau hash source tidak valid. Tidak membuktikan runtime/deploy. |
 
-History database dikonfigurasi dari server melalui `NAV_HISTORY_DATABASE`; client MCP tidak boleh menentukan path filesystem. Sumber harus dipublikasikan ke storage privat dan hanya dapat dibaca oleh MCP yang telah terautentikasi. Jika belum dikonfigurasi, tools mengembalikan `NAV_HISTORY_UNAVAILABLE` (bukan berpura-pura source tersedia).
+| `trace_nav_historical_call_impact` | `before_commit: str`, `after_commit: str`, `object_key: str`, `procedure_name: str`, `max_depth?: int`, `max_candidates?: int` | Menelusuri kemungkinan pemanggil procedure hingga dua tingkat pada dua snapshot, hanya bila original-source SHA dan binding receiver/arity valid. Edge bukan bukti eksekusi runtime atau dampak bisnis aktual. |\n\nHistory database dikonfigurasi dari server melalui `NAV_HISTORY_DATABASE`; client MCP tidak boleh menentukan path filesystem. Sumber harus dipublikasikan ke storage privat dan hanya dapat dibaca oleh MCP yang telah terautentikasi. Jika belum dikonfigurasi, tools mengembalikan `NAV_HISTORY_UNAVAILABLE` (bukan berpura-pura source tersedia).
 
 Snapshot pertama merupakan **baseline**, bukan perubahan object yang terjadi pada tanggal commit awal. Snapshot berikutnya dibaca dari ZIP Git commit sesudah baseline. Runtime execution, deployment, dan efek bisnis bersifat **Unknown** kecuali ditopang evidence tambahan.
 

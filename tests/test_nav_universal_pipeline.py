@@ -480,7 +480,7 @@ class UniversalPipelineTests(unittest.TestCase):
                 impact_file, self.path, self.old_graph, self.new_graph,
                 None, None, ["selector"], "certified_static", root,
             )
-        self.assertEqual(unchanged[1], names)
+        self.assertEqual(unchanged[1], sorted(names))
         self.assertEqual(unchanged[2], "conservative_all")
 
     def test_current_generation_candidate_requires_complete_stage_and_evidence(self):

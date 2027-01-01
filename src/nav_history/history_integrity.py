@@ -126,6 +126,7 @@ def verify_history_database(path: Path, *, expected_commit: str | None = None) -
         # Iterate immutable BLOB versions once, not once per snapshot. This
         # protects both deduplication and the entire original-source lineage.
         verified = 0
+        source_code_sha = {}
         cursor = db.execute(
             """SELECT source_sha256,object_type,object_id,code_sha256,
                       metadata_json,procedures_json,operations_json,
@@ -157,6 +158,7 @@ def verify_history_database(path: Path, *, expected_commit: str | None = None) -
                 )
                 _ensure(hashlib.sha256(executable).hexdigest() == code_sha,
                         "canonical executable source SHA mismatch")
+                source_code_sha[digest] = code_sha
                 for label, raw in (
                     ("metadata", metadata), ("procedures", procedures),
                     ("operations", operations), ("procedure map", proc_map),
@@ -183,12 +185,13 @@ def verify_history_database(path: Path, *, expected_commit: str | None = None) -
             changed = {key for key in (set(previous) | set(items))
                        if previous.get(key) != items.get(key)}
             journal = db.execute(
-                """SELECT object_key,kind,old_sha256,new_sha256,details_json
+                """SELECT object_key,kind,old_sha256,new_sha256,
+                          semantic_status,details_json
                      FROM changes WHERE commit_sha=?""",
                 (commit,),
             ).fetchall()
             _ensure(len(journal) == len(changed), "change journal count mismatch")
-            for key, kind, old, new, details in journal:
+            for key, kind, old, new, status, details in journal:
                 _ensure(key in changed, "change journal contains unchanged object")
                 expected_kind = (
                     "baseline" if index == 0 else
@@ -199,6 +202,14 @@ def verify_history_database(path: Path, *, expected_commit: str | None = None) -
                         "change journal kind incorrect")
                 _ensure(old == previous.get(key) and new == items.get(key),
                         "change journal version lineage mismatch")
+                predicted_status = (
+                    "verified_initial_snapshot" if index == 0 else
+                    "metadata_only" if old is not None and new is not None
+                    and source_code_sha.get(old) == source_code_sha.get(new)
+                    else "unverified_structural_change"
+                )
+                _ensure(status == predicted_status,
+                        "change journal semantic status differs from source code")
                 _json(details, "change details")
             changes_count += len(journal)
             previous = items

@@ -39,6 +39,35 @@ def select(batch):
     return "selected", sorted({f"tests/{name}" for scope in scopes for name in GROUPS[scope]})
 
 
+def select_source_impact(impact_path, database_path, previous_graph,
+                         current_graph, coverage_path, expected_coverage_sha,
+                         scopes):
+    """Explicit, source-backed NAV Test selection (manual opt-in).
+
+    Any missing or stale source/graph/coverage input fails closed to the
+    existing explicit test scope. Never silently select fewer tests.
+    """
+    from src.nav_history.incremental_pipeline import verify_impact_manifest
+    from src.nav_history.test_impact import plan_nav_test_impact
+    _, tests = select({"nav_scopes": scopes})
+    impact = json.loads(Path(impact_path).read_text())
+    verify_impact_manifest(
+        impact, Path(database_path),
+        Path(previous_graph) if previous_graph else None,
+        Path(current_graph) if current_graph else None,
+    )
+    if not coverage_path or not expected_coverage_sha:
+        coverage = None
+    else:
+        coverage = json.loads(Path(coverage_path).read_text())
+    result = plan_nav_test_impact(
+        impact, coverage, tests, Path("."), expected_coverage_sha
+    )
+    if not set(result["selected"]).issubset(set(tests)):
+        raise ValueError("Source impact selector selected a test outside explicit scope")
+    return ("selected", result["selected"], result["mode"])
+
+
 def available_test(path):
     """Allow pinned Git objects to stand in for tests not yet materialized by sparse checkout."""
     if Path(path).is_file():
@@ -93,7 +122,23 @@ def select_changed(paths):
 
 if __name__ == "__main__":
     import sys
-    if sys.argv[1:] == ["--changed"]:
+    if sys.argv[1:2] == ["--source-impact"]:
+        import argparse
+        p = argparse.ArgumentParser(description="Explicit source-backed NAV Test selection")
+        p.add_argument("--source-impact", required=True)
+        p.add_argument("--database", required=True)
+        p.add_argument("--previous-graph")
+        p.add_argument("--current-graph")
+        p.add_argument("--coverage")
+        p.add_argument("--coverage-sha256")
+        p.add_argument("--scopes", required=True)
+        a = p.parse_args()
+        mode, files, detail = select_source_impact(
+            a.source_impact, a.database, a.previous_graph, a.current_graph,
+            a.coverage, a.coverage_sha256,
+            [scope.strip() for scope in a.scopes.split(",")],
+        )
+    elif sys.argv[1:] == ["--changed"]:
         mode, files = select_changed(sys.stdin.read().split("\0"))
     elif len(sys.argv) == 3 and sys.argv[1] == "--scopes":
         mode, files = select({"nav_scopes": [scope.strip() for scope in sys.argv[2].split(",")]})
@@ -105,4 +150,6 @@ if __name__ == "__main__":
         if not available_test(file):
             raise FileNotFoundError(file)
     print(f"mode={mode}")
+    if sys.argv[1:2] == ["--source-impact"]:
+        print("source_impact_mode=" + detail)
     print("test_files=" + " ".join(files))

@@ -72,7 +72,14 @@ def verify_staging_config(config_path: Path) -> dict:
     if not artifact_dir.is_dir():
         raise ValueError("Not an evidence artifact directory")
     generation = propose_current_generation(impact, stages, evidence, roles, artifact_dir)
-    if config.get("verify_runtime_sqlite_integrity") is True:
+    # P11 current-generation acceptance must inspect actual runtime SQLite,
+    # not merely SHA metadata. Older synthetic fixtures can invoke the lower
+    # level propose_current_generation separately without acceptance claims.
+    if config.get("verify_runtime_sqlite_integrity") is not True:
+        raise ValueError("P11 requires physical SQLite and original semantic provenance")
+    if not isinstance(config.get("semantic_manifest_path"), str) or not config["semantic_manifest_path"]:
+        raise ValueError("P11 requires source-bound semantic manifest path")
+    if True:
         from src.nav_history.runtime_evidence_gate import verify_runtime_evidence_roles
         physical = verify_runtime_evidence_roles(
             evidence, artifact_dir, impact["after_zip_sha256"],

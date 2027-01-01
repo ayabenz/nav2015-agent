@@ -1,3 +1,20 @@
+## 2027-01-01 — Checkpoint tambahan: produser manual opt-in + safety isolation
+
+**P1 Extended / P2 Global sekarang dihubungkan ke workflow asli pada branch feature** sebagai opsi manual `unit_cache_mode=verified-unit` (nama mode mengacu verifikasi SHA unit, **bukan** semantic acceptance). Default tetap `legacy`, tidak ada jalur production yang diaktifkan. Perbaikan keamanan: eksperimen tidak membaca/menyimpan canonical producer-result cache; menggunakan namespace unit cache terpisah; artifact eksperimen diberi nama berbeda; Extended opt-in tidak dispatch Global; Global opt-in tidak melakukan branch checkpoint mutation ataupun dispatch Hardened. Cache eksperimen disimpan hanya setelah validasi output.
+
+**Bug umum yang dikoreksi:** source identik dan analyzer fingerprint cocok tidak cukup untuk reuse jika old/new dependency graph tidak terverifikasi byte-identik. `incremental_pipeline.py` kini mengharuskan old/current graph SHA sama untuk `reuse_verified`; graph hilang atau berubah menyebabkan `revalidate_all`.  Legacy shard cache tidak boleh mem-bypass unit extraction saat mode eksperimen aktif.
+
+**Bukti GitHub Actions:**
+- [#53096410630](https://github.com/ayabenz/nav2015-agent/actions/runs/53096410630) SUCCESS: parity producer lama vs opt-in pada 6 original-format NAV fixture objects, cold/warm dan perubahan satu object, 2 parity tests.
+- [#53096559967](https://github.com/ayabenz/nav2015-agent/actions/runs/53096559967) SUCCESS: parity Global `EventPublisher`/`EventSubscriber` lintas object serta workflow defaults, 46 focused tests.
+- [#53096791037](https://github.com/ayabenz/nav2015-agent/actions/runs/53096791037) SUCCESS: canonical artifact/cache isolation dan larangan downstream dispatch pada eksperimen, 46 tests.
+- [#53096912901](https://github.com/ayabenz/nav2015-agent/actions/runs/53096912901) SUCCESS: parsing YAML asli kedua workflow, cross-object parity Extended + Global, source-impact/Private S3, 46 tests (18+18+2+3+3+2).
+- [#53096699894](https://github.com/ayabenz/nav2015-agent/actions/runs/53096699894) SUCCESS: original NAV 4.696 object source history + manifest check, 68 tests (28+18+18+4), 4 MCP stdio tools, SHA readback, `storage_reused=true`, retensi 0 byte, tidak ada SQLite baru karena ZIP tetap identik.
+
+**Batas yang masih OPEN:** output old-vs-unit parity baru teruji fixture kecil dan cross-object event, belum seluruh 4.696 object dengan original production depgraph. Manual staging E2E producer Extended→Global→Stage Knowledge bukan bukti selesai; P3/P4/P5 shared gate belum dihubungkan langsung ke producer canonical. Source ZIP baru belum tersedia untuk memvalidasi real perubahan source. Tidak ada independent real-source question/answer benchmark. **P0–P6 keseluruhan tetap PARTIAL / NOT ACCEPTED.** `datascrip`/Railway production/OAuth/current MCP tidak disentuh, full Hardened rebuild dan Gemini/Vertex API tidak dijalankan.
+
+---
+
 ## Verifikasi akhir terhadap original source — 1 Januari 2027
 
 [Workflow #53095827993](https://github.com/ayabenz/nav2015-agent/actions/runs/53095827993)

@@ -103,7 +103,8 @@ class HistoryDiscoveryIndependentTests(unittest.TestCase):
         for row in rows:
             self.assertEqual(len(row["source_sha256"]), 64)
             self.assertEqual(row["evidence_status"],
-                             "sha256_verified_lexical_candidate_not_semantic_proof")
+                             "fulltext_candidate_not_semantic_proof")
+            self.assertTrue(row["source_sha256_verified"])
 
     def test_pagination_is_explicit_and_deterministic(self):
         first = self._hits("PROCEDURE", limit=1)

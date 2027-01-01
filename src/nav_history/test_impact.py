@@ -86,10 +86,13 @@ def plan_nav_test_impact(impact: dict, coverage: dict | None,
         # Independently reproduce a *negative* source dependency proof from
         # the original test bytes. A signed but fabricated empty dependency
         # list or unobserved dynamic branch cannot authorize skipping.
-        from src.nav_history.test_coverage_producer import is_source_independent_by_closed_ast
-        hooks = ((source_root / "conftest.py").exists()
-                 or (source_root / "tests/conftest.py").exists())
-        pure = (not hooks and proof.get("static_source_independence_proved") is True
+        from src.nav_history.test_coverage_producer import (
+            is_source_independent_by_closed_ast, has_untrusted_pytest_hooks,
+            isolated_pytest_runner_attested,
+        )
+        hooks = has_untrusted_pytest_hooks(source_root)
+        pure = (not hooks and isolated_pytest_runner_attested()
+                and proof.get("static_source_independence_proved") is True
                 and proof.get("dynamic_dependencies_resolved") is True
                 and not targets and is_source_independent_by_closed_ast(bytes_))
         if pure and not (targets & affected) and proof.get("mandatory") is not True:

@@ -111,6 +111,25 @@ jobs:
                 "source_changes", len(plan["source_changes"]),
                 "full_invalidation", plan["requires_full_analysis"])
           PY
+      - name: P12 local-only synthetic ZIP revision derived from original source
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json
+          from pathlib import Path
+          m=json.loads(Path("data/depgraph/datascrip/depgraph_manifest.json").read_text())
+          for role,file in (("source_zip_sha256","data/input/datascrip/datascrip.zip"),
+                            ("graph_sha256","data/depgraph/datascrip/depgraph.db")):
+              actual=hashlib.sha256(Path(file).read_bytes()).hexdigest()
+              if m.get(role)!=actual:
+                  raise SystemExit("P12 original source/graph mismatch "+role)
+          PY
+          python scripts/workflows/verify_nav_original_zip_delta.py \
+            --source data/input/datascrip/datascrip.zip \
+            --history output/nav_source_history.sqlite \
+            --graph data/depgraph/datascrip/depgraph.db \
+            --report "$RUNNER_TEMP/p12-synthetic-delta-only.json"
+
       - name: Verify private generation schema and original source integrity
         run: |
           python - <<'PY'

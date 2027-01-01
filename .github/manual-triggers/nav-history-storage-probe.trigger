@@ -15,3 +15,8 @@ request: P1 opt-in Extended per-object extraction cache + P0-P6 source impact re
 scope: tests/test_nav_extended_unit_cache.py; tests/test_nav_universal_pipeline.py; tests/test_nav_history_private_store.py
 paid_ai: no
 sequence: universal-incremental-extended-20270101-01
+
+request: P2 Global Analysis opt-in per-object cache regression, P1 Extended and P0 impact
+scope: tests/test_nav_global_unit_cache.py; tests/test_nav_extended_unit_cache.py; tests/test_nav_universal_pipeline.py
+paid_ai: disabled, no Hardened rebuild
+sequence: universal-incremental-global-20270101-01

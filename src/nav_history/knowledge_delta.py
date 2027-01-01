@@ -118,8 +118,8 @@ def stage_verified_unit_generation(
     for unit, record in sorted(result["receipts"].items()):
         relative = record["artifact_path"]
         content_sha = record["artifact_sha256"]
-        if relative in source_files and source_files[relative] != content_sha:
-            raise ValueError("Conflicting artifact paths in NAV unit generation")
+        if relative in source_files:
+            raise ValueError("Duplicate per-unit artifact path in NAV generation")
         source_files[relative] = content_sha
     if not source_files:
         raise ValueError("No complete source-backed units to stage")
@@ -137,6 +137,8 @@ def stage_verified_unit_generation(
         "activation_authorized": False,
         "semantic_answer_accuracy_verified": False,
     }
+    if generation_store.state()["active"] is not None:
+        raise ValueError("NAV unit producer requires isolated store without active pointer")
     generation = generation_store.stage(
         artifact_directory, snapshot=snapshot,
         files=source_files,

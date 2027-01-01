@@ -15,6 +15,7 @@ from nav_ai.analysis.control_flow import analyze_control_flow
 from nav_ai.analysis.assignment_flow import analyze_assignment_flow
 from nav_ai.analysis.interprocedural import _calls
 from .procedure_diff import HEADER, TRIGGER
+from .logic_deltas import compare_object_symbol_logic
 
 def source_sections(source: str) -> dict[str, str]:
     headers = sorted(
@@ -83,6 +84,9 @@ def compare_versions(old_source: str, new_source: str,
             "flow_changed": (
                 previous["flow_evidence_sha256"] != current["flow_evidence_sha256"]
                 if previous and current else None
+            ),
+            "statement_deltas": compare_object_symbol_logic(
+                old_source, new_source, key, old_blocks, new_blocks,
             ),
             "evidence_class": "static_source_structure",
             "impact": "possible_not_runtime_verified",

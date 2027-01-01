@@ -1,6 +1,6 @@
 # NAV2015 MCP — Complete Tool Reference (`MCP_TOOLS.md`)
 
-**Sumber:** `src/nav_ai/mcp_server.py` pada branch `feature/nav-source-history-20261231`. **Diperbarui:** 31 Desember 2026.
+**Sumber:** `src/nav_ai/mcp_server.py` pada branch `feature/nav-source-history-20261231`. **Diperbarui:** 1 Januari 2027.
 
 **Cakupan branch ini:** 46 implementasi tools: 29 terlihat oleh AI dan 17 hanya internal. Empat pembaca knowledge index monolitik tetap internal sampai dependensinya tersedia. Koneksi MCP yang sedang berjalan mungkin memakai versi deployment lebih lama; selalu verifikasi `tools/list` yang sesungguhnya.
 
@@ -12,6 +12,7 @@
 | `search_nav_source_history` | `query?: str`, `object_key?: str`, `limit?: int`, `offset?: int` | Mencari metadata perubahan dan delta procedure/field secara tekstual. Bukan semantic retrieval penuh dan bukan bukti efek bisnis. |
 | `get_nav_source_change_report` | `commit_sha?: str`, `limit?: int` | Laporan perubahan per snapshot Git; tanggal source NAV dan tanggal commit terpisah, tidak mengklaim perubahan telah di-deploy. |
 | `read_nav_historical_object_source` | `commit_sha: str`, `object_key: str`, `offset?: int`, `max_chars?: int` | Membaca C/AL original dari snapshot spesifik, memverifikasi hash source bytes, mengembalikan offset berikutnya jika dipotong. |
+| `compare_nav_historical_object_versions` | `before_commit: str`, `after_commit: str`, `object_key: str`, `max_symbols?: int` | Membandingkan dua snapshot yang diindeks berdasarkan SHA source, menjelaskan perubahan procedure/field, CFG dan aliran data secara statis. Mengembalikan error jelas bila commit tidak dikenal, object hilang di kedua snapshot, atau hash source tidak valid. Tidak membuktikan runtime/deploy. |
 
 History database dikonfigurasi dari server melalui `NAV_HISTORY_DATABASE`; client MCP tidak boleh menentukan path filesystem. Sumber harus dipublikasikan ke storage privat dan hanya dapat dibaca oleh MCP yang telah terautentikasi. Jika belum dikonfigurasi, tools mengembalikan `NAV_HISTORY_UNAVAILABLE` (bukan berpura-pura source tersedia).
 

@@ -49,6 +49,7 @@ async def verify(database: Path):
             required = {
                 "get_nav_source_history_status", "search_nav_source_history",
                 "read_nav_historical_object_source", "get_nav_source_change_report",
+                "compare_nav_historical_object_versions",
             }
             assert required.issubset(names), "Missing historical MCP tools"
             state = unwrap(await session.call_tool("get_nav_source_history_status", {}))
@@ -67,6 +68,18 @@ async def verify(database: Path):
             assert original["status"] == "success"
             assert original["result"]["source_sha256"] == source[1]
             assert original["result"]["evidence_status"] == "verified_source_bytes"
+            # A single verified baseline is enough to validate real source
+            # comparability; it does NOT establish a second historical version.
+            compared = unwrap(await session.call_tool(
+                "compare_nav_historical_object_versions", {
+                    "before_commit": latest[0], "after_commit": latest[0],
+                    "object_key": source[0],
+                }))
+            assert compared["status"] == "success"
+            assert compared["change_kind"] == "unchanged"
+            assert compared["before"]["source_sha256"] == source[1]
+            assert compared["after"]["source_sha256"] == source[1]
+            assert compared["runtime_verified"] is False
     print("NAV_HISTORY_REAL_MCP_STDIO_E2E_VERIFIED", len(required), "tools")
 
 def main():

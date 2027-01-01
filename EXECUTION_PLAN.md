@@ -1,3 +1,15 @@
+## 2027-01-01 — P9–P11 integrasi lanjutan, indeks simbol produser sudah incremental
+
+Branch `feature/nav-source-history-20261231`: P9 `build_knowledge_generation.py::refresh_search` sekarang memakai `update_index_incremental` pada salinan SQLite staging bila checksum indeks lama, source dan versi analyzer sesuai. Full build seeding source receipts dilakukan dalam **satu parsing pass** via `search.build_index(...,seed_source_state=True)`. Object berubah/add/remove diproses selektif; original rows dibanding full build independen. P10 manual source-impact workflow tersedia dengan verified original history+paired graph, tetap konservatif bila coverage dinamis tidak terbukti. P11 candidate attestation masuk ke immutable staged snapshot dan builder memastikan **setiap required evidence SHA ikut dimaterialisasikan di generation**, gagal sebelum memanggil local MCP jika semantic/native evidence hilang.
+
+Focused CI: [#53105747569](https://github.com/ayabenz/nav2015-agent/actions/runs/53105747569) SUCCESS 30 tests; [#53106050565](https://github.com/ayabenz/nav2015-agent/actions/runs/53106050565) SUCCESS **31 tests** (3 P9 real source symbol producer, 22 P10/impact, 2 P11 builder, 4 dual-ZIP current generation). P9 initial index parser 1x/object, subsequent single-object source revision parser 1x, exact rows match independently full-rebuilt SQLite. [#53105154284](https://github.com/ayabenz/nav2015-agent/actions/runs/53105154284) 56 regression success including S3 private read-only; no paid model.
+
+Detailed report: `reports/datascrip/history/NAV_INCREMENTAL_P9_P11_20270101.md`.
+
+**Acceptance STILL PARTIAL / NOT ACCEPTED:** P9 Native/semantic/graph producer delta from real uploaded ZIP not yet fully validated; P10 independent complete test-source coverage producer unavailable; P11 full authenticated staged current MCP (every evidence artifact) and untouched semantic QA on new ZIP not proven. Legacy default preserved, no full Hardened/production/datascrip change or Gemini/Vertex AI.
+
+---
+
 ## 2027-01-01 — P7–P12 original-source incremental verification final (PARTIAL / NOT ACCEPTED)
 
 Full original NAV 4.696-object source parity SUCCESS [#53099394161](https://github.com/ayabenz/nav2015-agent/actions/runs/53099394161): exact canonical JSON Extended/Global legacy == per-object cold == per-object warm. Extended 34.654/228.147/7.308 seconds and Global 32.678/314.602/10.587 seconds respectively. Source SHA d448bdcb... and graph SHA ec213357... attested; experiment cold path 6.6–9.6× slower, so KEEP legacy DEFAULT. This is evidence equality with legacy, not independent semantic answer correctness.

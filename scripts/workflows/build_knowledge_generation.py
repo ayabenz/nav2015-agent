@@ -6,7 +6,7 @@ import os
 from pathlib import Path
 import time
 
-from knowledge_generation import GenerationStore, stage_repository, atomic_json
+from knowledge_generation import GenerationStore, stage_repository, atomic_json, verify_incremental_unit_link
 from knowledge_lifecycle import digest, identity
 from knowledge_reconciliation import reconcile
 
@@ -101,6 +101,8 @@ def main():
     p.add_argument('--reconcile',action='store_true')
     p.add_argument('--incremental-gate-config',type=Path,
                    help='Opt-in complete source/graph/stage evidence receipt; staging only')
+    p.add_argument('--incremental-unit-receipt',type=Path,
+                   help='Opt-in verified P9 unit generation, must match P11 current candidate')
     a=p.parse_args();start=time.monotonic()
     receipt={'status':'failed','runtime_verified':False}
     candidate=None
@@ -116,11 +118,28 @@ def main():
                 "activation_authorized": False,
                 "source_snapshot": candidate["source_snapshot"],
             }
+        unit_link=None
+        if a.incremental_unit_receipt is not None:
+            if candidate is None:
+                raise ValueError('P9 unit generation cannot stage without P11 current evidence')
+            unit_receipt=json.loads(a.incremental_unit_receipt.read_text())
+            # The P9 producer chooses an isolated and verifiable staging store.
+            # The store path is constrained to the original receipt directory
+            # and verified generation files are never treated as authentication.
+            from pathlib import Path as _Path
+            root=a.incremental_unit_receipt.resolve().parent
+            expected_folder=_Path(unit_receipt.get('staged_directory','')).resolve()
+            if not expected_folder.is_relative_to(root):
+                raise ValueError('P9 unit generation escapes staged artifact root')
+            unit_store=GenerationStore(expected_folder.parents[2])
+            unit_link=verify_incremental_unit_link(candidate,unit_receipt,unit_store)
+            receipt['incremental_unit_link']=unit_link
         if a.reconcile:receipt['reconciliation']=reconcile(a.repository)
         receipt['search_index']=refresh_search(a.repository)
         store=GenerationStore(a.store)
         generation=stage_repository(store,a.repository,
-                                    incremental_attestation=candidate)
+                                    incremental_attestation=candidate,
+                                    verified_unit_link=unit_link)
         folder,manifest=store.validate(generation)
         if candidate is not None:
             provenance = manifest["snapshot"].get("incremental_current_evidence_candidate")

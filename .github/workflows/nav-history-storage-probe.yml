@@ -32,9 +32,20 @@ jobs:
         run: |
           if grep -qx 'scope=p11_store_isolation' .github/manual-triggers/nav-history-storage-probe.trigger; then
             echo 'mode=p11_store_isolation' >> "$GITHUB_OUTPUT"
+          elif grep -qx 'scope=nav_test_legacy_rollback' .github/manual-triggers/nav-history-storage-probe.trigger; then
+            echo 'mode=nav_test_legacy_rollback' >> "$GITHUB_OUTPUT"
           else
             echo 'mode=normal' >> "$GITHUB_OUTPUT"
           fi
+      - name: Verify restored legacy NAV Test and selector contracts
+        if: steps.scope.outputs.mode == 'nav_test_legacy_rollback'
+        run: |
+          set -euo pipefail
+          test "$(git hash-object .github/workflows/python-tests.yml)" = 7d816054bcf602af4b5b4b339598d7ba4cb76649
+          test "$(git hash-object scripts/select_nav_test_batch.py)" = 66e2a54e395e64d18664bd9ff1da38d70a7056a8
+          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10'
+          python -m pytest -q tests/test_nav_test_batch_selector.py tests/test_nav_universal_pipeline.py
+          python -m unittest discover -s tests -p test_nav_incremental_workflow_contract.py -k test_nav_test_legacy_scope_contract_restored -v
       - name: Verify only P11 staging store isolation
         if: steps.scope.outputs.mode == 'p11_store_isolation'
         run: |

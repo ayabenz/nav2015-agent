@@ -330,6 +330,51 @@ CODE
                 "d"*40,
             )
 
+    def test_unreferenced_immutable_generation_is_reused_without_overwriting(self):
+        from src.nav_history.private_store import verify_source_database
+        manifest = verify_source_database(self.db, self.sha)
+        prefix = "history"
+        key = f"{prefix}/generations/{self.sha}/{manifest['database_sha256']}.sqlite"
+        fake = FakeS3(self.zip_sha256)
+        original = self.db.read_bytes()
+        fake.objects[("private", key)] = original
+        with mock.patch("src.nav_history.private_store.client_and_bucket",
+                        return_value=(fake, "private")):
+            with mock.patch.object(fake, "put_object", wraps=fake.put_object) as writes:
+                published = publish(self.db, self.sha)
+        self.assertTrue(published["storage_reused"])
+        self.assertEqual(fake.objects[("private", key)], original)
+        self.assertFalse([
+            call for call in writes.call_args_list
+            if call.kwargs.get("Key", "").endswith(".sqlite")
+        ])
+
+    def test_corrupt_unreferenced_immutable_generation_is_never_overwritten(self):
+        from src.nav_history.private_store import verify_source_database
+        manifest = verify_source_database(self.db, self.sha)
+        key = f"history/generations/{self.sha}/{manifest['database_sha256']}.sqlite"
+        fake = FakeS3(self.zip_sha256)
+        fake.objects[("private", key)] = b"preexisting-corrupt-immutable-object"
+        with mock.patch("src.nav_history.private_store.client_and_bucket",
+                        return_value=(fake, "private")):
+            with self.assertRaisesRegex(ValueError, "byte size|SHA-256"):
+                publish(self.db, self.sha)
+        self.assertEqual(fake.objects[("private", key)],
+                         b"preexisting-corrupt-immutable-object")
+        self.assertNotIn(("private", "history/active.json"), fake.objects)
+        self.assertNotIn(("private", "history/checkpoint.json"), fake.objects)
+
+    def test_source_activation_cannot_be_bypassed_with_disabled_legacy_flag(self):
+        fake = FakeS3()
+        with mock.patch("src.nav_history.private_store.client_and_bucket",
+                        return_value=(fake, "private")):
+            with mock.patch.dict(__import__("os").environ,
+                                 {"NAV_HISTORY_REQUIRE_CURRENT_SOURCE": "0"}):
+                published = publish(self.db, self.sha)
+        self.assertEqual(published["activation_status"], "pending_full_evidence")
+        self.assertIn(("private", "history/checkpoint.json"), fake.objects)
+        self.assertNotIn(("private", "history/active.json"), fake.objects)
+
     def test_corrupt_restore_preserves_existing_database(self):
         fake = FakeS3(self.zip_sha256)
         destination = Path(self.temp.name) / "restored.sqlite"

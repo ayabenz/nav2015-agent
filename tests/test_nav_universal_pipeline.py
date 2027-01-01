@@ -184,6 +184,16 @@ class UniversalPipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "ancestor"):
             self.plan(before=self.b, after=self.a)
 
+    def test_modified_original_source_bytes_are_rejected(self):
+        with sqlite3.connect(self.path) as db:
+            db.execute(
+                "UPDATE object_versions SET source_data=? WHERE source_sha256=("
+                "SELECT source_sha256 FROM snapshot_objects LIMIT 1)",
+                (b"tampered evidence",),
+            )
+        with self.assertRaisesRegex(ValueError, "Original NAV source digest mismatch"):
+            self.plan()
+
     def test_corrupted_source_mapping_rejected(self):
         with sqlite3.connect(self.path) as db:
             db.execute("DELETE FROM snapshot_objects WHERE commit_sha=?", (self.b,))

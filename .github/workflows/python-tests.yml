@@ -25,18 +25,6 @@ on:
         description: Comma-separated test scopes (empty uses latest batch)
         type: string
         default: ''
-      nav_impact_config:
-        description: Optional checked-in source/history/paired-graph and independently attested test-coverage config
-        type: string
-        default: ''
-      nav_static_isolated:
-        description: Experimental; disable pytest autoloaded plugins to safely certify closed-AST source-independent tests
-        type: boolean
-        default: false
-      nav_runtime_coverage:
-        description: Manual opt-in original source runtime access observations; NEVER authorizes test skips
-        type: boolean
-        default: false
   pull_request:
     branches: [datascrip]
     paths:
@@ -77,9 +65,6 @@ jobs:
   pytest:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
-    env:
-      NAV_TEST_COVERAGE_ISOLATED_RUNNER: ${{ github.event_name == 'workflow_dispatch' && inputs.nav_static_isolated == true && '1' || '' }}
-      PYTEST_DISABLE_PLUGIN_AUTOLOAD: ${{ github.event_name == 'workflow_dispatch' && inputs.nav_static_isolated == true && '1' || '' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -116,18 +101,6 @@ jobs:
       - name: Setup shared NAV AI runtime
         id: nav_runtime
         uses: ./.github/actions/setup-nav-ai-runtime
-      - name: Configure read-only NAV source access evidence (manual only)
-        if: github.event_name == 'workflow_dispatch' && inputs.nav_runtime_coverage == true
-        shell: bash
-        run: |
-          set -euo pipefail
-          source='data/input/datascrip/datascrip.zip'
-          test -f "$source" || { echo "Original NAV source unavailable for tracing" >&2; exit 1; }
-          echo "NAV_TEST_ORIGINAL_SOURCE_SHA256=$(sha256sum "$source" | cut -d ' ' -f1)" >> "$GITHUB_ENV"
-          echo 'NAV_TEST_RUNTIME_SOURCE_FILES=["data/input/datascrip/datascrip.zip"]' >> "$GITHUB_ENV"
-          echo "NAV_TEST_RUNTIME_COVERAGE_DIR=$RUNNER_TEMP/nav-test-source-observations" >> "$GITHUB_ENV"
-          echo 'PYTEST_ADDOPTS=-p nav_history.pytest_nav_source_coverage' >> "$GITHUB_ENV"
-          echo 'PYTHONPATH=src:.' >> "$GITHUB_ENV"
       - name: Select test scope
         id: scope
         env:
@@ -135,8 +108,6 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           FULL_REQUESTED: ${{ inputs.full_suite || false }}
           MANUAL_SCOPES: ${{ inputs.nav_scopes || '' }}
-          NAV_IMPACT_CONFIG: ${{ inputs.nav_impact_config || '' }}
-          NAV_TEST_COVERAGE_ATTESTATION_KEY: ${{ secrets.NAV_TEST_COVERAGE_ATTESTATION_KEY || '' }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         shell: bash
         run: |
@@ -155,10 +126,7 @@ jobs:
             exit 0
           fi
           if [[ "$EVENT_NAME" == workflow_dispatch ]]; then
-            if [[ -n "$NAV_IMPACT_CONFIG" ]]; then
-              [[ "$FULL_REQUESTED" != true ]] || { echo "Source impact cannot bypass explicit full suite" >&2; exit 1; }
-              python scripts/select_nav_test_batch.py --source-impact-config "$NAV_IMPACT_CONFIG" >> "$GITHUB_OUTPUT"
-            elif [[ -n "$MANUAL_SCOPES" ]]; then
+            if [[ -n "$MANUAL_SCOPES" ]]; then
               python scripts/select_nav_test_batch.py --scopes "$MANUAL_SCOPES" >> "$GITHUB_OUTPUT"
             else
               python scripts/select_nav_test_batch.py --scopes stage15 >> "$GITHUB_OUTPUT"
@@ -302,14 +270,6 @@ jobs:
       - name: Run full test suite
         if: steps.scope.outputs.mode == 'full'
         run: .venv/bin/python -m pytest -vv --durations=30 -o console_output_style=count
-      - name: Publish source access observations (not a coverage-completeness certificate)
-        if: always() && github.event_name == 'workflow_dispatch' && inputs.nav_runtime_coverage == true
-        uses: actions/upload-artifact@v4
-        with:
-          name: nav-p10-observed-source-access-${{ github.run_id }}
-          path: ${{ runner.temp }}/nav-test-source-observations/*.json
-          if-no-files-found: warn
-          retention-days: 14
       - name: Record NAV Test performance evidence
         if: always()
         shell: bash

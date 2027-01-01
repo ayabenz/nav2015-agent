@@ -1,3 +1,15 @@
+## 2027-01-01 — Source History P1–P6 staging deployment blocked by Railway free-plan pause
+
+- Source-backed MCP history: four existing temporal tools retained plus new `compare_nav_historical_object_versions` exposing original-source SHA-attested procedure/field differences and static control/data-flow summaries.
+- New focused tests [#53162443738](https://github.com/ayabenz/nav2015-agent/actions/runs/53162443738): **6 PASS**, including true MCP stdio against two synthetic snapshots. Existing MCP stdio compatibility [#53162719189](https://github.com/ayabenz/nav2015-agent/actions/runs/53162719189): **1 PASS**. Cross-domain independent Table field addition and comment-only regressions [#53163350284](https://github.com/ayabenz/nav2015-agent/actions/runs/53163350284): **2 PASS**. No regression test files outside explicit scope rerun.
+- New source-free runtime overlay built from pinned old public image (no recomputation of multilingual model); published GHCR public at `ghcr.io/ayabenz/nav2015-agent-mcp-public@sha256:c3b2d28b7337e32531eecbcf1e6a951d7bd2a8fece348d67058088a7e1175d8c`. [Workflow #53163015618](https://github.com/ayabenz/nav2015-agent/actions/runs/53163015618) **SUCCESS**; confirmed no original ZIP, SQLite or private evidence packaged. Canonical/public GHCR package remains separate from private evidence.
+- Railway staging service configuration was updated **only in staging** to the new image digest and `NAV_HISTORY_S3_PREFIX=history/staging`. Current private bucket history active has one official snapshot / 4,696 objects / 195,256,320-byte SQLite and shares the active source SHA `d448bdcbd167f8fbd906f1e4823d2ed7cf6ee42757f75b18be7f186f82005e86`.
+- **P5 BLOCKED (platform):** Railway explicitly refused `redeploy` with `Deploys on free and trial plans are paused temporarily. Please try again later`. Staged source/config were applied but live deployment stayed `dc2fbe84-84e3-4c48-bdc6-d9e20414faa6`, old image digest `b008f163...`, SUCCESS/online. Do not claim new history tool is deployed or remote verified. Do not retry until Railway lifts deploy pause; do not trigger production deploy.
+- P1–P4 **implemented and focused CI verified**; P5 **PARTIAL / NOT ACCEPTED** (live staging blocked), P6 **PARTIAL / NOT ACCEPTED** (independent real Datascrip historical QA pending second actual ZIP). Synthetic test snapshots remain isolated and never installed into official private bucket.
+- NAV Test, Extended Validation and Global Analysis remain legacy; no automatic source-history pipeline, protected `datascrip` branch changes, paid Vertex/Gemini API, Hardened rebuild or production activation.
+
+---
+
 ## 2027-01-01 — P1–P4 history integration verified, P5 remote P6 unseen remain partial
 
 - [Focused source-history CI #53162443738](https://github.com/ayabenz/nav2015-agent/actions/runs/53162443738) SUCCESS: 6 focused tests incl. authenticated-local MCP stdio roundtrip and verified two-snapshot original source comparison.

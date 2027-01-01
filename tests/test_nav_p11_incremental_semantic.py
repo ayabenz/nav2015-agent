@@ -62,7 +62,7 @@ def vectors(path):
     return rows, metadata
 
 
-@pytest.mark.parametrize("scenario", ("changed", "added", "removed", "unchanged"))
+@pytest.mark.parametrize("scenario", ("changed", "added", "removed", "unchanged", "comment"))
 def test_incremental_source_semantics_equal_independent_full_generation(tmp_path, scenario):
     first = [
         nav_object(60001, "Posting", 11),
@@ -75,6 +75,10 @@ def test_incremental_source_semantics_equal_independent_full_generation(tmp_path
                   nav_object(60004, "Approval", 21)],
         "removed": [first[0], first[2]],
         "unchanged": first,
+        "comment": [first[0],
+                    first[1].replace('Rec.VALIDATE("Quantity",13);',
+                                     'Rec.VALIDATE("Quantity",13); // source comment'),
+                    first[2]],
     }[scenario]
     old_body = prepare(tmp_path / "prior", first)
     new_body = prepare(tmp_path / "current", updated)
@@ -101,7 +105,7 @@ def test_incremental_source_semantics_equal_independent_full_generation(tmp_path
     assert receipt["reencoded_units"] == len(encoder.inputs)
     assert len(encoder.inputs) <= len(independent_encoder.inputs)
     assert receipt["reused_units"] > 0
-    if scenario == "unchanged":
+    if scenario in ("unchanged", "comment"):
         assert receipt["reencoded_units"] == 0
         assert len(encoder.inputs) == 0
     else:

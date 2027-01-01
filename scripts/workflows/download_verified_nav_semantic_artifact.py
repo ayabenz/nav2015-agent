@@ -22,8 +22,15 @@ ARTIFACT_PREFIX = "aq-datascrip-full-semantic-"
 
 
 def _run(command: list[str], *, timeout: int = 45) -> bytes:
-    return subprocess.check_output(command, timeout=timeout,
-                                   stderr=subprocess.DEVNULL)
+    result = subprocess.run(command, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, timeout=timeout,
+                            check=False)
+    if result.returncode:
+        # Never print GH_TOKEN or private artifact bytes. gh api stderr
+        # contains the HTTP status and public endpoint, not auth credentials.
+        detail = result.stderr.decode("utf-8", "replace")[:600]
+        raise ValueError("Read-only GitHub artifacts API failed: " + detail)
+    return result.stdout
 
 
 def restore(source: pathlib.Path, output: pathlib.Path,

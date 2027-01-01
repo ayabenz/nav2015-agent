@@ -162,3 +162,7 @@ sequence: p11-semantic-correct-cal-fixture-20270101-02
 request: P11 source-to-semantic complete pipeline with fixture exact documented C/AL parser indentation, full rebuild vector parity and verified source-backed semantic manifest
 scope: test_nav_p11_semantic_producer.py and existing selected P11 checks only
 sequence: p11-canonical-cal-indentation-20270101-03
+
+request: P11 exact semantic input equivalence under comment-only original NAV SHA changes, avoid unnecessary encoder calls; independent full semantic rebuild parity across add/remove/modified cases
+scope: test_nav_p11_incremental_semantic.py test_nav_p11_semantic_producer.py and focused existing regressions
+sequence: p11-comment-embedding-reuse-20270101-04

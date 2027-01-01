@@ -59,6 +59,13 @@ class IncrementalProducerWorkflowTests(unittest.TestCase):
         )
         self.assertIn("PYTEST_DISABLE_PLUGIN_AUTOLOAD:", text)
         self.assertIn("NAV_TEST_COVERAGE_ISOLATED_RUNNER:", text)
+        self.assertEqual(
+            parsed["on"]["workflow_dispatch"]["inputs"]["nav_runtime_coverage"]["default"],
+            "false",
+        )
+        self.assertIn("nav_history.pytest_nav_source_coverage", text)
+        self.assertIn("nav-test-source-observations", text)
+        self.assertIn("NEVER authorizes test skips", text)
         self.assertIn("NAV_TEST_COVERAGE_ATTESTATION_KEY:", text)
         self.assertIn("secrets.NAV_TEST_COVERAGE_ATTESTATION_KEY", text)
         self.assertIn("select_nav_test_batch.py --source-impact-config", text)

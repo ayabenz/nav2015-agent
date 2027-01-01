@@ -198,3 +198,8 @@ sequence: p11-native-catalog-test-order-20270101
 request: P11 re-root native candidate catalog paths exactly once inside immutable generation, preserve source SHA and unique candidate file identity
 scope: test_nav_p11_native_candidate_inventory.py and test_nav_p12_incremental_e2e.py
 sequence: p11-native-path-normalization-20270101
+
+request: P10 real pytest subprocess source-access runtime observation with manual opt-in workflow only, no test skips from runtime observation; P11 native complete candidate inventory and 24-file staged generation
+scope: test_nav_p10_pytest_source_observer.py, test_nav_p10_runtime_source_coverage.py, test_nav_incremental_workflow_contract.py, test_nav_p11_native_candidate_inventory.py, test_nav_p12_incremental_e2e.py
+paid_ai: no; full Hardened: no
+sequence: p10-observed-coverage-manual-workflow-20270101

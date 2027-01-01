@@ -1,2 +1,2 @@
-P11 original NAV baseline source from private staging, SHA-bound semantic index, one synthetic source comment change; only re-embed changed unit with pinned open model; no user source modification, no Railway active pointer changes.
-sequence: 2027-01-01-p11-original-semantic-run-01
+P11 read-only private staging baseline with pinned local multilingual encoder; comment-only delta must reuse all units; no repeated regression suite, no source publication or active pointer change.
+sequence: 2027-01-01-p11-original-semantic-run-02

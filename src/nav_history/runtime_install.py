@@ -65,17 +65,16 @@ def install_history(client, bucket: str, private_root: Path,
                 writer.write(chunk)
         if count != size or sha.hexdigest() != expected:
             raise ValueError("History SQLite checksum/size mismatch")
-        with sqlite3.connect(f"file:{temp.resolve()}?mode=ro", uri=True) as db:
-            if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
-                raise ValueError("History SQLite integrity failed")
-            latest = db.execute(
-                "SELECT commit_sha FROM snapshots ORDER BY rowid DESC LIMIT 1"
-            ).fetchone()
-            if latest is None or latest[0] != manifest.get("source_commit"):
-                raise ValueError("History snapshot manifest mismatch")
+        # SQLite page checks do not prove original NAV BLOB hashes, source
+        # membership, historical ancestry or FTS. Fail before activating.
+        from .history_integrity import verify_history_database
+        logical = verify_history_database(temp, expected_commit=manifest.get("source_commit"))
+        if logical["source_zip_sha256"] != current_source_sha256:
+            raise ValueError("History SQLite ZIP SHA differs from active NAV evidence")
+        latest_commit = logical["source_commit"]
         os.replace(temp, dest)
         os.environ["NAV_HISTORY_DATABASE"] = str(dest)
-        return {"status": "verified", "source_commit": latest[0],
+        return {"status": "verified", "source_commit": latest_commit,
                 "source_sha256": manifest["source_zip_sha256"], "active": True}
     finally:
         if temp:

@@ -166,3 +166,8 @@ sequence: p11-canonical-cal-indentation-20270101-03
 request: P11 exact semantic input equivalence under comment-only original NAV SHA changes, avoid unnecessary encoder calls; independent full semantic rebuild parity across add/remove/modified cases
 scope: test_nav_p11_incremental_semantic.py test_nav_p11_semantic_producer.py and focused existing regressions
 sequence: p11-comment-embedding-reuse-20270101-04
+
+request: P11 strict mandatory physical source-backed native/semantic/graph/symbol SQLite and semantic manifest; differential semantic original source/noop/comment/behavior tests; P10 conservative coverage unaffected
+scope: test_nav_p12_incremental_e2e.py, test_nav_p11_runtime_evidence.py, test_nav_p11_semantic_producer.py, test_nav_p11_incremental_semantic.py
+paid_ai: disabled, Hardened full rebuild: disabled
+sequence: p11-strict-current-source-gate-20270101-05

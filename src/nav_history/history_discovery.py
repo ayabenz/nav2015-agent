@@ -61,7 +61,9 @@ def discover_source_candidates(
     terms = _terms(query)
     identity = _OBJECT.search(query)
     inferred_key = (
-        identity.group(1).capitalize() + str(int(identity.group(2)))
+        next(k for k in ("Table", "Codeunit", "Page", "Report", "Query",
+                          "XMLport", "Form", "Dataport", "MenuSuite")
+             if k.casefold() == identity.group(1).casefold()) + str(int(identity.group(2)))
         if identity else ""
     )
     key_filter = object_key or inferred_key
@@ -70,7 +72,8 @@ def discover_source_candidates(
                 "candidate_scope": "no_searchable_terms"}
     # Exact canonical identity may not appear in the exported source body;
     # discover through immutable snapshot mapping instead.
-    if key_filter and (not terms or terms == _terms(inferred_key)):
+    if key_filter and (not terms or (identity is not None
+                                      and terms == _terms(identity.group(0)))):
         rows = db.execute(
             """SELECT DISTINCT m.object_key,m.source_sha256
                  FROM history_fts_sources m

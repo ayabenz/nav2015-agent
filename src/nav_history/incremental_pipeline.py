@@ -117,13 +117,21 @@ def make_impact_manifest(database: Path, before: str, after: str,
     # A metadata-only object edit may still affect reports and validation,
     # so it is not silently omitted from change impact.
     no_source_change = not changes and old_zip == new_zip
-    require_full = bool(impact["requires_full_analysis"] or
-                        (changes and not analyzer_same) or
-                        (not analyzer_same and bool(analyzer_fingerprint or previous_analyzer_fingerprint)))
+    # Source identity alone never proves graph or analyzer identity. A new
+    # dependency graph can change the meaning of unchanged C/AL source.
+    previous_graph_sha = _hash(previous_graph) if previous_graph and previous_graph.is_file() else None
+    current_graph_sha = _hash(current_graph) if current_graph and current_graph.is_file() else None
+    graph_same = bool(previous_graph_sha and current_graph_sha
+                      and previous_graph_sha == current_graph_sha)
+    require_full = bool(
+        impact["requires_full_analysis"] or
+        not analyzer_same or
+        (no_source_change and not graph_same)
+    )
     reusable = sorted(after_set - set(all_affected)) if not require_full else []
     stages = {}
     for stage in _STAGES:
-        mode = ("reuse_verified" if no_source_change and analyzer_same else
+        mode = ("reuse_verified" if no_source_change and analyzer_same and graph_same else
                 "selective_candidate" if not require_full and changes else
                 "revalidate_all")
         stages[stage] = {
@@ -143,8 +151,8 @@ def make_impact_manifest(database: Path, before: str, after: str,
         "analyzer_fingerprint": analyzer_fingerprint or None,
         "previous_analyzer_fingerprint": previous_analyzer_fingerprint or None,
         "source_changes": changes,
-        "previous_graph_sha256": _hash(previous_graph) if previous_graph and previous_graph.is_file() else None,
-        "current_graph_sha256": _hash(current_graph) if current_graph and current_graph.is_file() else None,
+        "previous_graph_sha256": previous_graph_sha,
+        "current_graph_sha256": current_graph_sha,
         "current_object_sha256": {key.casefold(): digest for key, digest in sorted(new.items())},
         "impact": impact,
         "requires_full_analysis": require_full,

@@ -79,3 +79,8 @@ request: P9-P11 actual source-attested unit files inside immutable staged genera
 scope: tests/test_nav_p12_incremental_e2e.py; tests/test_nav_universal_pipeline.py; private-store regression
 paid_ai: none; full hardened rebuild: no
 sequence: p9p11-physical-generation-20270101-02
+
+request: fix P9 generation verified folder undefined, rerun exact P9-P11 complete immutable payload staging regression
+scope: test_nav_p12_incremental_e2e.py and existing P11 contract tests only
+paid_ai: disabled
+sequence: p9p11-physical-generation-20270101-03

@@ -98,6 +98,74 @@ def reconcile_knowledge_units(impact: dict, stage: str,
     return result
 
 
+def stage_verified_unit_generation(
+    impact: dict, stage: str, previous_receipts: dict, new_receipts: dict,
+    artifact_directory: Path, generation_store,
+    dependency_attestation: dict | None = None,
+    attestation_sha256: str | None = None,
+) -> dict:
+    """Materialize an immutable complete unit generation from original artifacts.
+
+    Unchanged unit artifacts are reused by exact source/content SHA. Changed
+    units require new, independently verifiable files. Never promote a
+    generation or equate receipt completeness with semantic correctness.
+    """
+    result = reconcile_knowledge_units(
+        impact, stage, previous_receipts, new_receipts, artifact_directory,
+        dependency_attestation, attestation_sha256,
+    )
+    source_files = {}
+    for unit, record in sorted(result["receipts"].items()):
+        relative = record["artifact_path"]
+        content_sha = record["artifact_sha256"]
+        if relative in source_files and source_files[relative] != content_sha:
+            raise ValueError("Conflicting artifact paths in NAV unit generation")
+        source_files[relative] = content_sha
+    if not source_files:
+        raise ValueError("No complete source-backed units to stage")
+    snapshot = {
+        "source_zip_sha256": impact["after_zip_sha256"],
+        "source_snapshot": impact["after_snapshot"],
+        "analyzer_fingerprint": impact["analyzer_fingerprint"],
+        "impact_sha256": impact["plan_sha256"],
+        "stage": stage,
+        "unit_receipt_manifest_sha256": result["manifest_sha256"],
+        "unit_count": result["unit_count"],
+        "reused_units": len(result["reused"]),
+        "replaced_units": len(result["replaced"]),
+        "scope": "staging_only_original_source_byte_attested_units",
+        "activation_authorized": False,
+        "semantic_answer_accuracy_verified": False,
+    }
+    generation = generation_store.stage(
+        artifact_directory, snapshot=snapshot,
+        files=source_files,
+        dependencies={file: {} for file in source_files},
+    )
+    folder, manifest = generation_store.validate(generation)
+    if manifest["snapshot"] != snapshot:
+        raise ValueError("Staged NAV units have incompatible source snapshot")
+    if generation_store.state()["active"] is not None:
+        # This builder is only used in an isolated staging store. Never touch
+        # existing production or even locally promoted generation pointers.
+        raise ValueError("NAV unit builder must use a store without active pointer")
+    return {
+        "schema": "nav-immutable-unit-generation-receipt-v1",
+        "stage": stage,
+        "generation": generation,
+        "source_zip_sha256": impact["after_zip_sha256"],
+        "source_snapshot": impact["after_snapshot"],
+        "source_impact_sha256": impact["plan_sha256"],
+        "unit_manifest_sha256": result["manifest_sha256"],
+        "unit_count": result["unit_count"],
+        "reused": result["reused"],
+        "replaced": result["replaced"],
+        "staged_directory": str(folder),
+        "activation_authorized": False,
+        "semantic_answer_accuracy_verified": False,
+    }
+
+
 def write_immutable_generation_manifest(generation: dict, output: Path) -> None:
     """Atomic staging-only receipt file. Does not modify the MCP active pointer."""
     raw = json.dumps(generation, ensure_ascii=False, sort_keys=True, indent=2).encode()

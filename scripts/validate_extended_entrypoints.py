@@ -255,7 +255,74 @@ def _restore_line_offsets(value):
             _restore_line_offsets(child)
 
 
-def _extended_worker(worker_id, shard, graph_path, table_catalog, query_catalog, cache_path=None):
+def _extract_with_individual_cache(shard, connection, table_catalog,
+                                   query_catalog, unit_cache_dir, shared_hash):
+    """Opt-in content-addressed unit extraction under exact shared context.
+
+    The shared hash covers the complete graph and both catalogs; unknown
+    dependencies therefore invalidate all unit caches, never just the changed
+    object. Defaults remain the existing chunk-based path until parity passes.
+    """
+    root = Path(unit_cache_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    aggregate = {key: [] for key in EXTENDED_KEYS}
+    semantics = None
+    counts = {"hit": 0, "miss": 0}
+    for item in shard:
+        digest = hashlib.sha256()
+        digest.update(shared_hash.encode("ascii"))
+        for part in item:
+            data = str(part).encode("utf-8", "surrogateescape")
+            digest.update(len(data).to_bytes(8, "big"))
+            digest.update(data)
+        target = root / (digest.hexdigest() + ".json")
+        unit = None
+        if target.is_file():
+            try:
+                outer = json.loads(target.read_text(encoding="utf-8"))
+                data = outer["data"]
+                actual = hashlib.sha256(json.dumps(
+                    data, sort_keys=True, ensure_ascii=False
+                ).encode("utf-8")).hexdigest()
+                if (outer.get("schema") == 1
+                        and outer.get("context_sha256") == shared_hash
+                        and outer.get("sha256") == actual
+                        and data.get("counts") ==
+                        {key: len(data.get(key, [])) for key in EXTENDED_KEYS}):
+                    unit = data
+                    counts["hit"] += 1
+            except (OSError, KeyError, TypeError, ValueError):
+                unit = None
+        if unit is None:
+            unit = discover_extended_entrypoints(
+                source_items=[item], graph=connection,
+                shared_table_catalog=table_catalog,
+                shared_query_catalog=query_catalog,
+                source_items_are_objects=True,
+            )
+            unit["counts"] = {key: len(unit.get(key, [])) for key in EXTENDED_KEYS}
+            payload = json.dumps(unit, sort_keys=True, ensure_ascii=False).encode("utf-8")
+            manifest = {
+                "schema": 1,
+                "context_sha256": shared_hash,
+                "sha256": hashlib.sha256(payload).hexdigest(),
+                "data": unit,
+            }
+            temporary = target.with_name(target.name + f".{os.getpid()}.tmp")
+            temporary.write_text(json.dumps(manifest, ensure_ascii=False, sort_keys=True),
+                                 encoding="utf-8")
+            os.replace(temporary, target)
+            counts["miss"] += 1
+        semantics = semantics or unit.get("semantics")
+        for key in EXTENDED_KEYS:
+            aggregate[key].extend(unit.get(key, []))
+    aggregate["counts"] = {key: len(aggregate[key]) for key in EXTENDED_KEYS}
+    aggregate["semantics"] = semantics or {}
+    _log("EXTENDED_UNIT_CACHE_SUMMARY", objects=len(shard), **counts)
+    return aggregate
+
+
+def _extended_worker(worker_id, shard, graph_path, table_catalog, query_catalog, cache_path=None, unit_cache_dir=None, shared_hash=None):
     if cache_path is not None:
         cached = Path(cache_path)
         if cached.is_file():
@@ -289,27 +356,36 @@ def _extended_worker(worker_id, shard, graph_path, table_catalog, query_catalog,
     _log("WORKER_START", worker_id=worker_id, assigned_objects=len(shard),
          chunk_count=len(chunks), chunk_size=WORKER_CHUNK_SIZE)
     try:
-        for chunk_number, chunk in enumerate(chunks, start=1):
-            chunk_started = time.perf_counter()
-            _log("WORKER_CHUNK_START", worker_id=worker_id,
-                 chunk=chunk_number, total_chunks=len(chunks),
-                 objects_in_chunk=len(chunk),
-                 objects_completed=(chunk_number - 1) * WORKER_CHUNK_SIZE)
-            result = discover_extended_entrypoints(
-                source_items=chunk, graph=connection,
-                shared_table_catalog=table_catalog,
-                shared_query_catalog=query_catalog,
-                source_items_are_objects=True,
+        if unit_cache_dir and shared_hash:
+            result = _extract_with_individual_cache(
+                shard, connection, table_catalog, query_catalog,
+                unit_cache_dir, shared_hash,
             )
-            semantics = semantics or result.get("semantics")
+            semantics = result.get("semantics")
             for key in EXTENDED_KEYS:
                 aggregate[key].extend(result.get(key, []))
-            _log("WORKER_CHUNK_COMPLETE", worker_id=worker_id,
-                 chunk=chunk_number, total_chunks=len(chunks),
-                 objects_completed=min(chunk_number * WORKER_CHUNK_SIZE, len(shard)),
-                 assigned_objects=len(shard),
-                 chunk_seconds=round(time.perf_counter() - chunk_started, 2),
-                 evidence_counts={key: len(aggregate[key]) for key in EXTENDED_KEYS})
+        else:
+            for chunk_number, chunk in enumerate(chunks, start=1):
+                chunk_started = time.perf_counter()
+                _log("WORKER_CHUNK_START", worker_id=worker_id,
+                     chunk=chunk_number, total_chunks=len(chunks),
+                     objects_in_chunk=len(chunk),
+                     objects_completed=(chunk_number - 1) * WORKER_CHUNK_SIZE)
+                result = discover_extended_entrypoints(
+                    source_items=chunk, graph=connection,
+                    shared_table_catalog=table_catalog,
+                    shared_query_catalog=query_catalog,
+                    source_items_are_objects=True,
+                )
+                semantics = semantics or result.get("semantics")
+                for key in EXTENDED_KEYS:
+                    aggregate[key].extend(result.get(key, []))
+                _log("WORKER_CHUNK_COMPLETE", worker_id=worker_id,
+                     chunk=chunk_number, total_chunks=len(chunks),
+                     objects_completed=min(chunk_number * WORKER_CHUNK_SIZE, len(shard)),
+                     assigned_objects=len(shard),
+                     chunk_seconds=round(time.perf_counter() - chunk_started, 2),
+                     evidence_counts={key: len(aggregate[key]) for key in EXTENDED_KEYS})
         aggregate["counts"] = {key: len(aggregate[key]) for key in EXTENDED_KEYS}
         aggregate["semantics"] = semantics or {}
         _log("WORKER_COMPLETE", worker_id=worker_id, objects=len(shard),
@@ -366,6 +442,8 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog, 
          object_count=len(objects), worker_object_counts=counts,
          worker_payload_bytes=shard_bytes, chunk_size=WORKER_CHUNK_SIZE)
     cache_paths = [None] * WORKER_COUNT
+    shared = None
+    unit_cache_root = None
     if extraction_cache is not None:
         # Conservative key: graph bytes, source shard bytes, both shared catalogs,
         # and every Python source file in the analysis package. No stale reuse.
@@ -379,6 +457,8 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog, 
              _canonical_cache_value(query_catalog)],
             sort_keys=True, ensure_ascii=False
         ).encode("utf-8")).hexdigest()
+        if os.environ.get("NAV_EXTENDED_UNIT_CACHE") == "1":
+            unit_cache_root = str(Path(extraction_cache) / "units-v1")
         for index, shard in enumerate(shards):
             digest = hashlib.sha256(shared.encode("ascii"))
             for item in shard:
@@ -406,7 +486,8 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog, 
         _log("EXTRACTION_CACHE_FAST_PATH", worker_count=WORKER_COUNT)
         for index, shard in enumerate(shards):
             worker_id, object_count, result = _extended_worker(
-                index + 1, shard, str(graph_path), table_catalog, query_catalog, cache_paths[index]
+                index + 1, shard, str(graph_path), table_catalog, query_catalog, cache_paths[index],
+                unit_cache_root, shared
             )
             completed[worker_id] = result
             _log("WORKER_AGGREGATE_PROGRESS", worker_id=worker_id,
@@ -416,7 +497,8 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog, 
         with ProcessPoolExecutor(max_workers=WORKER_COUNT) as pool:
             futures = {
                 pool.submit(_extended_worker, index + 1, shard, str(graph_path),
-                            table_catalog, query_catalog, cache_paths[index]): index + 1
+                            table_catalog, query_catalog, cache_paths[index],
+                            unit_cache_root, shared): index + 1
                 for index, shard in enumerate(shards)
             }
             pending = set(futures)

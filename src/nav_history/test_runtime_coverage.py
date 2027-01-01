@@ -14,9 +14,33 @@ import json
 import os
 from pathlib import Path
 import sys
+import zipfile
 
 _ACTIVE = ContextVar("nav_test_source_trace", default=None)
 _INSTALLED = False
+_ORIGINAL_ZIP_OPEN = zipfile.ZipFile.open
+
+
+def _observe_zip_member(self, name, *args, **kwargs):
+    state = _ACTIVE.get()
+    if state is not None:
+        archive = getattr(self, 'filename', None)
+        if isinstance(archive, (str, bytes, os.PathLike)):
+            try:
+                canonical = str(Path(os.fsdecode(archive)).resolve())
+            except (OSError, ValueError):
+                state['unknown_archive_access'] += 1
+            else:
+                if canonical in state['tracked_files']:
+                    member = name.filename if isinstance(name, zipfile.ZipInfo) else name
+                    if isinstance(member, str):
+                        identity = canonical.encode('utf-8', 'surrogatepass') + b'\0' + member.encode('utf-8', 'surrogatepass')
+                        state['archive_members'].add(hashlib.sha256(identity).hexdigest())
+                    else:
+                        state['unknown_archive_access'] += 1
+        else:
+            state['unknown_archive_access'] += 1
+    return _ORIGINAL_ZIP_OPEN(self, name, *args, **kwargs)
 
 
 def _observe(event, args):
@@ -51,6 +75,7 @@ def observe_nav_test_source_access(source_files):
     global _INSTALLED
     if not _INSTALLED:
         sys.addaudithook(_observe)
+        zipfile.ZipFile.open = _observe_zip_member
         _INSTALLED = True
     files = set()
     for item in source_files:
@@ -61,7 +86,8 @@ def observe_nav_test_source_access(source_files):
     state = {
         "tracked_files": files, "file_accesses": set(),
         "tracked_reads": set(), "unresolved_side_effects": set(),
-        "unknown_file_access": 0,
+        "unknown_file_access": 0, "unknown_archive_access": 0,
+        "archive_members": set(),
     }
     token = _ACTIVE.set(state)
     try:
@@ -83,6 +109,8 @@ def readonly_trace_receipt(trace, test_sha256: str, source_sha256: str):
         "observed_source_accesses": sorted(trace["tracked_reads"]),
         "unresolved_side_effects": sorted(trace["unresolved_side_effects"]),
         "unknown_file_access": trace["unknown_file_access"],
+        "observed_archive_member_accesses": sorted(trace["archive_members"]),
+        "unknown_archive_access": trace["unknown_archive_access"],
         "trace_completeness_proved": False,
         "safe_to_skip": False,
         "semantic_correctness_verified": False,

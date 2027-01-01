@@ -1,1 +1,1 @@
-scope=history_p4_qa_gate
+scope=history_p5_integrity

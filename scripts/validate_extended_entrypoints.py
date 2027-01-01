@@ -325,7 +325,7 @@ def _extract_with_individual_cache(shard, connection, table_catalog,
 
 
 def _extended_worker(worker_id, shard, graph_path, table_catalog, query_catalog, cache_path=None, unit_cache_dir=None, shared_hash=None):
-    if cache_path is not None:
+    if cache_path is not None and unit_cache_dir is None:
         cached = Path(cache_path)
         if cached.is_file():
             try:
@@ -347,7 +347,7 @@ def _extended_worker(worker_id, shard, graph_path, table_catalog, query_catalog,
              cache_directory_exists=Path(cache_path).parent.is_dir(),
              cached_files=len(list(Path(cache_path).parent.glob("*.json"))),
              require_hit=os.environ.get("NAV_REQUIRE_EXTRACTION_CACHE_HIT") == "1")
-        if os.environ.get("NAV_REQUIRE_EXTRACTION_CACHE_HIT") == "1":
+        if os.environ.get("NAV_REQUIRE_EXTRACTION_CACHE_HIT") == "1" and unit_cache_dir is None:
             raise RuntimeError(f"Warm extraction cache miss for worker {worker_id}: {Path(cache_path).name}")
     worker_started = time.perf_counter()
     connection = sqlite3.connect(f"file:{Path(graph_path).resolve()}?mode=ro", uri=True)
@@ -475,7 +475,7 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog, 
              available_files=len(existing), expected_files=[Path(p).name for p in cache_paths],
              found_files=[Path(p).name for p in cache_paths if Path(p).is_file()],
              sample_available=[p.name for p in existing[:6]])
-        if os.environ.get("NAV_REQUIRE_EXTRACTION_CACHE_HIT") == "1":
+        if os.environ.get("NAV_REQUIRE_EXTRACTION_CACHE_HIT") == "1" and unit_cache_root is None:
             missing = [Path(p).name for p in cache_paths if not Path(p).is_file()]
             if missing:
                 raise RuntimeError(f"Warm extraction cache preflight failed: {len(missing)} missing shards; no extraction started")
@@ -485,7 +485,7 @@ def _parallel_extended_extract(items, graph_path, table_catalog, query_catalog, 
     _log("PHASE_START", phase="six_worker_extraction")
     # Warm path avoids launching six processes and serializing all source shards.
     # Cache integrity is still verified by the same worker function.
-    if extraction_cache is not None and all(Path(path).is_file() for path in cache_paths):
+    if extraction_cache is not None and unit_cache_root is None and all(Path(path).is_file() for path in cache_paths):
         _log("EXTRACTION_CACHE_FAST_PATH", worker_count=WORKER_COUNT)
         for index, shard in enumerate(shards):
             worker_id, object_count, result = _extended_worker(

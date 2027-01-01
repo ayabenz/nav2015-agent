@@ -10,3 +10,8 @@ sequence: storage-optimization-1
 request: apply safe bounded staging SQLite generation cleanup after full tests
 scope: private history only; preserve protected manifests, current MCP and source
 sequence: storage-optimization-2
+
+request: resume verified private SQLite snapshot, verify no new duplicate generation on unchanged datascrip zip
+scope: tests/test_nav_zip_history.py, tests/test_nav_history_private_store.py and staging S3/MCP readback
+paid_ai: disabled - no Gemini or Vertex API calls
+sequence: incremental-history-20270101-01

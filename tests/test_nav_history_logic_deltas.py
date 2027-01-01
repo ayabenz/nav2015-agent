@@ -89,5 +89,21 @@ class HistoricalLogicDeltaIndependentTests(unittest.TestCase):
         self.assertFalse(result["runtime_verified"])
 
 
+    def test_long_changed_expression_is_not_lost_after_excerpt_truncation(self):
+        prefix = "A" * 1000
+        before = "BEGIN\n MESSAGE('" + prefix + "OLD');\nEND;"
+        after = "BEGIN\n MESSAGE('" + prefix + "NEW');\nEND;"
+        result = self._result(before, after)
+        self.assertGreater(result["removed_total"], 0)
+        self.assertGreater(result["added_total"], 0)
+        self.assertTrue(any(e["normalized_truncated"] for e in result["added"]))
+
+    def test_oversized_logic_block_never_claims_a_complete_no_change(self):
+        before = "BEGIN\n MESSAGE('" + ("X" * 130000) + "');\nEND;"
+        result = self._result(before, before)
+        self.assertTrue(result["partial"])
+        self.assertIn("historical_logic_block_budget_exceeded",
+                      result["diagnostics_before"])
+
 if __name__ == "__main__":
     unittest.main()

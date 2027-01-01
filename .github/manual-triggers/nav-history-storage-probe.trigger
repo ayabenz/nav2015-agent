@@ -124,3 +124,8 @@ request: P10 independently reproducible static test source non-dependency attest
 scope: tests/test_nav_p10_coverage_producer.py; tests/test_nav_p11_runtime_evidence.py; tests/test_nav_universal_pipeline.py; tests/test_nav_p12_incremental_e2e.py; existing relevant stage lifecycle
 model_spend: no Gemini or Vertex; no full Hardened rebuild or staging publication
 sequence: p10p11-independent-coverage-runtime-check-20270101-01
+
+request: independently reproduced P10 closed AST negative-dependency proof with pinned sparse Git HEAD, forged signed receipt blocked; P11 strict physical SQLite and semantic source linkage; original legacy lifecycle regression
+scope: tests/test_nav_p10_coverage_producer.py tests/test_nav_p11_runtime_evidence.py tests/test_nav_universal_pipeline.py tests/test_nav_p12_incremental_e2e.py and existing relevant stage tests
+paid_ai: disabled; full Hardened rebuild: disabled; production deploy: disabled
+sequence: p10p11-sparse-static-physical-20270101-02

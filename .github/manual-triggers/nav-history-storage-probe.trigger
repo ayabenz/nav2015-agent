@@ -1,1 +1,1 @@
-scope=history_mcp_new_regressions
+scope=history_p1_search

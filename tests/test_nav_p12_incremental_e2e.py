@@ -22,6 +22,7 @@ from src.nav_history.zip_history import init_db, ingest_snapshot
 from src.nav_history.incremental_pipeline import make_impact_manifest, verify_impact_manifest
 from src.nav_history.knowledge_delta import reconcile_knowledge_units
 from src.nav_history.current_generation_gate import propose_current_generation
+from src.nav_history.runtime_evidence_gate import verify_runtime_evidence_roles
 from scripts.workflows.verify_nav_incremental_generation import verify_staging_config
 from scripts.workflows.build_nav_incremental_units import stage_from_config
 from knowledge_generation import GenerationStore, verify_incremental_unit_link, _staged_verified_unit_files, bind_incremental_source_snapshot
@@ -131,8 +132,11 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
         roles = ("native_sqlite", "semantic_index", "dependency_graph", "symbol_index")
         evidence = {}
         for role in roles:
-            target = self.root / (role + ".bin")
-            target.write_bytes(("verified-" + role).encode())
+            target = self.root / (role + ".db")
+            with sqlite3.connect(target) as conn:
+                conn.execute("CREATE TABLE original_source_evidence (role TEXT, source_sha TEXT)")
+                conn.execute("INSERT INTO original_source_evidence VALUES (?,?)",
+                             (role, plan["after_zip_sha256"]))
             evidence[role] = {
                 "path": target.name,
                 "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
@@ -144,6 +148,18 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
         self.assertFalse(candidate["activation_authorized"])
         self.assertFalse(candidate["semantic_answer_accuracy_verified"])
         self.assertEqual(set(candidate["evidence"]), set(roles))
+        semantic_manifest = self.root / "source_semantic_manifest.json"
+        semantic_manifest.write_text(json.dumps({
+            "original_source_zip_sha256": plan["after_zip_sha256"],
+            "semantic_index_sha256": evidence["semantic_index"]["sha256"],
+            "units_in_semantic_index": len(plan["current_object_sha256"]),
+        }))
+        candidate["runtime_evidence_integrity"] = verify_runtime_evidence_roles(
+            evidence, self.root, plan["after_zip_sha256"],
+            semantic_manifest.name)
+        candidate["candidate_sha256"] = digest({
+            k: v for k, v in candidate.items() if k != "candidate_sha256"
+        })
         # P9 producer is now materialized as real immutable bytes, not merely
         # a candidate list, and must attach to the *same* P11 current snapshot.
         p9_old = {"codeunit1": self.receipt("hardened_stage_knowledge", "codeunit1")}
@@ -236,6 +252,8 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
             },
             "evidence_artifacts": evidence,
             "required_evidence_roles": list(roles),
+            "verify_runtime_sqlite_integrity": True,
+            "semantic_manifest_path": semantic_manifest.name,
         }))
         self.assertEqual(
             verify_staging_config(config)["candidate_sha256"],

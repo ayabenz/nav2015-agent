@@ -10,6 +10,7 @@ from pathlib import Path
 from src.nav_history.zip_history import init_db, ingest_snapshot
 from src.nav_history.incremental_pipeline import make_impact_manifest, verify_impact_manifest
 from src.nav_history.stage_reuse import plan_verified_unit_reuse
+from src.nav_history.knowledge_delta import reconcile_knowledge_units, write_immutable_generation_manifest
 def archive(body):
     target = io.BytesIO()
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as z:
@@ -135,6 +136,61 @@ class UniversalPipelineTests(unittest.TestCase):
         self.assertEqual(select["rebuild_count"], 0)
         self.assertTrue(select["producer_skip_permitted"])
         self.assertFalse(select["activation_permitted"])
+
+    def test_knowledge_generation_nochange_reuses_but_never_activates(self):
+        impact = self.plan(before=self.b, after=self.b)
+        root = Path(self.tmp.name) / "knowledge"
+        root.mkdir()
+        previous = {}
+        for unit, digest in impact["current_object_sha256"].items():
+            filename = unit + ".json"
+            (root / filename).write_text(unit)
+            previous[unit] = {
+                "stage": "hardened_stage_knowledge",
+                "object_source_sha256": digest,
+                "analyzer_fingerprint": self.fp,
+                "artifact_path": filename,
+                "artifact_sha256": hashlib.sha256(unit.encode()).hexdigest(),
+            }
+        generation = reconcile_knowledge_units(
+            impact, "hardened_stage_knowledge", previous, {}, root)
+        self.assertEqual(generation["unit_count"], len(previous))
+        self.assertEqual(generation["replaced"], [])
+        self.assertEqual(set(generation["reused"]), set(previous))
+        self.assertFalse(generation["activation_authorized"])
+        destination = root / "staged-generation.json"
+        write_immutable_generation_manifest(generation, destination)
+        self.assertTrue(destination.exists())
+        self.assertFalse((root / "active.json").exists())
+
+    def test_knowledge_generation_source_change_refuses_unproved_partial_merge(self):
+        impact = self.plan()
+        root = Path(self.tmp.name) / "delta"
+        root.mkdir()
+        previous = {}
+        new = {}
+        for unit, digest in impact["current_object_sha256"].items():
+            filename = unit + ".json"
+            (root / filename).write_text(unit)
+            record = {
+                "stage": "hardened_stage_knowledge",
+                "object_source_sha256": digest,
+                "analyzer_fingerprint": self.fp,
+                "artifact_path": filename,
+                "artifact_sha256": hashlib.sha256(unit.encode()).hexdigest(),
+            }
+            previous[unit] = record
+            new[unit] = record
+        with self.assertRaisesRegex(ValueError, "Missing or invalid"):
+            reconcile_knowledge_units(
+                impact, "hardened_stage_knowledge", previous,
+                {"codeunit2": new["codeunit2"]}, root)
+        generation = reconcile_knowledge_units(
+            impact, "hardened_stage_knowledge", previous, new, root)
+        self.assertEqual(set(generation["replaced"]),
+                         set(impact["current_object_sha256"]))
+        self.assertEqual(generation["reused"], [])
+        self.assertFalse(generation["activation_authorized"])
 
     def test_reuse_rejects_path_traversal_and_unknown_analyzer(self):
         plan = self.plan(before=self.b, after=self.b)

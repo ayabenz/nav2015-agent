@@ -90,6 +90,63 @@ class UniversalPipelineTests(unittest.TestCase):
         self.assertEqual(different_graph["stages"]["global_analysis"]["mode"],
                          "revalidate_all")
 
+    def test_comment_only_nav_source_change_reindexes_unit_not_every_caller(self):
+        dbpath = Path(self.tmp.name) / "comment-only.sqlite"
+        with sqlite3.connect(dbpath) as db:
+            init_db(db)
+            ingest_snapshot(
+                db, self.a, None, "comment-zip-a",
+                archive(source(1) + source(2)), "2027-01-01",
+                "test", "baseline",
+            )
+            ingest_snapshot(
+                db, self.b, self.a, "comment-zip-b",
+                archive(source(1) + source(2, expression="// safe comment\n ERROR('No');")),
+                "2027-01-01", "test", "comment only",
+            )
+        plan = make_impact_manifest(
+            dbpath, self.a, self.b, self.old_graph, self.new_graph,
+            self.fp, self.fp,
+        )
+        self.assertEqual(len(plan["source_changes"]), 1)
+        self.assertEqual(
+            plan["source_changes"][0]["classification"],
+            "non_executable_source_edit",
+        )
+        self.assertEqual(
+            [row["object"] for row in plan["impact"]["affected_objects"]],
+            ["codeunit2"],
+        )
+        self.assertEqual(plan["impact"]["non_executable_source_edits"], ["codeunit2"])
+        self.assertFalse(plan["requires_full_analysis"])
+
+    def test_string_literal_change_is_not_treated_as_comment_only(self):
+        dbpath = Path(self.tmp.name) / "string-change.sqlite"
+        with sqlite3.connect(dbpath) as db:
+            init_db(db)
+            ingest_snapshot(
+                db, self.a, None, "string-a",
+                archive(source(1) + source(2, expression="MESSAGE('https://first');")),
+                "2027-01-01", "test", "baseline",
+            )
+            ingest_snapshot(
+                db, self.b, self.a, "string-b",
+                archive(source(1) + source(2, expression="MESSAGE('https://second');")),
+                "2027-01-01", "test", "string changed",
+            )
+        plan = make_impact_manifest(
+            dbpath, self.a, self.b, self.old_graph, self.new_graph,
+            self.fp, self.fp,
+        )
+        self.assertEqual(
+            plan["source_changes"][0]["classification"],
+            "structural_or_behavioral_change",
+        )
+        self.assertEqual(
+            set(row["object"] for row in plan["impact"]["affected_objects"]),
+            {"codeunit1", "codeunit2"},
+        )
+
     def test_graph_closure_includes_caller(self):
         plan = self.plan()
         self.assertEqual(plan["stages"]["global_analysis"]["mode"], "selective_candidate")

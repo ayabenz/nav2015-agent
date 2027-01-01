@@ -1,5 +1,6 @@
 """Independent fixture-based tests for universal incremental pipeline plans."""
 import io
+import hashlib
 import zipfile
 import sqlite3
 import tempfile
@@ -8,6 +9,7 @@ from pathlib import Path
 
 from src.nav_history.zip_history import init_db, ingest_snapshot
 from src.nav_history.incremental_pipeline import make_impact_manifest, verify_impact_manifest
+from src.nav_history.stage_reuse import plan_verified_unit_reuse
 def archive(body):
     target = io.BytesIO()
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as z:
@@ -77,6 +79,73 @@ class UniversalPipelineTests(unittest.TestCase):
             {"codeunit1", "codeunit2"},
         )
         self.assertFalse(plan["runtime_verified"])
+
+    def test_provenance_bound_unit_reuse_and_selective_update(self):
+        result = self.plan()
+        artifacts = Path(self.tmp.name) / "artifacts"
+        artifacts.mkdir()
+        file = artifacts / "cached.json"
+        file.write_text('{"previous":"valid"}')
+        sha = hashlib.sha256(file.read_bytes()).hexdigest()
+        prior = {
+            "codeunit1": {
+                "stage": "global_analysis",
+                "object_source_sha256": result["current_object_sha256"]["codeunit1"],
+                "analyzer_fingerprint": self.fp,
+                "artifact_sha256": sha,
+                "artifact_path": "cached.json",
+            },
+        }
+        select = plan_verified_unit_reuse(result, "global_analysis", prior, artifacts)
+        self.assertEqual(select["reusable_count"], 0)
+        self.assertEqual(select["rebuild_count"], 2)
+        self.assertFalse(select["activation_permitted"])
+
+        # Remove all graph edges; the unchanged neighbor is then reusable
+        # by source and SHA, while the changed procedure is rebuilt.
+        for graph in (self.old_graph, self.new_graph):
+            with sqlite3.connect(graph) as db:
+                db.execute("DELETE FROM edges")
+        isolated = self.plan()
+        select = plan_verified_unit_reuse(isolated, "global_analysis", prior, artifacts)
+        self.assertEqual(select["reusable_objects"], ["codeunit1"])
+        self.assertEqual(select["rebuild_objects"], ["codeunit2"])
+
+        file.write_text('{"tampered":true}')
+        reject = plan_verified_unit_reuse(isolated, "global_analysis", prior, artifacts)
+        self.assertEqual(reject["reusable_count"], 0)
+
+    def test_unit_reuse_never_authorizes_activation(self):
+        plan = self.plan(before=self.b, after=self.b)
+        root = Path(self.tmp.name)
+        receipts = {}
+        for name, source_sha in plan["current_object_sha256"].items():
+            filename = name + ".json"
+            (root / filename).write_text(name)
+            receipts[name] = {
+                "stage": "extended_validation",
+                "analyzer_fingerprint": self.fp,
+                "object_source_sha256": source_sha,
+                "artifact_path": filename,
+                "artifact_sha256": hashlib.sha256(name.encode()).hexdigest(),
+            }
+        select = plan_verified_unit_reuse(plan, "extended_validation", receipts, root)
+        self.assertEqual(select["rebuild_count"], 0)
+        self.assertTrue(select["producer_skip_permitted"])
+        self.assertFalse(select["activation_permitted"])
+
+    def test_reuse_rejects_path_traversal_and_unknown_analyzer(self):
+        plan = self.plan(before=self.b, after=self.b)
+        unit = sorted(plan["current_object_sha256"])[0]
+        proof = {"stage": "nav_test", "object_source_sha256": plan["current_object_sha256"][unit],
+                 "analyzer_fingerprint": self.fp, "artifact_sha256": "0" * 64,
+                 "artifact_path": "../outside.bin"}
+        select = plan_verified_unit_reuse(plan, "nav_test", {unit: proof}, Path(self.tmp.name))
+        self.assertEqual(select["reusable_count"], 0)
+        changed = self.plan(before=self.b, after=self.b,
+                            previous_analyzer_fingerprint="1" * 64)
+        select = plan_verified_unit_reuse(changed, "nav_test", {unit: proof}, Path(self.tmp.name))
+        self.assertEqual(select["reusable_count"], 0)
 
     def test_missing_graph_fails_closed(self):
         plan = self.plan(prior=False)

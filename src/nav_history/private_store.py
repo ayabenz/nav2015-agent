@@ -107,10 +107,13 @@ def verify_source_database(path: Path, expected_commit: str) -> dict:
             raise ValueError("History snapshot mappings or original source versions missing")
     if row is None or row[0] != expected_commit:
         raise ValueError("History SQLite HEAD does not match immutable source commit")
+    from .history_integrity import verify_history_database
+    logical = verify_history_database(path, expected_commit=expected_commit)
     return {
         "schema_version": 1, "source_commit": expected_commit,
         "snapshot_count": snapshot_count, "object_count": row[1],
         "source_zip_sha256": row[2],
+        "logical_integrity": logical,
         "database_sha256": digest_file(path), "database_size": size,
         "evidence_status": "verified_structural_history",
         "runtime_impact_verified": False,

@@ -13,6 +13,7 @@ import sqlite3
 from pathlib import Path
 
 from src.nav_history.impact_plan import plan_change_impact
+from nav_ai.analysis.semantic_diff import lexical_tokens
 
 _SHA = re.compile(r"^[0-9a-f]{64}$")
 _COMMIT = re.compile(r"^[0-9a-f]{40,64}$")
@@ -63,6 +64,26 @@ def _snapshot(db: sqlite3.Connection, commit: str) -> tuple[dict[str, str], str]
     return normalized, row[0]
 
 
+def _lexically_equivalent(db: sqlite3.Connection, before_sha: str, after_sha: str) -> bool:
+    """Only C/AL whitespace and line comments may differ.
+
+    Structural braces are preserved deliberately; this is not an assertion
+    that arbitrary C/AL refactoring is semantically equivalent.
+    """
+    evidence = []
+    for digest in (before_sha, after_sha):
+        row = db.execute(
+            "SELECT source_data FROM object_versions WHERE source_sha256=?",
+            (digest,),
+        ).fetchone()
+        if row is None or row[0] is None:
+            raise ValueError("Source version unavailable during change classification")
+        evidence.append(lexical_tokens(
+            row[0].decode("utf-8", "surrogateescape"), strip_braces=False,
+        ))
+    return evidence[0] == evidence[1]
+
+
 def make_impact_manifest(database: Path, before: str, after: str,
                          previous_graph: Path | None = None,
                          current_graph: Path | None = None,
@@ -100,7 +121,12 @@ def make_impact_manifest(database: Path, before: str, after: str,
                 continue
             kind = ("added" if key not in before_set else
                     "removed" if key not in after_set else "modified")
+            classification = "structural_or_behavioral_change"
+            if kind == "modified" and _lexically_equivalent(
+                    db, old[key], new[key]):
+                classification = "non_executable_source_edit"
             changes.append({"object_key": key, "kind": kind,
+                            "classification": classification,
                             "before_sha256": old.get(key),
                             "after_sha256": new.get(key)})
         if before == after and changes:

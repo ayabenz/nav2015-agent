@@ -6,6 +6,8 @@ They do not substitute for authenticated staged producer E2E.
 import unittest
 from pathlib import Path
 
+import yaml
+
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -13,6 +15,9 @@ ROOT = Path(__file__).resolve().parents[1]
 class IncrementalProducerWorkflowTests(unittest.TestCase):
     def test_extended_manual_optin_preserves_existing_verification_pipeline(self):
         text = (ROOT / ".github/workflows/nav-extended-entrypoint-validation.yml").read_text()
+        parsed = yaml.load(text, Loader=yaml.BaseLoader)
+        self.assertEqual(parsed["on"]["workflow_dispatch"]["inputs"]
+                         ["unit_cache_mode"]["default"], "legacy")
         self.assertIn("unit_cache_mode:", text)
         self.assertIn("default: legacy", text)
         self.assertIn("NAV_EXTENDED_UNIT_CACHE:", text)

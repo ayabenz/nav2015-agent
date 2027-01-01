@@ -239,6 +239,7 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
             package_current_generation(
                 candidate, evidence, stages, self.root,
                 complete_store, "current-nav-source.zip", semantic_manifest.name,
+                "native/catalog.sqlite",
             )
         original.write_bytes(saved)
         # P9 producer is now materialized as real immutable bytes, not merely

@@ -1,3 +1,11 @@
+## 2027-01-01 — P10 ZIP-member test fixture dan P11 staging isolation
+
+- P10 [#53151899346](https://github.com/ayabenz/nav2015-agent/actions/runs/53151899346) FAILED pada fixture test yang menyimpan literal `\\n` ke `test_probe.py`, menyebabkan `SyntaxError` saat collect. Failure class: escaping template Python yang membuat file subprocess, bukan ketidakmampuan audit ZIP. Perbaikan pada test fixture (commit 5c5e460), focused [#53152001938](https://github.com/ayabenz/nav2015-agent/actions/runs/53152001938) SUCCESS. Enam unit observer sudah SUCCESS pada run gagal; rerun berikutnya hanya menguji satu fixture yang gagal dan sembilan kasus integrasi source NAV yang belum sempat berjalan.
+- P11 staging-root overlap berpotensi mencampur input evidence dengan output immutable sehingga menghilangkan isolasi generasi. Perbaikan umum menolak output yang berada di dalam input root atau menjadi ancestor input root. Dua test isolasi baru [#53152102318](https://github.com/ayabenz/nav2015-agent/actions/runs/53152102318) SUCCESS, tanpa mengulang tes bucket dan suite lama.
+- Belum ada bukti full test-to-NAV-object/CFG dependency completeness (P10) maupun source versi baru lengkap seluruh role Native/semantic/symbol/graph di remote staging (P11). Kedua gate **PARTIAL / NOT ACCEPTED**.
+
+---
+
 ## 2027-01-01 — Universal P10/P11 source trace and Native candidate packaging failures
 
 - [#53135766713](https://github.com/ayabenz/nav2015-agent/actions/runs/53135766713): isolated P10 pytest subprocess test failed because focused probe installed pytest only **after** invoking the newly added test. Fixed dependency ordering in `nav-history-storage-probe.yml`; [#53135933469](https://github.com/ayabenz/nav2015-agent/actions/runs/53135933469) SUCCESS. Run [#53135804180](https://github.com/ayabenz/nav2015-agent/actions/runs/53135804180) independently verified actual NAV test source-access observations (9 tests, 4 ZIP accesses); observed-only does not authorize skip.

@@ -181,3 +181,8 @@ request: P11 atomic complete current-generation staging of source ZIP, real four
 scope: tests/test_nav_p12_incremental_e2e.py, tests/test_nav_p11_runtime_evidence.py, tests/test_nav_p10_runtime_source_coverage.py, relevant compatibility tests
 paid_ai: disabled; full Hardened: no; production: unchanged
 sequence: p11-current-generation-physical-complete-20270101-01
+
+request: P11 source-discovered semantic smoke query, immutable complete four-SQLite and three-stage file bundle, P10 runtime source access coverage
+scope: tests/test_nav_p11_semantic_producer.py tests/test_nav_p11_incremental_semantic.py tests/test_nav_p12_incremental_e2e.py tests/test_nav_p10_runtime_source_coverage.py and relevant legacy contract scripts
+paid_model: none; full Hardened: disabled; production unchanged
+sequence: final-generalization-no-hardcoded-query-20270101

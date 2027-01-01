@@ -154,3 +154,7 @@ request: P11 entire original ZIP to new FTS and selective multilingual embedding
 scope: tests/test_nav_p11_semantic_producer.py tests/test_nav_p11_incremental_semantic.py and already opted-in targeted source/history/lifecycle tests
 paid models: none; full Hardened rebuild: no; production: unchanged
 sequence: p11-full-semantic-generation-first-20270101
+
+request: P11 semantic source-to-generation after correcting zero-unit test fixture; ensure source parser produces nonempty procedure and independently full-equal vectors
+scope: explicit P11 semantic producer test and existing related source tests; no Hardened
+sequence: p11-semantic-correct-cal-fixture-20270101-02

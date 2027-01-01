@@ -139,3 +139,8 @@ request: P10 sparse source-independent test coverage only under isolated pytest 
 scope: tests/test_nav_p10_coverage_producer.py tests/test_nav_p11_runtime_evidence.py tests/test_nav_universal_pipeline.py tests/test_nav_p12_incremental_e2e.py tests/test_nav_incremental_workflow_contract.py and two legacy compatibility scripts
 paid_ai: disabled
 sequence: p10p11-isolated-physical-20270101-04
+
+request: final original NAV Test inventory audit without hardcoded object mapping; independent static dependency evidence, sparse test HEAD, P11 four physical SQLite semantic source provenance and legacy regressions
+scope: tests/test_nav_p10_coverage_producer.py tests/test_nav_p11_runtime_evidence.py tests/test_nav_universal_pipeline.py tests/test_nav_p12_incremental_e2e.py, original related lifecycle
+paid_ai: disabled; full Hardened rebuild: disabled; Railway production: untouched
+sequence: p10p11-real-test-inventory-final-20270101

@@ -195,6 +195,29 @@ def publish(db_path: Path, expected_commit: str) -> dict:
         for prior in (previous_active, previous_checkpoint)
     )
     if not reusable:
+        # The digest-addressed key may already exist even when no current
+        # manifest references it (interrupted or concurrent previous attempt).
+        # Verify those immutable bytes; NEVER overwrite a populated key.
+        try:
+            prior_copy = _receive(
+                s3, bucket, key, db_path.parent,
+                manifest["database_sha256"], manifest["database_size"],
+            )
+        except Exception as exc:
+            missing = (
+                getattr(exc, "response", {}).get("Error", {}).get("Code")
+                in {"NoSuchKey", "404", "NotFound"}
+                or type(exc).__name__ == "NoSuchKey"
+            )
+            if not missing:
+                raise
+        else:
+            try:
+                verify_source_database(prior_copy, expected_commit)
+            finally:
+                prior_copy.unlink(missing_ok=True)
+            reusable = True
+    if not reusable:
         if hasattr(s3, "upload_file"):
             s3.upload_file(str(db_path), bucket, key,
                            ExtraArgs={"Metadata": {"sha256": manifest["database_sha256"]}})

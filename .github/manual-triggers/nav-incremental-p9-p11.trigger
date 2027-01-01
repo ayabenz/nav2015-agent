@@ -4,3 +4,6 @@ No paid Gemini/Vertex AI, no full Hardened and no production promotion.
 
 retry: corrected bare workflow imports for targeted P9-P11 source-backed CI
 2027-01-01 attempt 2
+
+retry: P9 and P10 passed; verify P11 unit linkage NameError corrected in current source
+2027-01-01 attempt 3

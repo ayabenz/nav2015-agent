@@ -1,3 +1,13 @@
+## 2027-01-01 — P9 real 4.696 source incremental symbol producer acceptance
+
+[GitHub Actions #53106552582](https://github.com/ayabenz/nav2015-agent/actions/runs/53106552582) SUCCESS: source ZIP 4.696 objects verified SHA, one synthetic comment-only codeunit procedure changed without changing line count; `refresh_search()` re-processed exactly **1** object, preserved 4.695 other object symbol rows, and resulting symbols were exact byte/canonical row-equal with independent full `build_index` reference: digest `d713548e2c3cca5807e48d91d9d79dc336df4029fa5d9e54e00db03bcc4186de`. Initial full 11.733s; incremental update 1.531s; reference full rebuild 11.224s (~7.33x faster update). No production artifact mutated or published.
+
+Initial #53106349131 failed because original NAV source uses Windows CRLF; source fixture injection now handles CRLF generically without changing source line offsets and regression passed. P9 main symbol producer source receipts seeded in same parse (no redundant full parse). P10 manual source-impact selector (full explicit tests fallback) and P11 evidence-to-immutable-staging gate tests [#53106050565](https://github.com/ayabenz/nav2015-agent/actions/runs/53106050565) SUCCESS **31 tests**.
+
+**P9 symbol index VERIFIED; P9 Native/semantic/graph and P10 independent test coverage, P11 authenticated complete staged current MCP still PARTIAL**. No real post-baseline user ZIP, so full source-to-current acceptance **NOT ACCEPTED**. No full Hardened rebuild, paid AI, protected datascrip or Railway production changes. Report: `reports/datascrip/history/NAV_INCREMENTAL_P9_P11_20270101.md`.
+
+---
+
 ## 2027-01-01 — P9–P11 integrasi lanjutan, indeks simbol produser sudah incremental
 
 Branch `feature/nav-source-history-20261231`: P9 `build_knowledge_generation.py::refresh_search` sekarang memakai `update_index_incremental` pada salinan SQLite staging bila checksum indeks lama, source dan versi analyzer sesuai. Full build seeding source receipts dilakukan dalam **satu parsing pass** via `search.build_index(...,seed_source_state=True)`. Object berubah/add/remove diproses selektif; original rows dibanding full build independen. P10 manual source-impact workflow tersedia dengan verified original history+paired graph, tetap konservatif bila coverage dinamis tidak terbukti. P11 candidate attestation masuk ke immutable staged snapshot dan builder memastikan **setiap required evidence SHA ikut dimaterialisasikan di generation**, gagal sebelum memanggil local MCP jika semantic/native evidence hilang.

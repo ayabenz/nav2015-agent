@@ -1,3 +1,17 @@
+## 2027-01-01 — P7–P12 original-source incremental verification final (PARTIAL / NOT ACCEPTED)
+
+Full original NAV 4.696-object source parity SUCCESS [#53099394161](https://github.com/ayabenz/nav2015-agent/actions/runs/53099394161): exact canonical JSON Extended/Global legacy == per-object cold == per-object warm. Extended 34.654/228.147/7.308 seconds and Global 32.678/314.602/10.587 seconds respectively. Source SHA d448bdcb... and graph SHA ec213357... attested; experiment cold path 6.6–9.6× slower, so KEEP legacy DEFAULT. This is evidence equality with legacy, not independent semantic answer correctness.
+
+P9 selective SHA-proven staged unit reconciliation: complete external dependency attestation for behavioral changes; automatic safe reuse for unchanged other objects only when source's C/AL lexical executable tokens and both graph digests prove comment/whitespace-only change. P10 manual original-source/paired-graph-backed selector plus external coverage receipt, otherwise run all explicitly scoped tests. P11 `build_knowledge_generation.py --incremental-gate-config` read-only preflight validates history/graph/3 stage receipts/evidence roles, never authorizes promotion. P12 two-ZIP synthetic add/remove/modified source E2E and original 4.696-object source ephemeral delta verified, no tracked source mutation.
+
+[#53100999064](https://github.com/ayabenz/nav2015-agent/actions/runs/53100999064) SUCCESS: 72 targeted tests, actual original ZIP synthetic single-procedure comment update yields 1 changed object, 1 new SQLite object version, **1 affected** vs earlier 4.166 static-closure affected; no synthetic source upload, 4 MCP stdio tools successful, staging S3 storage reuse true, no extra history generation. [#53100906100](https://github.com/ayabenz/nav2015-agent/actions/runs/53100906100) SUCCESS: 53 tests including comment-only vs changed string literal regression. All tests manual/dedicated triggers only, no paid Gemini/Vertex, no full Hardened rebuild.
+
+**Remaining blockers:** P9–P11 canonical producer wiring, independent full NAV test-to-source coverage mapping, fully staged current Native/semantic/depgraph promotion, unseen NAV question semantic answer correctness, real newly uploaded ZIP. None justify switching unit-cache mode to default, production deploy, or promote to `datascrip`. P7–P8 verified scoped, P9–P11 partial, P12 synthetic verified but actual new ZIP pending, overall **PARTIAL / NOT ACCEPTED**.
+
+Detail: `reports/datascrip/history/NAV_INCREMENTAL_P7_P12_20270101.md`.
+
+---
+
 ## 2027-01-01 — P7–P12 original-source incremental checkpoint (PARTIAL / NOT ACCEPTED)
 
 Branch `feature/nav-source-history-20261231` only. Original source has 4.696 objects.

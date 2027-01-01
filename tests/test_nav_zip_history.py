@@ -76,6 +76,12 @@ class HistoryTests(unittest.TestCase):
                 )
                 self.assertEqual([x["status"] for x in again],
                                  ["already_indexed", "already_indexed"])
+                # A persisted checkpoint from a newer ZIP must never be
+                # silently published under a rollback/stale Git source ref.
+                with self.assertRaisesRegex(ValueError, "ahead of requested"):
+                    index_history(
+                        db_path, baseline, "data/input/datascrip/datascrip.zip", baseline
+                    )
             finally:
                 os.chdir(prior)
 

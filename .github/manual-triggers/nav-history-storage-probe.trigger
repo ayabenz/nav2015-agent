@@ -64,3 +64,8 @@ sequence: p9p12-cli-integration-20270101-03
 request: P9/P12 comment-only lexical source classification and targeted knowledge reuse across arbitrary object IDs; protect real string literal changes
 scope: test_nav_universal_pipeline.py test_nav_p12_incremental_e2e.py and storage/producer parity, no model charges
 sequence: nav-comment-nonexecuting-invalidation-20270101-01
+
+request: real immutable P9 stage source-backed unit producer with P11 snapshot binding; verify changed+reused files, corrupt receipt rejection, idempotence, active pointer preserved
+scope: test_nav_p12_incremental_e2e.py and test_nav_universal_pipeline.py with private storage focused tests
+paid_ai: disabled, Hardened: no rebuild
+sequence: p9-p11-stage-integration-20270101-01

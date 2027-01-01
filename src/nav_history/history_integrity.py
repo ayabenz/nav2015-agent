@@ -145,6 +145,18 @@ def verify_history_database(path: Path, *, expected_commit: str | None = None) -
                         "historical source object identity mismatch")
                 _ensure(isinstance(code_sha, str) and _SHA256.fullmatch(code_sha) is not None,
                         "canonical source SHA invalid")
+                # Independent recomputation of the code-only fingerprint is
+                # essential: a changed code_sha256 could falsely classify a
+                # functional source change as a metadata-only revision.
+                decoded = data.decode("utf-8", "surrogateescape")
+                executable = re.sub(
+                    r"(?m)^\\s*(Date|Time|Modified|Version List)\\s*=\\s*[^;\\r\\n]*;",
+                    "", decoded,
+                ).replace("\\r\\n", "\\n").strip().encode(
+                    "utf-8", "surrogateescape"
+                )
+                _ensure(hashlib.sha256(executable).hexdigest() == code_sha,
+                        "canonical executable source SHA mismatch")
                 for label, raw in (
                     ("metadata", metadata), ("procedures", procedures),
                     ("operations", operations), ("procedure map", proc_map),

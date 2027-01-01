@@ -258,6 +258,32 @@ CODE
                 self.assertEqual(published["activation_status"], "active")
                 self.assertIn(("private", "history/active.json"), fake.objects)
 
+    def test_repeated_publish_reuses_existing_verified_generation(self):
+        fake = FakeS3()
+        with mock.patch("src.nav_history.private_store.client_and_bucket",
+                        return_value=(fake, "private")):
+            first = publish(self.db, self.sha)
+            self.assertFalse(first["storage_reused"])
+            key = first["database_key"]
+            with mock.patch.object(fake, "put_object", wraps=fake.put_object) as writes:
+                second = publish(self.db, self.sha)
+                self.assertTrue(second["storage_reused"])
+                self.assertEqual(second["database_key"], key)
+                generation_writes = [
+                    call for call in writes.call_args_list
+                    if call.kwargs.get("Key", "").endswith(".sqlite")
+                ]
+                self.assertEqual(generation_writes, [])
+
+    def test_repeated_publish_rejects_corrupted_remote_generation(self):
+        fake = FakeS3()
+        with mock.patch("src.nav_history.private_store.client_and_bucket",
+                        return_value=(fake, "private")):
+            publish(self.db, self.sha)
+            fake.corrupt_download = True
+            with self.assertRaisesRegex(ValueError, "exceeds declared byte size|SHA-256"):
+                publish(self.db, self.sha)
+
     def test_publish_then_restore_verified_immutable_generation(self):
         fake = FakeS3()
         with mock.patch("src.nav_history.private_store.client_and_bucket",

@@ -1,0 +1,115 @@
+name: P11 Original NAV Semantic Delta (manual, read-only)
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/nav-source-history-20261231]
+    paths: ['.github/manual-triggers/nav-p11-original-semantic.trigger']
+permissions:
+  contents: read
+concurrency:
+  group: p11-original-semantic
+  cancel-in-progress: false
+jobs:
+  original-source:
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 75
+    env:
+      PYTHONPATH: scripts/workflows:src:.
+      HF_HOME: /tmp/p11-hf
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify selective semantic producer regression first
+        run: |
+          python -m pip install --disable-pip-version-check -q 'pytest>=8,<10'
+          python -m pytest -q tests/test_nav_p11_incremental_semantic.py tests/test_nav_p11_semantic_producer.py
+      - name: Acquire read-only staging bucket credentials
+        env:
+          RAILWAY_TOKEN: \${{ secrets.RAILWAY_STAGING_TOKEN }}
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN" || { echo "::error::Staging token unavailable"; exit 1; }
+          npm install -g @railway/cli
+          python -m pip install --disable-pip-version-check -q boto3
+          umask 077
+          railway bucket credentials --bucket 5ca5bdf0-5a5e-40e1-9c63-910140379457 --environment 8ed95478-c85a-4a7e-8665-2538d72eda3b --json > "$RUNNER_TEMP/p11-bucket.json"
+      - name: Read exact original source and previous semantic bytes
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import boto3,hashlib,json,os,pathlib,shutil
+          from botocore.config import Config
+          cr=json.loads((pathlib.Path(os.environ['RUNNER_TEMP'])/'p11-bucket.json').read_text())
+          if cr.get('urlStyle') not in ('virtual','virtual-host') or cr.get('bucketName')!='nav2015-private-evidence-djrjpe':
+              raise SystemExit('Staging bucket identity mismatch')
+          client=boto3.client('s3',endpoint_url=cr['endpoint'],region_name=cr['region'],
+              aws_access_key_id=cr['accessKeyId'],aws_secret_access_key=cr['secretAccessKey'],
+              config=Config(s3={'addressing_style':'virtual'},retries={'max_attempts':3}))
+          bucket=cr['bucketName']
+          active=json.loads(client.get_object(Bucket=bucket,Key='nav2015/active.json')['Body'].read(32768))
+          if active.get('status')!='VERIFIED' or active.get('schema')!='nav-private-evidence-bucket-v1':
+              raise SystemExit('Current private source generation unverified')
+          source=pathlib.Path('data/input/datascrip/datascrip.zip')
+          if not source.is_file() or hashlib.sha256(source.read_bytes()).hexdigest()!=active['source_sha256']:
+              raise SystemExit('Checked-out NAV source does not match verified baseline')
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])/'p11-old'
+          target=root/'data/input/datascrip/datascrip.zip';target.parent.mkdir(parents=True,exist_ok=True)
+          shutil.copyfile(source,target)
+          for name in ('source_body.db','source_semantic.db','source_semantic_manifest.json'):
+              item=active['objects'][name]
+              target=root/'data/search/datascrip'/name;target.parent.mkdir(parents=True,exist_ok=True)
+              sha=hashlib.sha256();size=0
+              with target.open('wb') as out:
+                  for chunk in client.get_object(Bucket=bucket,Key=item['key'])['Body'].iter_chunks(chunk_size=1048576):
+                      if not chunk:continue
+                      size+=len(chunk)
+                      if size>item['bytes']:raise SystemExit('Unbounded artifact')
+                      sha.update(chunk);out.write(chunk)
+              if size!=item['bytes'] or sha.hexdigest()!=item['sha256']:
+                  raise SystemExit('Previous semantic data SHA/size mismatch')
+          from verify_prebuilt_semantic import verify
+          result=verify(root,expected_producer_commit=active['semantic_producer_commit'])
+          if result['source_sha256']!=active['source_sha256']:
+              raise SystemExit('Original source not bound to semantic')
+          print('P11_VERIFIED_PREVIOUS_ORIGINAL_SOURCE',result['unit_count'],result['vector_count'])
+          PY
+      - name: Install public pinned local CPU encoder without paid model API
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu 'torch==2.6.0+cpu'
+          python -m pip install --disable-pip-version-check -q 'sentence-transformers==5.2.2' 'huggingface-hub>=0.36,<1'
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          snapshot_download(repo_id='sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2',
+             revision='e8f8c211226b894fcb81acc59f3b34ba3efd5f42')
+          print('P11_LOCAL_PINNED_ENCODER_READY')
+          PY
+      - name: Verify full original source comment delta through real semantic consumer
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json,os,pathlib
+          from verify_nav_p11_original_semantic_delta import simulate_verified_delta
+          root=pathlib.Path(os.environ['RUNNER_TEMP'])
+          result=simulate_verified_delta(root/'p11-old',root/'p11-synthetic',os.environ['GITHUB_SHA'])
+          if result['active_pointer_changed'] or result['synthetic_source_published']:
+              raise SystemExit('Synthetic source must never be published')
+          (root/'p11-safe-report.json').write_text(json.dumps(result,indent=2,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: p11-original-semantic-staging-only
+          path: /tmp/p11-safe-report.json
+          retention-days: 14
+      - name: Delete private credentials and synthetic NAV source
+        if: always()
+        run: |
+          rm -f "$RUNNER_TEMP/p11-bucket.json"
+          rm -rf "$RUNNER_TEMP/p11-old" "$RUNNER_TEMP/p11-synthetic"

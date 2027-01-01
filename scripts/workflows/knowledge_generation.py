@@ -243,6 +243,8 @@ def verify_incremental_unit_link(candidate, unit_receipt, unit_store):
         raise ValueError('P9 unit producer may not change an active MCP pointer')
     return {
         'generation': unit_receipt['generation'],
+        'unit_directory': str(folder),
+        'unit_files': dict(manifest['files']),
         'unit_manifest_sha256': unit_receipt['unit_manifest_sha256'],
         'unit_count': unit_receipt['unit_count'],
         'reused_unit_count': len(unit_receipt.get('reused', ())),
@@ -282,8 +284,48 @@ def bind_incremental_source_snapshot(snapshot, source_digest, incremental_attest
             raise ValueError('P9 unit producer requires complete P11 evidence')
         if verified_unit_link.get('activation_authorized') is not False:
             raise ValueError('P9 unit evidence may not authorize deployment')
-        snapshot['incremental_verified_unit_generation'] = dict(verified_unit_link)
+        snapshot['incremental_verified_unit_generation'] = {
+            key: value for key, value in verified_unit_link.items()
+            if key not in ('unit_directory', 'unit_files')
+        }
     return snapshot
+
+
+@contextmanager
+def _staged_verified_unit_files(repository, link, paths, dependencies, source):
+    """Copy exact P9 unit artifact bytes into the canonical immutable snapshot.
+
+    This overlay is never left in the checked-out repository. A generation
+    contains all content it references; external P9 store paths are not used at
+    MCP request time. No symlink/hardlink to mutable input evidence is created.
+    """
+    if link is None:
+        yield
+        return
+    folder = Path(link['unit_directory']).resolve(strict=True)
+    verified = link['unit_files']
+    if not isinstance(verified, dict) or not verified:
+        raise ValueError('P9 unit generation has no immutable artifact files')
+    overlay = Path(repository) / '.nav-incremental-unit-overlay'
+    if overlay.exists() or overlay.is_symlink():
+        raise ValueError('Refusing pre-existing P9 overlay path')
+    overlay.mkdir(mode=0o700)
+    try:
+        for relative, expected in sorted(verified.items()):
+            original = safe_file(folder, relative)
+            if not original.is_file() or digest(original.read_bytes()) != expected:
+                raise ValueError('P9 unit source file changed after verification')
+            destination = safe_file(overlay, relative)
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(original, destination)
+            if digest(destination.read_bytes()) != expected:
+                raise ValueError('P9 unit overlay verification mismatch')
+            new_path = str(destination.relative_to(repository))
+            paths.add(new_path)
+            dependencies[new_path] = [source]
+        yield
+    finally:
+        shutil.rmtree(overlay)
 
 
 def stage_repository(store, repository, *, incremental_attestation=None,
@@ -394,32 +436,34 @@ def stage_repository(store, repository, *, incremental_attestation=None,
         paths.add(source_body_index)
         dependencies[source_body_index] = [source]
     add_verified_semantic_evidence(repository, paths, dependencies, source, source_body_index)
-    files = {p:digest((repository/p).read_bytes()) for p in sorted(paths)}
-    bound = {p:{dep:files[dep] for dep in dependencies[p]} for p in sorted(paths)}
-    snapshot = {'source_zip_sha256':source_digest,'historical_analysis_fingerprint':state['analysis_fingerprint'],
-                'historical_global_fingerprint':state['global_analysis_fingerprint'],
-                'candidate_count':len(candidates['candidates']),
-                'historical_candidate_lineage':{key:candidates[key] for key in
-                    ('analysis_fingerprint','source_sha','global_analysis_fingerprint')},
-                'scope':'artifact_migration_original_producer_provenance_retained',
-                'retrieval_implementation':{str(p.relative_to(repository)):digest(p.read_bytes())
-                    for p in sorted((repository/'src/nav_ai').glob('*.py'))}}
+    with _staged_verified_unit_files(
+            repository, verified_unit_link, paths, dependencies, source):
+        files = {p:digest((repository/p).read_bytes()) for p in sorted(paths)}
+        bound = {p:{dep:files[dep] for dep in dependencies[p]} for p in sorted(paths)}
+        snapshot = {'source_zip_sha256':source_digest,'historical_analysis_fingerprint':state['analysis_fingerprint'],
+                    'historical_global_fingerprint':state['global_analysis_fingerprint'],
+                    'candidate_count':len(candidates['candidates']),
+                    'historical_candidate_lineage':{key:candidates[key] for key in
+                        ('analysis_fingerprint','source_sha','global_analysis_fingerprint')},
+                    'scope':'artifact_migration_original_producer_provenance_retained',
+                    'retrieval_implementation':{str(p.relative_to(repository)):digest(p.read_bytes())
+                        for p in sorted((repository/'src/nav_ai').glob('*.py'))}}
 
-    # Observed build inputs are not an attestation of historical artifact compatibility.
-    # Keep them separate until the selective/full acceptance gate supplies proof.
-    if repository == Path(__file__).resolve().parents[2]:
-        # Git-backed semantic identities cannot be computed in the minimal Docker
-        # context (no .git metadata). Never replace them with working-tree hashes:
-        # those would claim a different identity. Record the limitation explicitly.
-        if (repository / '.git').exists():
-            snapshot['observed_build_identities'] = current_identities()
-        else:
-            snapshot['observed_build_identities_status'] = 'unavailable_no_git_metadata'
-    snapshot['lifecycle_compatibility'] = 'unproved'
-    snapshot = bind_incremental_source_snapshot(
-        snapshot, source_digest, incremental_attestation, verified_unit_link,
-    )
-    return store.stage(repository,snapshot=snapshot,files=files,dependencies=bound)
+        # Observed build inputs are not an attestation of historical artifact compatibility.
+        # Keep them separate until the selective/full acceptance gate supplies proof.
+        if repository == Path(__file__).resolve().parents[2]:
+            # Git-backed semantic identities cannot be computed in the minimal Docker
+            # context (no .git metadata). Never replace them with working-tree hashes:
+            # those would claim a different identity. Record the limitation explicitly.
+            if (repository / '.git').exists():
+                snapshot['observed_build_identities'] = current_identities()
+            else:
+                snapshot['observed_build_identities_status'] = 'unavailable_no_git_metadata'
+        snapshot['lifecycle_compatibility'] = 'unproved'
+        snapshot = bind_incremental_source_snapshot(
+            snapshot, source_digest, incremental_attestation, verified_unit_link,
+        )
+        return store.stage(repository,snapshot=snapshot,files=files,dependencies=bound)
 
 
 def hashlib_sha1_blob(content):

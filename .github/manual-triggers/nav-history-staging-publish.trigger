@@ -15,3 +15,8 @@ request: resume verified private SQLite snapshot, verify no new duplicate genera
 scope: tests/test_nav_zip_history.py, tests/test_nav_history_private_store.py and staging S3/MCP readback
 paid_ai: disabled - no Gemini or Vertex API calls
 sequence: incremental-history-20270101-01
+
+request: verify byte-immutable SQLite no-change source replay and reused private generation
+reason: previous source-stable run mutated DB SHA during init_db and unnecessarily uploaded 195MB
+paid_ai: disabled
+sequence: incremental-history-20270101-02

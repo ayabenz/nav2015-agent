@@ -198,6 +198,11 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
                     "generated",
                 ))
         complete_store = GenerationStore(self.root / "complete-current-generation")
+        with self.assertRaisesRegex(ValueError, "per-candidate Native SQLite"):
+            package_current_generation(
+                candidate, evidence, stages, self.root, complete_store,
+                "current-nav-source.zip", semantic_manifest.name,
+            )
         bundled = package_current_generation(
             candidate, evidence, stages, self.root, complete_store,
             "current-nav-source.zip", semantic_manifest.name,

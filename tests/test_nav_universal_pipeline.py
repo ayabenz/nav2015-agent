@@ -4,6 +4,8 @@ import json
 import hashlib
 import zipfile
 import sqlite3
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -288,6 +290,16 @@ class UniversalPipelineTests(unittest.TestCase):
         self.assertEqual(mode, "selected")
         self.assertEqual(chosen, ["tests/test_nav_test_batch_selector.py"])
         self.assertEqual(decision, "conservative_all")
+        completed = subprocess.run([
+            sys.executable, "scripts/select_nav_test_batch.py",
+            "--source-impact", str(file),
+            "--database", str(self.path),
+            "--previous-graph", str(self.old_graph),
+            "--current-graph", str(self.new_graph),
+            "--scopes", "selector",
+        ], check=True, capture_output=True, text=True)
+        self.assertIn("mode=selected", completed.stdout)
+        self.assertIn("source_impact_mode=conservative_all", completed.stdout)
         with sqlite3.connect(self.old_graph) as db:
             db.execute("INSERT INTO edges VALUES(?,?)", ("Codeunit1", "Codeunit3"))
         with self.assertRaisesRegex(ValueError, "differs"):

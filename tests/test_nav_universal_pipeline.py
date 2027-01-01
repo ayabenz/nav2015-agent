@@ -165,6 +165,21 @@ class UniversalPipelineTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "differs"):
             verify_impact_manifest(plan, self.path, self.old_graph, self.new_graph)
 
+    def test_graph_bytes_change_invalidates_attested_plan(self):
+        plan = self.plan()
+        with sqlite3.connect(self.old_graph) as db:
+            db.execute("INSERT INTO edges VALUES(?,?)", ("Codeunit1", "Codeunit2"))
+        with self.assertRaisesRegex(ValueError, "differs"):
+            verify_impact_manifest(plan, self.path, self.old_graph, self.new_graph)
+
+    def test_missing_explicit_graph_is_not_accepted(self):
+        with self.assertRaisesRegex(ValueError, "missing"):
+            make_impact_manifest(
+                self.path, self.a, self.b,
+                Path(self.tmp.name) / "deleted.db", self.new_graph,
+                self.fp, self.fp,
+            )
+
     def test_snapshot_reverse_ancestry_rejected(self):
         with self.assertRaisesRegex(ValueError, "ancestor"):
             self.plan(before=self.b, after=self.a)

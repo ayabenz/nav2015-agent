@@ -1,0 +1,65 @@
+name: P10 Real NAV Test Original Source Runtime Coverage (manual)
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/nav-source-history-20261231]
+    paths: ['.github/manual-triggers/nav-p10-source-runtime.trigger']
+permissions:
+  contents: read
+concurrency:
+  group: nav-p10-source-runtime-audit
+  cancel-in-progress: false
+jobs:
+  observed-source-dependencies:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      PYTHONPATH: src:.
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Set original NAV source and immutable fingerprint
+        run: |
+          set -euo pipefail
+          original='data/input/datascrip/datascrip.zip'
+          test -f "$original"
+          echo "NAV_TEST_ORIGINAL_SOURCE_SHA256=$(sha256sum "$original" | cut -d ' ' -f1)" >> "$GITHUB_ENV"
+          echo 'NAV_TEST_RUNTIME_SOURCE_FILES=["data/input/datascrip/datascrip.zip"]' >> "$GITHUB_ENV"
+          echo "NAV_TEST_RUNTIME_COVERAGE_DIR=$RUNNER_TEMP/nav-p10-observation" >> "$GITHUB_ENV"
+      - name: Verify runtime observer and real source resolver tests
+        run: |
+          set -euo pipefail
+          python -m pip install -q 'pytest>=8,<10'
+          python -m pytest -p nav_history.pytest_nav_source_coverage -q \
+            tests/test_cal_lexer.py \
+            tests/test_object_resolver_datascrip.py
+      - name: Verify all observed test receipts are non-authorizing
+        run: |
+          python - <<'PY'
+          import glob,json,os,pathlib
+          folder=pathlib.Path(os.environ['NAV_TEST_RUNTIME_COVERAGE_DIR'])
+          records=[json.loads(pathlib.Path(f).read_text()) for f in glob.glob(str(folder/'*.json'))]
+          if not records:raise SystemExit('NAV Test source coverage observer produced no records')
+          if any(row['safe_to_skip'] or row['trace_completeness_proved']
+                 or row['original_source_sha256']!=os.environ['NAV_TEST_ORIGINAL_SOURCE_SHA256']
+                 for row in records):
+              raise SystemExit('Runtime observation incorrectly authorized skipping')
+          report={'schema':'nav-p10-real-test-observation-summary-v1',
+             'tested_cases':len(records),
+             'observed_original_source_cases':sum(bool(r['observed_source_accesses']) for r in records),
+             'unresolved_side_effect_cases':sum(bool(r['unresolved_side_effects']) for r in records),
+             'skipping_authorized':False,'complete_branch_coverage_verified':False}
+          (folder.parent/'p10-observation-summary.json').write_text(json.dumps(report,sort_keys=True,indent=2))
+          print('NAV_P10_OBSERVED_SOURCE_DEPENDENCIES',json.dumps(report,sort_keys=True))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: p10-nav-source-runtime-observation-\${{ github.run_id }}
+          path: \${{ runner.temp }}/p10-observation-summary.json
+          retention-days: 14

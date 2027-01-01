@@ -27,8 +27,8 @@ def _archive(*sources: str):
 def _unit(number: int, name: str, method: str, source: str,
           variables: str = "") -> str:
     return (f"OBJECT Codeunit {number} {name}\n{{\n"
-            "OBJECT-PROPERTIES\n{\n Date=01/01/26;\n}\n"
-            "CODE\n{\n" + variables +
+            "  OBJECT-PROPERTIES\n  {\n   Date=01/01/26;\n  }\n"
+            "  CODE\n  {\n" + variables +
             f" PROCEDURE {method}();\n BEGIN\n  {source}\n END;\n"
             "}\n}\n")
 

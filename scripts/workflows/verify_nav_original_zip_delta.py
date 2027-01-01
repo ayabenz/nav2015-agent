@@ -41,8 +41,14 @@ def simulate(original: Path, history: Path, graph: Path, report_path: Path) -> d
                 if target_identity is None and member.filename.lower().endswith(".txt"):
                     source_text = original_member.decode("cp1252", errors="replace")
                     head = OBJECT.search(source_text)
-                    statement = BEGIN.search(source_text, head.end()) if head else None
-                    if statement and "PROCEDURE" in source_text[head.end():statement.start()].upper():
+                    procedure = (re.search(
+                        r"(?mi)^\s*(?:LOCAL\s+)?PROCEDURE\s+",
+                        source_text[head.end():],
+                    ) if head else None)
+                    statement = (BEGIN.search(
+                        source_text, head.end() + procedure.end()
+                    ) if procedure else None)
+                    if statement:
                         # A genuine procedure body revision without changing a
                         # business action; no object IDs or process rules are chosen.
                         marker = "  // synthetic-source-history-integrity-test"

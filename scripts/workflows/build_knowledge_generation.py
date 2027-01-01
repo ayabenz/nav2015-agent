@@ -128,6 +128,13 @@ def main():
                 raise ValueError('P11 staged generation lacks source-backed incremental candidate')
             receipt['incremental_staged_generation_sha256']=candidate['candidate_sha256']
         receipt.update(verify_local_generation(folder))
+        if candidate is not None:
+            provenance = manifest["snapshot"].get("incremental_current_evidence_candidate")
+            if (not isinstance(provenance, dict)
+                    or provenance.get("candidate_sha256") != candidate["candidate_sha256"]
+                    or provenance.get("activation_authorized") is not False):
+                raise ValueError("Staged generation dropped the verified incremental provenance")
+            receipt["incremental_staged_generation_sha256"] = candidate["candidate_sha256"]
         receipt['generation_path']=str(folder.resolve())
     finally:
         receipt['elapsed_seconds']=round(time.monotonic()-start,3)

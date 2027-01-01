@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
+import os
 import json
 import re
 from pathlib import Path
@@ -37,6 +39,23 @@ def plan_nav_test_impact(impact: dict, coverage: dict | None,
                 "selected": tests, "skipped": [], "semantic_correctness_verified": False}
     if not isinstance(coverage, dict) or coverage.get("schema") != "nav-test-coverage-v1":
         return {"mode": "conservative_all", "reason": "coverage_receipt_missing",
+                "selected": tests, "skipped": [], "semantic_correctness_verified": False}
+    # A matching digest supplied alongside an editable receipt is integrity,
+    # NOT independent provenance. Only a separate trusted attestation key can
+    # authorize omitting a selected regression test. In its absence, run all.
+    secret = os.environ.get("NAV_TEST_COVERAGE_ATTESTATION_KEY", "")
+    signature = coverage.get("independent_attestation_sha256")
+    body = {key: value for key, value in coverage.items()
+            if key != "independent_attestation_sha256"}
+    expected_signature = hmac.new(
+        secret.encode("utf-8"),
+        json.dumps(body, sort_keys=True, separators=(",", ":")).encode(),
+        hashlib.sha256,
+    ).hexdigest() if len(secret) >= 32 else ""
+    if (not isinstance(signature, str) or not re.fullmatch(r"[0-9a-f]{64}", signature)
+            or not expected_signature
+            or not hmac.compare_digest(signature, expected_signature)):
+        return {"mode": "conservative_all", "reason": "coverage_provenance_not_authenticated",
                 "selected": tests, "skipped": [], "semantic_correctness_verified": False}
     if (coverage.get("source_impact_sha256") != impact.get("plan_sha256")
             or coverage.get("complete") is not True

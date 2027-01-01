@@ -33,6 +33,10 @@ on:
         description: Experimental; disable pytest autoloaded plugins to safely certify closed-AST source-independent tests
         type: boolean
         default: false
+      nav_runtime_coverage:
+        description: Manual opt-in original source runtime access observations; NEVER authorizes test skips
+        type: boolean
+        default: false
   pull_request:
     branches: [datascrip]
     paths:
@@ -112,6 +116,18 @@ jobs:
       - name: Setup shared NAV AI runtime
         id: nav_runtime
         uses: ./.github/actions/setup-nav-ai-runtime
+      - name: Configure read-only NAV source access evidence (manual only)
+        if: github.event_name == 'workflow_dispatch' && inputs.nav_runtime_coverage == true
+        shell: bash
+        run: |
+          set -euo pipefail
+          source='data/input/datascrip/datascrip.zip'
+          test -f "$source" || { echo "Original NAV source unavailable for tracing" >&2; exit 1; }
+          echo "NAV_TEST_ORIGINAL_SOURCE_SHA256=$(sha256sum "$source" | cut -d ' ' -f1)" >> "$GITHUB_ENV"
+          echo 'NAV_TEST_RUNTIME_SOURCE_FILES=["data/input/datascrip/datascrip.zip"]' >> "$GITHUB_ENV"
+          echo "NAV_TEST_RUNTIME_COVERAGE_DIR=$RUNNER_TEMP/nav-test-source-observations" >> "$GITHUB_ENV"
+          echo 'PYTEST_ADDOPTS=-p nav_history.pytest_nav_source_coverage' >> "$GITHUB_ENV"
+          echo 'PYTHONPATH=src:.' >> "$GITHUB_ENV"
       - name: Select test scope
         id: scope
         env:
@@ -221,6 +237,14 @@ jobs:
               assert paths.index("!.github/workflows/ukr-stage1-audit.yml") > paths.index(".github/workflows/**")
           print("CI workflow YAML and required test gates: PASS")
           PY
+      - name: Publish source access observations (not a coverage-completeness certificate)
+        if: always() && github.event_name == 'workflow_dispatch' && inputs.nav_runtime_coverage == true
+        uses: actions/upload-artifact@v4
+        with:
+          name: nav-p10-observed-source-access-${{ github.run_id }}
+          path: ${{ runner.temp }}/nav-test-source-observations/*.json
+          if-no-files-found: warn
+          retention-days: 14
       - name: Run selected test batch
         if: steps.scope.outputs.mode == 'selected'
         env:

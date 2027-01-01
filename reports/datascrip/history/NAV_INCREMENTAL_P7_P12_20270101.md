@@ -1,3 +1,13 @@
+## Final 2027-01-01 original-source P12 verification
+
+[Run #53100999064](https://github.com/ayabenz/nav2015-agent/actions/runs/53100999064) **SUCCESS**, 72 focused tests (28 source history +22 universal/source impact +18 private store +4 runtime), four real MCP stdio tools, private S3 source SHA readback, `storage_reused=true`, cleanup `reclaim_bytes=0`, no new active historical SQLite generation.
+
+Original ZIP `datascrip.zip` 4.696 object NAV; one ephemeral synthetic modification was injected into a source-discovered procedure comment; exactly **1 new object version**, **1 changed object** and **1 affected object**. Previous baseline strategy had 4.166 affected objects from the same type of change, so generalized lexical/source-change filtering reduced unnecessary invalidation by **4.165 objects** in this *comment-only* scenario. This does **not** imply a comparable reduction for actual executable changes, which still use conservative full dependency closure. Synthetic source and SQLite clone never published, tracked `datascrip.zip` unchanged; Railway production untouched.
+
+Full-source P7/P8 correctness verified in #53099394161. P9/P10/P11 opt-in verifier and selective planner tested, but actual canonical producer wiring/independent test-coverage provenance and new user ZIP remain incomplete. **P7/P8 VERIFIED; P9/P10/P11 PARTIAL; P12 synthetic original-source verified, real user ZIP E2E open; overall PARTIAL / NOT ACCEPTED.**
+
+---
+
 ## 2027-01-01 — Hasil terukur pada seluruh original NAV source dan root cause P12
 
 **P7–P8 source-backed producer parity VERIFIED (scoped)** — [workflow #53099394161](https://github.com/ayabenz/nav2015-agent/actions/runs/53099394161) SUCCESS; artifact `nav-original-source-p7p8-parity-53099394161` SHA-256 ZIP artifact `ddcbb7f6bcf70de651d24d18da6e9171f86612b82624ded4b0e735f40bee6e21`.

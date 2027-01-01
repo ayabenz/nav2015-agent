@@ -183,6 +183,16 @@ def create_server() -> MCPServer:
                                       offset=offset, max_chars=max_chars)
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def compare_nav_historical_object_versions(
+        before_commit: str, after_commit: str, object_key: str,
+        max_symbols: int = 24,
+    ) -> dict[str, Any]:
+        """Compare one NAV object's verified C/AL source at two indexed Git snapshots. Use when: determine which procedures, fields, guards, CALL sites and assignment-flow evidence changed between two commits. Inputs: two full indexed Git commit SHAs, canonical ObjectTypeID from source-history search, optional 1..32 symbol budget. Returns: before/after original source hashes, added/removed/modified symbols, static CFG/flow summary, possible effects and explicit incompleteness flags. The model must separately read original source excerpts for causal explanations. Never claim historical Git changes were deployed or executed."""
+        from nav_history.mcp_compare import compare_historical_versions
+        return compare_historical_versions(before_commit, after_commit, object_key,
+                                           max_symbols=max_symbols)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def assess_nav_evidence_sufficiency(
         company: str, requirements: list[dict], observations: list[dict],
         unresolved: list[dict] | None = None, data_dir: str = "data",

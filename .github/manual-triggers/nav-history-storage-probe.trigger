@@ -1,2 +1,2 @@
 scope=history_p3_call_graph
-# diagnostics=3
+# fixture-canonical-v4

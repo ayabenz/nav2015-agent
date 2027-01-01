@@ -8,7 +8,9 @@ and separately authored reviewer verdicts. No paid AI provider dependency.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
+import os
 import re
 
 from nav_ai.independent_explanation_evaluation import (
@@ -33,6 +35,7 @@ def evaluate_historical_answers(
     gold: list[dict], model_answers: list[dict],
     reviews: list[dict], *, expected_gold_sha256: str,
     candidate_commit: str, cohort: str = "untouched_holdout",
+    review_attestation_hmac: str = "",
 ) -> dict:
     """Only independent, real model answers can ever qualify for acceptance."""
     if not isinstance(gold, list) or not isinstance(model_answers, list):
@@ -103,7 +106,25 @@ def evaluate_historical_answers(
         and len(a.get("evidence_refs", [])) > 0
         for a in received.values()
     )
-    status = "ACCEPTED" if eligible and independently_source_attested else "NOT_ACCEPTED"
+    independent_key = os.environ.get("NAV_HISTORY_QA_REVIEW_ATTESTATION_KEY", "")
+    review_receipt = {
+        "gold_sha256": expected_gold_sha256,
+        "candidate_commit": candidate_commit,
+        "model_answers_sha256": _stable_hash(model_answers),
+        "independent_reviews_sha256": _stable_hash(reviews),
+        "original_source_attested": independently_source_attested,
+    }
+    expected_tag = hmac.new(
+        independent_key.encode("utf-8"),
+        json.dumps(review_receipt, sort_keys=True, separators=(",", ":")).encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest() if len(independent_key) >= 32 else ""
+    external_attestation_valid = bool(
+        expected_tag and isinstance(review_attestation_hmac, str)
+        and hmac.compare_digest(expected_tag, review_attestation_hmac)
+    )
+    status = ("ACCEPTED" if eligible and independently_source_attested
+              and external_attestation_valid else "NOT_ACCEPTED")
     return {
         "status": status,
         "reason": (
@@ -119,5 +140,6 @@ def evaluate_historical_answers(
         "missing_obligation_count": metrics["missing_obligation_count"],
         "abstention_accuracy": metrics["abstention_accuracy"],
         "original_source_independently_attested": independently_source_attested,
+        "external_review_attestation_verified": external_attestation_valid,
         "candidate_commit": candidate_commit,
     }

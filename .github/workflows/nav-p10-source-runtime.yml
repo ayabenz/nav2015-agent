@@ -31,6 +31,21 @@ jobs:
           echo "NAV_TEST_ORIGINAL_SOURCE_SHA256=$(sha256sum "$original" | cut -d ' ' -f1)" >> "$GITHUB_ENV"
           echo 'NAV_TEST_RUNTIME_SOURCE_FILES=["data/input/datascrip/datascrip.zip"]' >> "$GITHUB_ENV"
           echo "NAV_TEST_RUNTIME_COVERAGE_DIR=$RUNNER_TEMP/nav-p10-observation" >> "$GITHUB_ENV"
+      - name: Verify NAV Test coverage publication order
+        run: |
+          python -m pip install -q 'PyYAML>=6,<7'
+          python - <<'PY'
+          import pathlib, yaml
+          workflow = yaml.safe_load(pathlib.Path('.github/workflows/python-tests.yml').read_text())
+          steps = workflow['jobs']['pytest']['steps']
+          uploads = [i for i,s in enumerate(steps) if s.get('name','').startswith('Publish source access observations')]
+          tests = [i for i,s in enumerate(steps) if '.venv/bin/python -m pytest' in s.get('run','')]
+          assert len(uploads) == 1 and tests and max(tests) < uploads[0], 'Coverage publication must follow every test path'
+          upload = steps[uploads[0]]
+          assert 'always()' in upload['if'] and 'nav_runtime_coverage == true' in upload['if']
+          assert upload['uses'].startswith('actions/upload-artifact@')
+          print('NAV_P10_COVERAGE_PUBLICATION_ORDER_VERIFIED', len(tests))
+          PY
       - name: Verify runtime observer and real source resolver tests
         run: |
           set -euo pipefail
@@ -60,6 +75,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: success()
         with:
-          name: p10-nav-source-runtime-observation-\${{ github.run_id }}
-          path: \${{ runner.temp }}/p10-observation-summary.json
+          name: p10-nav-source-runtime-observation-${{ github.run_id }}
+          path: ${{ runner.temp }}/p10-observation-summary.json
+          if-no-files-found: error
           retention-days: 14

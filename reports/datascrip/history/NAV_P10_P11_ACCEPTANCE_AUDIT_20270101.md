@@ -1,3 +1,11 @@
+## Original NAV Test inventory audit — final measured result
+
+[CI #53121491140](https://github.com/ayabenz/nav2015-agent/actions/runs/53121491140) **SUCCESS**: 75 selected unittest plus 29 legacy pytest = **104 tests passed**, all targeted. Real NAV Test selector `GROUPS` inventory contains **27 unique tests**. Independently reproducible source-independent AST proofs eligible **0/27**, mandatory unknown **27/27**. This is conclusive evidence that the current P10 conservative producer does **not** accelerate any existing selected NAV tests under the strict proof policy. Claiming "P10 ACCEPTED" would be false. A complete, independently measured test-to-original-NAV-object dependency/branch coverage producer must be implemented and verified on unseen source changes before meaningful source-based skipping can be enabled.
+
+P11 verified concrete original-source and synthetic physical-SQLite generation contracts, plus two authenticated live Railway staging tool verifiers, but remote staging still serves the unchanged baseline generation. No source-updated complete Native/semantic/graph/symbol generation has been activated or verified remotely. **P11 likewise NOT ACCEPTED end-to-end.**
+
+---
+
 # NAV2015 — P10/P11 Acceptance Audit (1 Januari 2027)
 
 ## Keputusan

@@ -228,7 +228,7 @@ def verify_incremental_unit_link(candidate, unit_receipt, unit_store):
             or unit_receipt.get('activation_authorized') is not False
             or unit_receipt.get('semantic_answer_accuracy_verified') is not False):
         raise ValueError('P9 unit producer is not an exact subset of P11 current source')
-    _, manifest = unit_store.validate(unit_receipt['generation'])
+    folder, manifest = unit_store.validate(unit_receipt['generation'])
     snapshot = manifest['snapshot']
     if (snapshot.get('source_zip_sha256') != candidate['source_zip_sha256']
             or snapshot.get('source_snapshot') != candidate['source_snapshot']

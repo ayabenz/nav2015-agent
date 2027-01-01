@@ -66,10 +66,9 @@ def plan_nav_test_impact(impact: dict, coverage: dict | None,
     selected, skipped = [], []
     for test in tests:
         proof = coverage["tests"][test]
-        file_path = (source_root / test).resolve()
+        from src.nav_history.test_coverage_producer import read_pinned_test_bytes
         try:
-            file_path.relative_to(source_root.resolve())
-            bytes_ = file_path.read_bytes()
+            bytes_ = read_pinned_test_bytes(source_root, test)
         except (OSError, ValueError):
             return {"mode": "conservative_all", "reason": "test_file_unverifiable",
                     "selected": tests, "skipped": [], "semantic_correctness_verified": False}

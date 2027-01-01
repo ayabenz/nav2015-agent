@@ -1,2 +1,2 @@
-scope=history_p5_original
-# verify=2-executable-sha
+scope=history_p5_integrity
+# verification=5-semantic-status

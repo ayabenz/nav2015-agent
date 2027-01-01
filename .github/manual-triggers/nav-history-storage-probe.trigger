@@ -55,3 +55,8 @@ request: P12 root cause identity casing normalisation after failed 53099810952
 scope: test_nav_universal_pipeline.py, test_nav_p12_incremental_e2e.py, source history; no full Hardened
 model_spend: no Gemini/Vertex
 sequence: p12-object-identity-normalization-20270101-02
+
+request: P9-P12 final CLI integration with src object identity stable, verify staged generation using two synthetic ZIP versions, validate NAV Test selector CLI
+scope: test_nav_universal_pipeline.py and test_nav_p12_incremental_e2e.py, private-store tests only
+paid_ai: disabled
+sequence: p9p12-cli-integration-20270101-03

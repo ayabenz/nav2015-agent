@@ -129,3 +129,8 @@ request: independently reproduced P10 closed AST negative-dependency proof with 
 scope: tests/test_nav_p10_coverage_producer.py tests/test_nav_p11_runtime_evidence.py tests/test_nav_universal_pipeline.py tests/test_nav_p12_incremental_e2e.py and existing relevant stage tests
 paid_ai: disabled; full Hardened rebuild: disabled; production deploy: disabled
 sequence: p10p11-sparse-static-physical-20270101-02
+
+request: rerun P10 conservative sorted selection after CI #53120575680 test-expectation mismatch, plus P11 SQLite integrity and legacy safety
+scope: P10 coverage test; P11 runtime evidence and source impact regression
+paid_ai: disabled
+sequence: p10p11-scope-order-20270101-03

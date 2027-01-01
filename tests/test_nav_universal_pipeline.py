@@ -178,6 +178,62 @@ class UniversalPipelineTests(unittest.TestCase):
         self.assertTrue(destination.exists())
         self.assertFalse((root / "active.json").exists())
 
+    def test_p9_selective_knowledge_reuse_requires_complete_external_attestation(self):
+        for graph in (self.old_graph, self.new_graph):
+            with sqlite3.connect(graph) as db:
+                db.execute("DELETE FROM edges")
+        impact = self.plan()
+        self.assertEqual(impact["stages"]["hardened_stage_knowledge"]["mode"],
+                         "selective_candidate")
+        root = Path(self.tmp.name) / "p9-knowledge"
+        root.mkdir()
+        previous, fresh = {}, {}
+        for unit, source_sha in impact["current_object_sha256"].items():
+            filename = unit + ".json"
+            (root / filename).write_text(unit)
+            record = {
+                "stage": "hardened_stage_knowledge",
+                "object_source_sha256": source_sha,
+                "analyzer_fingerprint": self.fp,
+                "artifact_path": filename,
+                "artifact_sha256": hashlib.sha256(unit.encode()).hexdigest(),
+            }
+            if unit == "codeunit1":
+                previous[unit] = record
+            else:
+                fresh[unit] = record
+        attestation = {
+            "schema": "nav-dependency-completeness-v1",
+            "impact_sha256": impact["plan_sha256"],
+            "previous_graph_sha256": impact["previous_graph_sha256"],
+            "current_graph_sha256": impact["current_graph_sha256"],
+            "analyzer_fingerprint": self.fp,
+            "complete": True,
+            "unresolved_dependencies": 0,
+            "unit_inventory": sorted(impact["current_object_sha256"]),
+            "safe_reuse_candidates": ["codeunit1"],
+        }
+        digest = hashlib.sha256(json.dumps(
+            attestation, sort_keys=True, separators=(",", ":")
+        ).encode()).hexdigest()
+        with self.assertRaisesRegex(ValueError, "Missing or invalid"):
+            reconcile_knowledge_units(
+                impact, "hardened_stage_knowledge", previous, fresh, root)
+        generation = reconcile_knowledge_units(
+            impact, "hardened_stage_knowledge", previous, fresh, root,
+            attestation, digest)
+        self.assertEqual(generation["reused"], ["codeunit1"])
+        self.assertEqual(generation["replaced"], ["codeunit2"])
+        self.assertFalse(generation["activation_authorized"])
+        attestation["unresolved_dependencies"] = 1
+        compromised = hashlib.sha256(json.dumps(
+            attestation, sort_keys=True, separators=(",", ":")
+        ).encode()).hexdigest()
+        with self.assertRaisesRegex(ValueError, "Missing or invalid"):
+            reconcile_knowledge_units(
+                impact, "hardened_stage_knowledge", previous, fresh, root,
+                attestation, compromised)
+
     def test_knowledge_generation_source_change_refuses_unproved_partial_merge(self):
         impact = self.plan()
         root = Path(self.tmp.name) / "delta"

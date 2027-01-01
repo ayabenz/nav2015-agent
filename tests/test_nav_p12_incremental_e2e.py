@@ -163,6 +163,40 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
         candidate["candidate_sha256"] = digest({
             k: v for k, v in candidate.items() if k != "candidate_sha256"
         })
+        # The real Native engine consists of a global catalog plus separate
+        # original-source candidate SQLite and structural evidence files.
+        native_root = self.root / "native"
+        (native_root / "candidates").mkdir(parents=True)
+        (native_root / "structural").mkdir()
+        native_catalog = native_root / "catalog.sqlite"
+        with sqlite3.connect(native_catalog) as db:
+            db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT)")
+            db.executemany("INSERT INTO metadata VALUES (?,?)", [
+                ("schema_version", "1"), ("candidate_count", "2"),
+                ("inventory_count", "2"),
+                ("source_sha", json.dumps(plan["after_snapshot"])),
+            ])
+            db.execute("CREATE TABLE candidates("
+                       "candidate_id TEXT PRIMARY KEY,source_sha TEXT,"
+                       "detail_path TEXT,detail_sha256 TEXT,detail_bytes INTEGER,"
+                       "extra_path TEXT,extra_sha256 TEXT,status TEXT)")
+            for number in (1, 2):
+                name = "native/candidates/" + str(number) + ".sqlite"
+                file = self.root / name
+                with sqlite3.connect(file) as candidate_db:
+                    candidate_db.execute("CREATE TABLE evidence(id INTEGER,source TEXT)")
+                    candidate_db.execute("INSERT INTO evidence VALUES (?,?)",
+                                         (number, plan["after_snapshot"]))
+                structural = self.root / "native/structural" / (str(number) + ".json")
+                structural.write_text(json.dumps({"unit": number}))
+                db.execute("INSERT INTO candidates VALUES(?,?,?,?,?,?,?,?)", (
+                    "Object " + str(number), plan["after_snapshot"], name,
+                    hashlib.sha256(file.read_bytes()).hexdigest(),
+                    file.stat().st_size,
+                    str(structural.relative_to(self.root)),
+                    hashlib.sha256(structural.read_bytes()).hexdigest(),
+                    "generated",
+                ))
         complete_store = GenerationStore(self.root / "complete-current-generation")
         bundled = package_current_generation(
             candidate, evidence, stages, self.root, complete_store,
@@ -202,40 +236,6 @@ class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
                 complete_store, "current-nav-source.zip", semantic_manifest.name,
             )
         original.write_bytes(saved)
-        # The real Native engine consists of a global catalog plus separate
-        # original-source candidate SQLite and structural evidence files.
-        native_root = self.root / "native"
-        (native_root / "candidates").mkdir(parents=True)
-        (native_root / "structural").mkdir()
-        native_catalog = native_root / "catalog.sqlite"
-        with sqlite3.connect(native_catalog) as db:
-            db.execute("CREATE TABLE metadata(key TEXT PRIMARY KEY,value TEXT)")
-            db.executemany("INSERT INTO metadata VALUES (?,?)", [
-                ("schema_version", "1"), ("candidate_count", "2"),
-                ("inventory_count", "2"),
-                ("source_sha", json.dumps(plan["after_snapshot"])),
-            ])
-            db.execute("CREATE TABLE candidates("
-                       "candidate_id TEXT PRIMARY KEY,source_sha TEXT,"
-                       "detail_path TEXT,detail_sha256 TEXT,detail_bytes INTEGER,"
-                       "extra_path TEXT,extra_sha256 TEXT,status TEXT)")
-            for number in (1, 2):
-                name = "native/candidates/" + str(number) + ".sqlite"
-                file = self.root / name
-                with sqlite3.connect(file) as candidate_db:
-                    candidate_db.execute("CREATE TABLE evidence(id INTEGER,source TEXT)")
-                    candidate_db.execute("INSERT INTO evidence VALUES (?,?)",
-                                         (number, plan["after_snapshot"]))
-                structural = self.root / "native/structural" / (str(number) + ".json")
-                structural.write_text(json.dumps({"unit": number}))
-                db.execute("INSERT INTO candidates VALUES(?,?,?,?,?,?,?,?)", (
-                    "Object " + str(number), plan["after_snapshot"], name,
-                    hashlib.sha256(file.read_bytes()).hexdigest(),
-                    file.stat().st_size,
-                    str(structural.relative_to(self.root)),
-                    hashlib.sha256(structural.read_bytes()).hexdigest(),
-                    "generated",
-                ))
         # P9 producer is now materialized as real immutable bytes, not merely
         # a candidate list, and must attach to the *same* P11 current snapshot.
         p9_old = {"codeunit1": self.receipt("hardened_stage_knowledge", "codeunit1")}

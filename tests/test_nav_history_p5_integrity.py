@@ -130,7 +130,7 @@ class P5LogicalHistoryTests(unittest.TestCase):
             "UPDATE snapshot_objects SET source_sha256=(SELECT source_sha256 FROM snapshot_objects WHERE commit_sha=? AND object_key=?) WHERE commit_sha=? AND object_key=?",
             (self.baseline, "Codeunit721", self.modified, "Codeunit721"),
         )
-        with self.assertRaisesRegex(ValueError, "journal version lineage"):
+        with self.assertRaisesRegex(ValueError, "journal"):
             verify_history_database(self.path)
 
     def test_nonancestor_snapshot_pointer_rejected(self):

@@ -35,7 +35,9 @@ def verify_native_candidate_catalog(catalog: Path, evidence_root: Path,
     root = Path(evidence_root).resolve(strict=True)
     catalog = Path(catalog).resolve(strict=True)
     catalog.relative_to(root)
-    if catalog.open("rb").read(16) != b"SQLite format 3\x00":
+    with catalog.open("rb") as stream:
+        header = stream.read(16)
+    if header != b"SQLite format 3\x00":
         raise ValueError("Native catalog is not SQLite")
     inventory = []
     used = set()

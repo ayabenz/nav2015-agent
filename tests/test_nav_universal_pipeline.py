@@ -1,5 +1,6 @@
 """Independent fixture-based tests for universal incremental pipeline plans."""
 import io
+import json
 import hashlib
 import zipfile
 import sqlite3
@@ -11,6 +12,7 @@ from src.nav_history.zip_history import init_db, ingest_snapshot
 from src.nav_history.incremental_pipeline import make_impact_manifest, verify_impact_manifest
 from src.nav_history.stage_reuse import plan_verified_unit_reuse
 from src.nav_history.knowledge_delta import reconcile_knowledge_units, write_immutable_generation_manifest
+from src.nav_history.test_impact import plan_nav_test_impact
 def archive(body):
     target = io.BytesIO()
     with zipfile.ZipFile(target, "w", compression=zipfile.ZIP_DEFLATED) as z:
@@ -204,6 +206,44 @@ class UniversalPipelineTests(unittest.TestCase):
                             previous_analyzer_fingerprint="1" * 64)
         select = plan_verified_unit_reuse(changed, "nav_test", {unit: proof}, Path(self.tmp.name))
         self.assertEqual(select["reusable_count"], 0)
+
+    def test_nav_test_requires_independent_coverage_digest(self):
+        plan = self.plan()
+        base = Path(self.tmp.name)
+        names = ["tests/test_source.py", "tests/test_unrelated.py"]
+        for name in names:
+            f = base / name
+            f.parent.mkdir(exist_ok=True)
+            f.write_text(name)
+        receipt = {
+            "schema": "nav-test-coverage-v1",
+            "source_impact_sha256": plan["plan_sha256"],
+            "complete": True,
+            "tests": {
+                names[0]: {"source_dependencies": ["codeunit2"],
+                           "test_sha256": hashlib.sha256(names[0].encode()).hexdigest(),
+                           "dynamic_dependencies_resolved": True},
+                names[1]: {"source_dependencies": [],
+                           "test_sha256": hashlib.sha256(names[1].encode()).hexdigest(),
+                           "dynamic_dependencies_resolved": True},
+            },
+        }
+        safe_default = plan_nav_test_impact(plan, receipt, names, base)
+        self.assertEqual(safe_default["mode"], "conservative_all")
+        self.assertEqual(safe_default["selected"], names)
+        sha = hashlib.sha256(json.dumps(
+            receipt, sort_keys=True, separators=(",", ":")
+        ).encode()).hexdigest()
+        selection = plan_nav_test_impact(plan, receipt, names, base, sha)
+        self.assertEqual(selection["selected"], [names[0]])
+        self.assertEqual(selection["skipped"], [names[1]])
+        # Unknown dependency and tampered receipts must not silently omit tests.
+        receipt["tests"][names[1]]["source_dependencies"] = ["unindexed_object"]
+        sha2 = hashlib.sha256(json.dumps(
+            receipt, sort_keys=True, separators=(",", ":")
+        ).encode()).hexdigest()
+        self.assertEqual(plan_nav_test_impact(plan, receipt, names, base, sha2)["mode"],
+                         "conservative_all")
 
     def test_missing_graph_fails_closed(self):
         plan = self.plan(prior=False)

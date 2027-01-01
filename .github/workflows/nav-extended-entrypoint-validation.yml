@@ -302,13 +302,6 @@ jobs:
           path: .cache/extended-entrypoint-extraction/
           key: extended-extraction-v1-${{ runner.os }}-${{ github.run_id }}
 
-      - name: Save isolated experimental unit extraction cache after verified output
-        if: steps.validation-cache.outputs.cache-hit != 'true' && inputs.unit_cache_mode == 'verified-unit' && success()
-        uses: actions/cache/save@v6
-        with:
-          path: .cache/extended-unit-experiment/
-          key: nav-extended-unit-experiment-v1-${{ runner.os }}-${{ github.run_id }}
-
       - name: Stage extended validation result for cache
         if: steps.validation-cache.outputs.cache-hit != 'true' && inputs.unit_cache_mode != 'verified-unit' && success()
         run: |
@@ -395,6 +388,13 @@ jobs:
           zip -1 -r extended-entrypoint-validation.zip extended_entrypoints
           unzip -t extended-entrypoint-validation.zip
           sha256sum extended-entrypoint-validation.zip
+
+      - name: Save isolated experimental unit extraction cache after verified output
+        if: steps.validation-cache.outputs.cache-hit != 'true' && inputs.unit_cache_mode == 'verified-unit' && success()
+        uses: actions/cache/save@v6
+        with:
+          path: .cache/extended-unit-experiment/
+          key: nav-extended-unit-experiment-v1-${{ runner.os }}-${{ github.run_id }}
 
       - name: Publish validation summary
         if: always()

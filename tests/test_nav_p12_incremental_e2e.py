@@ -1,0 +1,186 @@
+"""P12 independent two-ZIP NAV source update through all offline generation gates.
+
+No production pointers, no hardcoded business answers and no paid models.
+This proves generic machinery on synthetic branch changes; real new Datascrip ZIP
+and remote authenticated staging remain separate acceptance prerequisites.
+"""
+from __future__ import annotations
+
+import hashlib
+import io
+import json
+import sqlite3
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+from src.nav_history.zip_history import init_db, ingest_snapshot
+from src.nav_history.incremental_pipeline import make_impact_manifest, verify_impact_manifest
+from src.nav_history.knowledge_delta import reconcile_knowledge_units
+from src.nav_history.current_generation_gate import propose_current_generation
+
+
+def cal_source(oid, suffix=""):
+    return (f"OBJECT Codeunit {oid} Demo{oid}\n{{\n"
+            "OBJECT-PROPERTIES\n{\n Date=01/01/26;\n Modified=Yes;\n}\n"
+            f"CODE\n{{\n PROCEDURE Run();\n BEGIN\n {suffix}\n END;\n}}\n}}\n")
+
+
+def archive(objects):
+    file = io.BytesIO()
+    with zipfile.ZipFile(file, "w", compression=zipfile.ZIP_DEFLATED) as zipfile_:
+        zipfile_.writestr("all.txt", "".join(objects).encode("cp1252"))
+    return file.getvalue()
+
+
+def make_graph(path, edges):
+    with sqlite3.connect(path) as db:
+        db.execute("CREATE TABLE edges(src_object TEXT, dst_object TEXT)")
+        db.executemany("INSERT INTO edges VALUES (?,?)", edges)
+
+
+def digest(payload):
+    return hashlib.sha256(json.dumps(
+        payload, sort_keys=True, separators=(",", ":")
+    ).encode()).hexdigest()
+
+
+class TwoVersionSourceToCurrentEvidence(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name)
+        self.history = self.root / "history.sqlite"
+        self.before_graph = self.root / "before.sqlite"
+        self.after_graph = self.root / "after.sqlite"
+        self.initial = "1" * 40
+        self.updated = "2" * 40
+        self.analyzer = "f" * 64
+        with sqlite3.connect(self.history) as db:
+            init_db(db)
+            first = archive([cal_source(1), cal_source(2), cal_source(3)])
+            second = archive([cal_source(1), cal_source(2, "ERROR('changed');"),
+                              cal_source(4)])
+            ingest_snapshot(db, self.initial, None, "zip-one", first,
+                            "2027-01-01", "fixture", "baseline")
+            ingest_snapshot(db, self.updated, self.initial, "zip-two", second,
+                            "2027-01-01", "fixture", "one change, one deletion, one addition")
+        make_graph(self.before_graph, [("Codeunit3", "Codeunit2")])
+        make_graph(self.after_graph, [("Codeunit4", "Codeunit2")])
+        self.impact = make_impact_manifest(
+            self.history, self.initial, self.updated,
+            self.before_graph, self.after_graph, self.analyzer, self.analyzer)
+
+    def receipt(self, stage, unit):
+        name = f"{stage}.{unit}.json"
+        file = self.root / name
+        file.write_text(f'{{"unit":"{unit}","stage":"{stage}"}}')
+        return {
+            "stage": stage,
+            "object_source_sha256": self.impact["current_object_sha256"][unit],
+            "analyzer_fingerprint": self.analyzer,
+            "artifact_path": name,
+            "artifact_sha256": hashlib.sha256(file.read_bytes()).hexdigest(),
+        }
+
+    def attestation(self, reuse=None):
+        record = {
+            "schema": "nav-dependency-completeness-v1",
+            "impact_sha256": self.impact["plan_sha256"],
+            "previous_graph_sha256": self.impact["previous_graph_sha256"],
+            "current_graph_sha256": self.impact["current_graph_sha256"],
+            "analyzer_fingerprint": self.analyzer,
+            "complete": True,
+            "unresolved_dependencies": 0,
+            "unit_inventory": sorted(self.impact["current_object_sha256"]),
+            "safe_reuse_candidates": reuse or ["codeunit1"],
+        }
+        return record, digest(record)
+
+    def test_cross_version_source_to_inactive_complete_current_evidence(self):
+        plan = verify_impact_manifest(
+            self.impact, self.history, self.before_graph, self.after_graph)
+        self.assertEqual(
+            {entry["object_key"] for entry in plan["source_changes"]},
+            {"codeunit2", "codeunit3", "codeunit4"})
+        self.assertEqual(
+            {entry["kind"] for entry in plan["source_changes"]},
+            {"modified", "removed", "added"})
+        self.assertEqual(set(plan["stages"]["global_analysis"]["affected_objects"]),
+                         {"codeunit2", "codeunit3", "codeunit4"})
+        self.assertNotIn("codeunit1", plan["stages"]["global_analysis"]["affected_objects"])
+
+        proof, sha = self.attestation()
+        stages = {}
+        for stage in ("extended_validation", "global_analysis",
+                      "hardened_stage_knowledge"):
+            previous = {"codeunit1": self.receipt(stage, "codeunit1")}
+            new = {unit: self.receipt(stage, unit) for unit in ("codeunit2", "codeunit4")}
+            stages[stage] = reconcile_knowledge_units(
+                plan, stage, previous, new, self.root, proof, sha)
+            self.assertEqual(stages[stage]["reused"], ["codeunit1"])
+            self.assertEqual(stages[stage]["replaced"], ["codeunit2", "codeunit4"])
+            self.assertFalse(stages[stage]["activation_authorized"])
+        roles = ("native_sqlite", "semantic_index", "dependency_graph")
+        evidence = {}
+        for role in roles:
+            target = self.root / (role + ".bin")
+            target.write_bytes(("verified-" + role).encode())
+            evidence[role] = {
+                "path": target.name,
+                "sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
+                "source_zip_sha256": plan["after_zip_sha256"],
+                "analyzer_fingerprint": self.analyzer,
+            }
+        candidate = propose_current_generation(
+            plan, stages, evidence, list(roles), self.root)
+        self.assertFalse(candidate["activation_authorized"])
+        self.assertFalse(candidate["semantic_answer_accuracy_verified"])
+        self.assertEqual(set(candidate["evidence"]), set(roles))
+
+        unchanged = make_impact_manifest(
+            self.history, self.updated, self.updated, self.after_graph,
+            self.after_graph, self.analyzer, self.analyzer)
+        self.assertEqual(unchanged["source_changes"], [])
+        self.assertTrue(all(row["safe_to_skip_producer"]
+                            for row in unchanged["stages"].values()))
+
+    def test_partial_or_untrusted_dependency_attestation_cannot_reuse(self):
+        proof, sha = self.attestation()
+        old = {"codeunit1": self.receipt("hardened_stage_knowledge", "codeunit1")}
+        new = {u: self.receipt("hardened_stage_knowledge", u)
+               for u in ("codeunit2", "codeunit4")}
+        with self.assertRaisesRegex(ValueError, "Missing or invalid"):
+            reconcile_knowledge_units(
+                self.impact, "hardened_stage_knowledge", old, new, self.root,
+                proof, "0" * 64)
+        proof["unresolved_dependencies"] = 1
+        with self.assertRaisesRegex(ValueError, "Missing or invalid"):
+            reconcile_knowledge_units(
+                self.impact, "hardened_stage_knowledge", old, new, self.root,
+                proof, digest(proof))
+        proof["unresolved_dependencies"] = 0
+        proof["safe_reuse_candidates"] = ["codeunit2"]
+        with self.assertRaisesRegex(ValueError, "Missing or invalid"):
+            reconcile_knowledge_units(
+                self.impact, "hardened_stage_knowledge", old, new, self.root,
+                proof, digest(proof))
+
+    def test_graph_tampering_and_analyzer_change_force_invalidation(self):
+        with sqlite3.connect(self.after_graph) as graph:
+            graph.execute("INSERT INTO edges VALUES(?,?)",
+                          ("Codeunit1", "Codeunit4"))
+        with self.assertRaisesRegex(ValueError, "differs"):
+            verify_impact_manifest(
+                self.impact, self.history, self.before_graph, self.after_graph)
+        mutated = make_impact_manifest(
+            self.history, self.initial, self.updated, self.before_graph,
+            self.after_graph, "0" * 64, self.analyzer)
+        self.assertTrue(mutated["requires_full_analysis"])
+        self.assertTrue(all(s["mode"] == "revalidate_all"
+                            for s in mutated["stages"].values()))
+
+
+if __name__ == "__main__":
+    unittest.main()

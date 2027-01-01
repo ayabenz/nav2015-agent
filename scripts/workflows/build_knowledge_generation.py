@@ -122,7 +122,6 @@ def main():
         generation=stage_repository(store,a.repository,
                                     incremental_attestation=candidate)
         folder,manifest=store.validate(generation)
-        receipt.update(verify_local_generation(folder))
         if candidate is not None:
             provenance = manifest["snapshot"].get("incremental_current_evidence_candidate")
             if (not isinstance(provenance, dict)
@@ -143,6 +142,7 @@ def main():
                     + ", ".join(missing_roles)
                 )
             receipt["incremental_staged_generation_sha256"] = candidate["candidate_sha256"]
+        receipt.update(verify_local_generation(folder))
         receipt['generation_path']=str(folder.resolve())
     finally:
         receipt['elapsed_seconds']=round(time.monotonic()-start,3)

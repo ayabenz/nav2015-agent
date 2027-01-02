@@ -45,9 +45,11 @@ Model harus menemukan commit melalui history status/search/change log dan object
 ## Pengujian dan status
 
 - [CI #53283218265](https://github.com/ayabenz/nav2015-agent/actions/runs/53283218265): **SUCCESS** 11 focused source diff, 7 regressions comparison historis, 2 real MCP stdio/tool discovery tests. 
-- [Original-source four-snapshot #53283343191](https://github.com/ayabenz/nav2015-agent/actions/runs/53283343191): sumber baseline 4.696 Datascrip object + tiga versi sintetis dari 40 skenario; output/perubahan source diuji melalui SQLite history dengan SHA. Hasil perlu dibaca dari run sebelum promosi acceptance.
+- [Original-source four-snapshot #53283343191](https://github.com/ayabenz/nav2015-agent/actions/runs/53283343191): **SUCCESS, 1 E2E asli**, baseline 4.696 Datascrip object + tiga versi sintetis dengan 40 skenario (4.696 → 4.736 → 4.735 → 4.736 object); total 18.903 mapping SHA dan 4.777 versi source unik. Patch original-source diverifikasi untuk procedure yang ditambahkan, field yang ditambahkan, object dihapus lalu dibuat kembali, serta rollback ke source semula. Semua original 4.696 source BLOB tetap byte-identical, no-op replay SHA SQLite stabil.
 - Belum ada bukti deployment image terbaru ke Railway staging, jadi tool baru **belum diklaim aktif** pada MCP yang sedang berjalan.
 - Belum dibuat executable ZIP source baru/patch production; data simulasi tetap di namespace QA privat. Format side-by-side dan ekspor file patch tidak termasuk kontrak MCP baru saat ini; `unified_diff` sudah tersedia dan dapat disalin ke file `.diff` oleh client yang terautentikasi.
+
+**Status fitur unified diff/change log:** ACCEPTED untuk pembacaan source statis dan integrasi MCP. **Tidak termasuk** penerimaan deploy Railway atau ketepatan penalaran akhir AI.
 
 ## Batasan penerimaan
 

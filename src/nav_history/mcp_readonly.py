@@ -100,7 +100,8 @@ def search_history(query: str = "", object_key: str = "", limit: int = 20,
             )
             source_hits = discovery["hits"]
             source_more = discovery["has_more"]
-            return {
+            from .evidence_sufficiency import assess_historical_evidence
+            response = {
                 "status": "success", "results": changes, "source_hits": source_hits,
                 "returned": len(changes), "offset": offset,
                 "next_offset": offset + limit if changes_more or source_more else None,
@@ -112,6 +113,8 @@ def search_history(query: str = "", object_key: str = "", limit: int = 20,
                 "search_scope": "indexed_source_change_metadata_and_fts_not_semantic_proof",
                 "runtime_verified": False,
             }
+            response["evidence_sufficiency"] = assess_historical_evidence(response)
+            return response
     except (sqlite3.DatabaseError, OSError, ValueError) as exc:
         return _error(type(exc).__name__, "NAV_HISTORY_READ_ERROR")
 

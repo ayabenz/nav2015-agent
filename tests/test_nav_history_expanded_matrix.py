@@ -208,3 +208,23 @@ def test_runtime_unknowns_are_not_falsely_counted_as_verified(fixture):
         for snap in snapshots:
             if row["object_key"] in snap:
                 assert snap[row["object_key"]]["source_sha256"]
+
+
+def test_original_source_with_large_object_id_finds_free_synthetic_id():
+    """Regression for real NAV corpora whose max ID exceeds fixture safe range."""
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w") as archive:
+        archive.writestr("CodeunitHigh.txt",
+            "OBJECT Codeunit 2147483647 PriorSource\n{\n"
+            "  CODE\n  {\n    PROCEDURE Probe();\n    BEGIN\n"
+            "      EXIT;\n    END;\n  }\n}\n")
+        archive.writestr("TableHigh.txt",
+            "OBJECT Table 2147483647 PriorTable\n{\n"
+            "  FIELDS\n  {\n    { 1; ; Qty; Integer }\n  }\n}\n")
+    files, manifest = build_expanded_matrix(stream.getvalue(), pin_source=False)
+    original = {"Codeunit2147483647", "Table2147483647"}
+    identifiers = {row["object_key"] for row in manifest["scenarios"].values()}
+    assert not (original & identifiers)
+    assert len(identifiers) == 40
+    assert all(len(extract(data)) == 42 for name, data in files.items()
+               if name != "datascrip-expanded-v2.zip")

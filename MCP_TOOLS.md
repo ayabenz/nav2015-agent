@@ -1,8 +1,8 @@
 # NAV2015 MCP — Complete Tool Reference (`MCP_TOOLS.md`)
 
-**Sumber:** `src/nav_ai/mcp_server.py` pada branch `feature/nav-source-history-20261231`. **Diperbarui:** 1 Januari 2027.
+**Sumber:** `src/nav_ai/mcp_server.py` pada branch `feature/nav-history-git-diff-20270102`. **Diperbarui:** 2 Januari 2027.
 
-**Cakupan branch ini:** 48 implementasi tools: 31 terlihat oleh AI dan 17 hanya internal. Empat pembaca knowledge index monolitik tetap internal sampai dependensinya tersedia. Koneksi MCP yang sedang berjalan mungkin memakai versi deployment lebih lama; selalu verifikasi `tools/list` yang sesungguhnya.
+**Cakupan branch ini:** 50 implementasi tools: 33 terlihat oleh AI dan 17 hanya internal. Empat pembaca knowledge index monolitik tetap internal sampai dependensinya tersedia. Koneksi MCP yang sedang berjalan mungkin memakai versi deployment lebih lama; selalu verifikasi `tools/list` yang sesungguhnya.
 
 ## Temporal NAV source tools (branch ini — staging)
 
@@ -11,6 +11,8 @@
 | `get_nav_source_history_status` | Tidak ada | Menampilkan database history privat, jumlah snapshot dan commit terakhir yang terindeks. Tidak mengklaim cocok dengan HEAD GitHub tanpa pembandingan langsung. |
 | `search_nav_source_history` | `query?: str`, `object_key?: str`, `limit?: int`, `offset?: int` | Mencari metadata perubahan dan delta procedure/field secara tekstual. Bukan semantic retrieval penuh dan bukan bukti efek bisnis. |
 | `get_nav_source_change_report` | `commit_sha?: str`, `limit?: int` | Laporan perubahan per snapshot Git; tanggal source NAV dan tanggal commit terpisah, tidak mengklaim perubahan telah di-deploy. |
+| `get_nav_source_diff` | `before_commit: str`, `after_commit: str`, `object_key: str`, `procedure?: str`, `context_lines?: int` (0–20), `offset?: int`, `max_chars?: int` (200–12000) | Patch C/AL original berformat unified diff (`---`, `+++`, `@@`, `+`, `-`), SHA-256 sumber sebelum/sesudah dan line number absolut; untuk procedure tertentu atau seluruh object; paging `next_offset` jika panjang. Hanya original source, bukan diff buatan AI. Perubahan EOL/encoding saja dilaporkan eksplisit meski tidak ada hunk teks. |
+| `get_nav_change_log` | `object_key?: str`, `limit?: int` (1–50), `offset?: int`, `include_diff?: bool`, `context_lines?: int` | Log kronologi terbalik untuk **perubahan antar-snapshot** (baseline dikecualikan). Menyertakan commit, parent commit, source SHA sebelum/sesudah dan jenis perubahan. `include_diff=true` hanya bila `object_key` diketahui dan `limit<=5`; tiap entri berisi patch terverifikasi dan pembatasan panjang. |
 | `read_nav_historical_object_source` | `commit_sha: str`, `object_key: str`, `offset?: int`, `max_chars?: int` | Membaca C/AL original dari snapshot spesifik, memverifikasi hash source bytes, mengembalikan offset berikutnya jika dipotong. |
 | `compare_nav_historical_object_versions` | `before_commit: str`, `after_commit: str`, `object_key: str`, `max_symbols?: int` | Membandingkan dua snapshot yang diindeks berdasarkan SHA source, menjelaskan perubahan procedure/field, CFG dan aliran data secara statis. Mengembalikan error jelas bila commit tidak dikenal, object hilang di kedua snapshot, atau hash source tidak valid. Tidak membuktikan runtime/deploy. |
 

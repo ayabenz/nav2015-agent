@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          lfs: true
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -29,7 +30,7 @@ jobs:
           set -euo pipefail
           scope="$(head -n 1 .github/manual-triggers/nav-history-capability.trigger)"
           case "$scope" in
-            'scope=p1'|'scope=p2'|'scope=p3'|'scope=b'|'scope=c') ;;
+            'scope=p1'|'scope=p2'|'scope=p3'|'scope=b'|'scope=c'|'scope=integration') ;;
             *) echo "::error::Invalid manual capability stage"; exit 1 ;;
           esac
           echo "scope=${scope#scope=}" >> "$GITHUB_OUTPUT"
@@ -68,3 +69,13 @@ jobs:
           python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10'
           python -m pytest -q tests/test_nav_history_independent_c.py
           python -m unittest discover -s tests -p test_nav_history_independent_qa_gate.py -v
+      - name: Original Datascrip 3-snapshot integration without deployment
+        if: steps.stage.outputs.scope == 'integration'
+        env:
+          NAV_HISTORY_TEST_FIXTURE_DIR: /tmp/nav-history-capability-e2e
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10' 'pytest-asyncio>=0.23,<2' 'mcp==2.3.0'
+          python scripts/nav_history/build_synthetic_datascrip.py --source data/input/datascrip/datascrip.zip --out "$NAV_HISTORY_TEST_FIXTURE_DIR"
+          python -m pytest -q -s tests/test_nav_history_synthetic_e2e.py
+          python -m pytest -q tests/test_nav_history_mcp_stdio.py

@@ -119,11 +119,35 @@ def test_qa_original_split_source_snapshots_end_to_end(tmp_path):
         assert after_rollback["status"] == "success"
         assert "procedure:synthetichistoryprobe" in before_after["procedure_changes"]["added"]
         assert "procedure:synthetichistoryprobe" in after_rollback["procedure_changes"]["removed"]
+        # Historical explanations must be tied to original source bytes and
+        # must never upgrade possible effects into runtime business facts.
+        for comparison in (before_after, after_rollback):
+            semantic = comparison["semantic_change_evidence"]
+            assert semantic["verified_scope"] == "original_source_static_evidence"
+            assert not semantic["runtime_execution_verified"]
+            assert not semantic["business_effect_verified"]
+            assert not semantic["active_deployment_verified"]
+            assert semantic["total_claim_count"] >= 1
+            for claim in semantic["claims"]:
+                assert claim["runtime_effect"] == "unknown"
+                assert claim["business_outcome"] == "unknown"
+                assert claim["source_evidence"]["source_sha256"] in {
+                    comparison["before"]["source_sha256"],
+                    comparison["after"]["source_sha256"],
+                }
         field_key = oracle["scenarios"]["table_field_added"]["object_key"]
         field_added = compare_historical_versions(BEFORE, FIRST, field_key)
         field_removed = compare_historical_versions(FIRST, SECOND, field_key)
         assert field_added["field_changes"]["added"]
         assert field_removed["field_changes"]["removed"]
+        assert any(
+            c["change_category"] == "table_field_declaration_changed"
+            for c in field_added["semantic_change_evidence"]["claims"]
+        )
+        assert any(
+            c["change_category"] == "table_field_declaration_changed"
+            for c in field_removed["semantic_change_evidence"]["claims"]
+        )
         deleted = compare_historical_versions(FIRST, SECOND, oracle["removed_original_object"])
         assert deleted["change_kind"] == "removed"
         callee = oracle["synthetic_CALL_edge"]["callee"]

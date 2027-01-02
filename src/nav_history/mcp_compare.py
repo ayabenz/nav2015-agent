@@ -63,6 +63,12 @@ def compare_historical_versions(before_commit: str, after_commit: str,
                     "runtime_verified": False}
         kind = ("added" if before is None else "removed" if after is None else
                 "unchanged" if before["source_sha256"] == after["source_sha256"] else "modified")
+        from .historical_reasoning import summarize_historical_changes
+        semantic = summarize_historical_changes(
+            procedures, fields, flow,
+            before_source_sha256=before["source_sha256"] if before else None,
+            after_source_sha256=after["source_sha256"] if after else None,
+        )
         return {
             "status": "success", "object_key": object_key, "change_kind": kind,
             "before": {"commit_sha": before_commit, "commit_time": snapshots[0][1],
@@ -74,7 +80,8 @@ def compare_historical_versions(before_commit: str, after_commit: str,
                       "source_sha256": after["source_sha256"] if after else None,
                       "present": after is not None},
             "procedure_changes": procedures, "field_changes": fields,
-            "control_and_dataflow": flow, "runtime_verified": False,
+            "control_and_dataflow": flow,
+            "semantic_change_evidence": semantic, "runtime_verified": False,
             "deployment_verified": False,
             "evidence_class": "source_verified_static_comparison",
             "note": "Static differences are possible effects, not proven runtime causes.",

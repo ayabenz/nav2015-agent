@@ -140,6 +140,20 @@ def test_qa_original_split_source_snapshots_end_to_end(tmp_path):
         field_removed = compare_historical_versions(FIRST, SECOND, field_key)
         assert field_added["field_changes"]["added"]
         assert field_removed["field_changes"]["removed"]
+        # P1/P3 are source facts only. The existing source history object
+        # comparison must surface both with original snapshot provenance.
+        assignment_key = oracle["scenarios"]["numeric_assignment"]["object_key"]
+        assignment = compare_historical_versions(BEFORE, FIRST, assignment_key)
+        assert assignment["status"] == "success"
+        assert not assignment["historical_dataflow"]["runtime_value_verified"]
+        assert any(x["added_total"] > 0 for x in
+                   assignment["historical_dataflow"]["symbols"].values())
+        guarded_key = oracle["scenarios"]["if_guard"]["object_key"]
+        guarded = compare_historical_versions(BEFORE, FIRST, guarded_key)
+        assert guarded["status"] == "success"
+        assert not guarded["historical_cfg_paths"]["business_behavior_verified"]
+        assert any(x["added_total"] > 0 for x in
+                   guarded["historical_cfg_paths"]["symbols"].values())
         assert any(
             c["change_category"] == "table_field_declaration_changed"
             for c in field_added["semantic_change_evidence"]["claims"]
@@ -160,6 +174,10 @@ def test_qa_original_split_source_snapshots_end_to_end(tmp_path):
         result = search_history(query="SyntheticHistoryProbe")
         assert result["status"] == "success"
         assert any(hit["object_key"] == expected_proc for hit in result["source_hits"])
+        assert not result["evidence_sufficiency"]["sufficient_for_business_outcome"]
+        assert result["evidence_sufficiency"]["status"] in {
+            "POSSIBLE_RELEVANCE", "UNKNOWN",
+        }
         report = source_change_report(SECOND)
         assert report["status"] == "success"
         assert report["deployed_to_production"] == "unknown_without_deployment_record"

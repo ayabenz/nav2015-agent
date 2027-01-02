@@ -1,0 +1,52 @@
+name: NAV History Expanded Matrix Validation (manual)
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/nav-history-reasoning-20270102]
+    paths: ['.github/manual-triggers/nav-history-expanded-matrix.trigger']
+
+permissions:
+  contents: read
+
+jobs:
+  matrix:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Explicit matrix validation scope
+        id: scope
+        shell: bash
+        run: |
+          set -euo pipefail
+          scope="$(head -n 1 .github/manual-triggers/nav-history-expanded-matrix.trigger)"
+          case "$scope" in
+            scope=unit|scope=original) ;;
+            *) echo "::error::Invalid scope"; exit 1 ;;
+          esac
+          echo "scope=${scope#scope=}" >> "$GITHUB_OUTPUT"
+      - name: Verify all independent 40-case source matrix expectations
+        if: steps.scope.outputs.scope == 'unit'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10'
+          python -m pytest -q tests/test_nav_history_expanded_matrix.py
+      - name: Validate four real-source snapshots with expanded synthetic overlays
+        if: steps.scope.outputs.scope == 'original'
+        shell: bash
+        env:
+          NAV_HISTORY_EXPANDED_FIXTURE_DIR: /tmp/nav-history-expanded-matrix
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10'
+          python scripts/nav_history/build_expanded_matrix.py --source data/input/datascrip/datascrip.zip --out "$NAV_HISTORY_EXPANDED_FIXTURE_DIR"
+          python -m pytest -q -s tests/test_nav_history_expanded_original_e2e.py

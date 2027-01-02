@@ -7,6 +7,7 @@ interprocedural analysis. Edges are possible static paths, not runtime facts.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import sqlite3
 
@@ -79,7 +80,19 @@ def _scan_callers(db: sqlite3.Connection, commit: str, object_key: str,
             scope = _procedure_name_at_line(source, line)
             lines = source.splitlines()
             evidence = lines[line - 1][:320] if line <= len(lines) else ""
+            signature = [{
+                "parameter": a.get("parameter"),
+                "argument": a.get("argument"),
+                "by_reference": a.get("by_reference"),
+                "type_match": a.get("type_match"),
+            } for a in site.get("arguments", [])]
+            arguments_sha = hashlib.sha256(json.dumps(
+                signature, sort_keys=True, separators=(",", ":"),
+                default=str,
+            ).encode("utf-8")).hexdigest()
             edges.append({
+                "argument_bindings": signature,
+                "argument_bindings_sha256": arguments_sha,
                 "caller_object": caller_key,
                 "caller_procedure": scope,
                 "callee_object": object_key,
@@ -175,6 +188,41 @@ def trace_historical_call_impact(before_commit: str, after_commit: str,
 
         previous = {identity(edge) for edge in before["edges"]}
         current = {identity(edge) for edge in after["edges"]}
+        before_groups, after_groups = {}, {}
+        for edge in before["edges"]:
+            before_groups.setdefault(identity(edge), []).append(edge)
+        for edge in after["edges"]:
+            after_groups.setdefault(identity(edge), []).append(edge)
+        retained_changes = []
+        duplicate_ambiguity = False
+        for key in sorted(previous & current):
+            old_edges, new_edges = before_groups[key], after_groups[key]
+            if len(old_edges) != 1 or len(new_edges) != 1:
+                # A static identity may denote several lexical sites.
+                # Never pair arbitrary same-procedure calls as certain.
+                duplicate_ambiguity = True
+                continue
+            old, new = old_edges[0], new_edges[0]
+            different_args = (old["argument_bindings_sha256"]
+                              != new["argument_bindings_sha256"])
+            source_changed = (old["caller_source_sha256"]
+                              != new["caller_source_sha256"])
+            callee_changed = (old["callee_source_sha256"]
+                              != new["callee_source_sha256"])
+            if different_args or source_changed or callee_changed:
+                retained_changes.append({
+                    "caller_object": old["caller_object"],
+                    "caller_procedure": old["caller_procedure"],
+                    "callee_object": old["callee_object"],
+                    "callee_procedure": old["callee_procedure"],
+                    "before": old, "after": new,
+                    "argument_binding_changed": different_args,
+                    "caller_source_changed": source_changed,
+                    "callee_source_changed": callee_changed,
+                    "guard_changed_verified": False,
+                    "runtime_effect_verified": False,
+                    "interpretation": "retained_static_call_with_changed_source_or_arguments",
+                })
         return {
             "status": "success",
             "object_key": object_key, "procedure": procedure_name,
@@ -183,7 +231,9 @@ def trace_historical_call_impact(before_commit: str, after_commit: str,
                                  if identity(edge) not in previous],
             "removed_call_paths": [edge for edge in before["edges"]
                                    if identity(edge) not in current],
-            "partial": before["partial"] or after["partial"],
+            "retained_callsite_changes": retained_changes,
+            "partial": before["partial"] or after["partial"] or duplicate_ambiguity,
+            "ambiguous_duplicate_callsite_identity": duplicate_ambiguity,
             "analysis": "historical_source_verified_bounded_reverse_call_graph",
             "runtime_executed": False, "dependency_effect_verified": False,
             "deployment_verified": False,

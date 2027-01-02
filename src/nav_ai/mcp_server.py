@@ -193,6 +193,28 @@ def create_server() -> MCPServer:
                                            max_symbols=max_symbols)
 
     @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_nav_source_diff(
+        before_commit: str, after_commit: str, object_key: str,
+        procedure: str = "", context_lines: int = 3,
+        offset: int = 0, max_chars: int = 8000,
+    ) -> dict[str, Any]:
+        """Show an exact original-source Git-style unified diff with +, - and @@ line numbers. Use when: user asks to see changed NAV C/AL code (git diff, before/after, patch, specific procedure) between two indexed Git SHA snapshots. Inputs: two full indexed commit SHAs, canonical object key from search, optional procedure name, context lines 0..20 and bounded pagination offset/max_chars 200..12000. Returns: SHA-verified source hashes, source location line numbers, unified_diff with next_offset if truncated, and explicit byte-only change note. Neither source diffs nor commits prove runtime behavior or production deployment. Never invent diff text."""
+        from nav_history.source_diff import get_nav_source_diff as fetch
+        return fetch(before_commit, after_commit, object_key,
+                     procedure=procedure, context_lines=context_lines,
+                     offset=offset, max_chars=max_chars)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
+    def get_nav_change_log(
+        object_key: str = "", limit: int = 20, offset: int = 0,
+        include_diff: bool = False, context_lines: int = 3,
+    ) -> dict[str, Any]:
+        """List recorded NAV source changes in reverse history order, similar to git log. Use when: user asks what changed, chronological NAV source change log, which objects changed or wants patches across commits. Inputs: optional canonical object key, limit 1..50, offset 0..1000000, include_diff true only with object key and limit <=5, context 0..20. Returns: commit/parent identities, change classification and before/after source SHA; optional bounded verified unified patch per entry. Excludes initial indexed baseline (not an observed change). This is source history, never evidence of runtime execution or deployment."""
+        from nav_history.source_diff import get_nav_change_log as fetch
+        return fetch(object_key=object_key, limit=limit, offset=offset,
+                     include_diff=include_diff, context_lines=context_lines)
+
+    @tool(annotations=ToolAnnotations(read_only_hint=True, open_world_hint=False))
     def trace_nav_historical_call_impact(
         before_commit: str, after_commit: str, object_key: str,
         procedure_name: str, max_depth: int = 2, max_candidates: int = 40,

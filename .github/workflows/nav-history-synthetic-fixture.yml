@@ -1,0 +1,87 @@
+name: NAV History Synthetic ZIP and MCP Offline Validation (manual)
+
+# This workflow intentionally does not write Git branches, publish official
+# history snapshots, change Railway runtime config, or upload source to public
+# GitHub Actions artifacts. It stores *only* QA fixtures in segregated private S3.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - test/nav-history-synthetic-20270102
+    paths:
+      - '.github/manual-triggers/nav-history-synthetic-fixture.trigger'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nav-history-synthetic-fixture-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  fixture:
+    name: Offline source mutation + real NAV history validation + private staging QA upload
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 90
+    env:
+      PYTHONPATH: src:.
+      NAV_HISTORY_TEST_FIXTURE_DIR: ${{ runner.temp }}/nav-history-synthetic-fixture
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Verify source pinned, generate detached synthetic ZIPs
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10'
+          python scripts/nav_history/build_synthetic_datascrip.py \
+            --source data/input/datascrip/datascrip.zip \
+            --out "$NAV_HISTORY_TEST_FIXTURE_DIR"
+          test -f "$NAV_HISTORY_TEST_FIXTURE_DIR/datascrip.zip"
+          test -f "$NAV_HISTORY_TEST_FIXTURE_DIR/datascrip-history-v1.zip"
+          test -f "$NAV_HISTORY_TEST_FIXTURE_DIR/expected-history-changes.json"
+      - name: Verify incremental storage, source history and MCP CALL evidence
+        run: |
+          set -euo pipefail
+          python -m pytest -q -s tests/test_nav_history_synthetic_e2e.py
+          python -m pytest -q tests/test_nav_history_mcp_stdio.py
+      - name: Obtain ephemeral *staging* private bucket credentials
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+          RAILWAY_ENVIRONMENT_ID: 8ed95478-c85a-4a7e-8665-2538d72eda3b
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN" || { echo "::error::Missing RAILWAY_STAGING_TOKEN"; exit 1; }
+          npm install -g @railway/cli
+          python -m pip install --disable-pip-version-check -q boto3
+          umask 077
+          railway bucket credentials \
+            --bucket 5ca5bdf0-5a5e-40e1-9c63-910140379457 \
+            --environment "$RAILWAY_ENVIRONMENT_ID" --json \
+            > "$RUNNER_TEMP/nav-history-synthetic-credentials.json"
+      - name: Store QA ZIPs privately without activating history
+        run: |
+          set -euo pipefail
+          trap 'rm -f "$RUNNER_TEMP/nav-history-synthetic-credentials.json"' EXIT
+          python scripts/nav_history/upload_synthetic_fixture.py \
+            --credentials "$RUNNER_TEMP/nav-history-synthetic-credentials.json" \
+            --dir "$NAV_HISTORY_TEST_FIXTURE_DIR" \
+            --run-id "$GITHUB_RUN_ID"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          path = Path(os.environ["NAV_HISTORY_TEST_FIXTURE_DIR"]) / "private-upload-receipt.json"
+          report = json.loads(path.read_text())
+          assert report["status"] == "verified_private_qa_only"
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as writer:
+              writer.write("## Simulasi history NAV2015 — private QA only\n\n")
+              writer.write("Kedua ZIP tersimpan di bucket privat, tanpa mengubah history aktif.\n\n")
+              for name, item in report["files"].items():
+                  writer.write(f"- \`{name}\`: \`{item['key']}\` — SHA-256 \`{item['sha256']}\`\n")
+              writer.write("\nGunakan Railway bucket file browser atau URL download sementara untuk mengambil ZIP.\n")
+          PY

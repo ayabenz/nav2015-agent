@@ -1,3 +1,15 @@
+## 2027-01-02 — Tahap A P0 Historical Semantic Reasoning PARTIAL / NOT ACCEPTED
+
+- Pengembangan dilanjutkan pada branch `feature/nav-history-reasoning-20270102`, berbasis test branch `test/nav-history-synthetic-20270102`. Tidak ada perubahan source resmi, branch `datascrip`, image/Railway deployment aktif, atau pipeline legacy.
+- Root cause: source-history compare menampilkan perubahan CFG, statement dan field tanpa general-purpose source-attested structured claim atau batas jelas antara fakta perubahan source dan dampak runtime yang mungkin terjadi.
+- Implementasi: `src/nav_history/historical_reasoning.py` dan integrasi `semantic_change_evidence` pada `compare_nav_historical_object_versions`, dengan source SHA, baris/excerpt, konteks guard, klasifikasi IF/CASE/assignment/CALL/validasi/procedure/field, unknowns dan partial flags. Tidak ada hardcode business object/procedure.
+- [CI #53240886804](https://github.com/ayabenz/nav2015-agent/actions/runs/53240886804) SUCCESS 24 scoped regressions; [CI #53241023956](https://github.com/ayabenz/nav2015-agent/actions/runs/53241023956) SUCCESS 32/32 independent eight-domain source-semantic evidence holdout; [CI #53241179117](https://github.com/ayabenz/nav2015-agent/actions/runs/53241179117) SUCCESS previous tests plus original Datascrip V0→synthetic V1→V2 full source E2E (4,696→4,698→4,697 objects, 12 changed per transition, 4,717 SHA-distinct source versions), verifying new semantic claims are sourced and do not imply runtime/deployment.
+- **P0 NOT ACCEPTED end-to-end**: belum ada 40 actual AI-generated history answers + independent reviewer/expected sources and abstention/unsupported-claim evaluation. These tests check structured *source evidence*, not overall answer semantic correctness. Report: `reports/history_reasoning_p0_20270102.md`.
+- Sesuai permintaan berurutan dengan gerbang ACCEPTED, P1–P3 Tahap A serta Tahap B/C **tidak dimulai** sampai P0 memenuhi gerbang; P4 kualitas jawaban lama tetap NOT ACCEPTED terpisah dari P5 storage ACCEPTED.
+- No paid Vertex/Gemini model invoked; no official Datascrip ZIP change or production/staging data activation.
+
+---
+
 ## 2027-01-02 — Source History P5 storage consistency ACCEPTED (technical scope)
 
 **P5 ACCEPTED** untuk integritas dan deduplikasi SQLite history, source provenance, immutable private S3 publish/restore, serta aktivasi history yang wajib cocok dengan evidence NAV aktif. Pemeriksaan ini tidak membuktikan kualitas jawaban AI maupun deployment Railway terbaru.

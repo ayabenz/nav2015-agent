@@ -123,7 +123,15 @@ def discover_source_candidates(
                 ORDER BY s.rowid DESC LIMIT 13""",
             (key, digest),
         ).fetchall()
+        lexical_matched = [term for term in terms if term in source.casefold()]
         hits.append({
+            "matched_query_terms": lexical_matched,
+            "missing_query_terms": [term for term in terms
+                                    if term not in lexical_matched],
+            "query_term_coverage": (
+                round(len(lexical_matched) / len(terms), 4) if terms else 1.0
+            ),
+            "match_type": "source_lexical_only_not_semantic_proof",
             "object_key": key,
             "source_sha256": digest,
             "excerpt": ("..." if start else "") + source[start:stop]

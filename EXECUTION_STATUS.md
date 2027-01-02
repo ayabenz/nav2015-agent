@@ -1,3 +1,14 @@
+## 2027-01-02 — Expanded NAV History matrix 40 cases and private ZIPs (fixture ACCEPTED, AI answer QA NOT ACCEPTED)
+
+- Added `scripts/nav_history/build_expanded_matrix.py`: 40 reusable static source mutation scenarios across 8 groups (procedure/VAR/signature, variable/lineage, CALL, CFG, record operations, table, nonexecuting edits, historical rollback/delete/re-add), eight functional domains and three QA revisions over immutable original Datascrip V0.
+- Added independently asserted `tests/test_nav_history_expanded_matrix.py` (16 tests including near-limit original object-ID allocator recovery), `tests/test_nav_history_expanded_original_e2e.py`, and `tests/fixtures/nav_history_expanded_questions.json` (48 bilingual DEVELOPMENT questions: 40 source changes + 8 unknown/unsupported) with `tests/test_nav_history_expanded_questions.py` (3 tests). None are untouched semantic AI evaluations.
+- [Unit #53270621856](https://github.com/ayabenz/nav2015-agent/actions/runs/53270621856) **16/16+3/3 PASS**; [full original 4-snapshot #53270069468](https://github.com/ayabenz/nav2015-agent/actions/runs/53270069468) **PASS**, 4.696→4.736→4.735→4.736 objects, 40/39/7 changed source objects per transition, 18.903 object mappings vs 4.777 deduplicated unique original-source versions, verified no-op SHA-stable SQLite and byte-identical official source.
+- Initial full CI [#53269882429](https://github.com/ayabenz/nav2015-agent/actions/runs/53269882429) failed because `max original NAV object ID + 100` exceeded fixture safe bound. Corrected generic gap allocator; tests on very large original object IDs prevent recurrence. Production MCP business resolver unchanged.
+- [Private QA upload #53270762458](https://github.com/ayabenz/nav2015-agent/actions/runs/53270762458) **SUCCESS** three ZIPs + SHA-256 manifest at `history/synthetic_qa/53270762458/expanded/` (bucket privat); verified actual object sizes by read-only Railway connector and hash readback from CI. No active pointer, protected `datascrip`, official ZIP, production, or staging deployment changed.
+- Report `reports/nav_history_expanded_matrix_20270102.md`. **Matrix fixture ACCEPTED** for source/incremental regression only; **Stage C actual AI answer accuracy still PARTIAL / NOT ACCEPTED**. Synthetic questions are development/regression; don't count as unseen evaluation or independent 40-model-answer semantic acceptance.
+
+---
+
 ## 2027-01-02 — Tahap A P1–P3, Tahap B dan C dieksekusi berurutan (CI teknis lulus, semantic answer acceptance tetap OPEN)
 
 - Branch `feature/nav-history-reasoning-20270102`; dasar source resmi tidak diubah. User meminta melanjutkan Tahap A P1–P3 lalu B lalu C **meskipun P0 sebelumnya PARTIAL**, sehingga urutan implementasi diikuti tanpa mengklaim P0 selesai.

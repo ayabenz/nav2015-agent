@@ -149,11 +149,36 @@ def _field(body: bytes, revision: int) -> bytes | None:
     return body[:pos] + entry + body[pos:]
 
 
+def _procedure_rename(body: bytes, revision: int) -> bytes | None:
+    match = PROC.search(body)
+    if match is None:
+        return None
+    replacement = b"NavSyntheticRenamedProcedureV" + str(revision).encode()
+    if replacement.lower() in {m.group("name").lower() for m in PROC.finditer(body)}:
+        return None
+    return body[:match.start("name")] + replacement + body[match.end("name"):]
+
+
+def _object_caption(body: bytes, revision: int) -> bytes | None:
+    match = HEADING.search(body)
+    if match is None:
+        return None
+    line_end = body.find(b"\n", match.end())
+    if line_end < 0:
+        return None
+    original_caption = body[match.end():line_end]
+    if not original_caption.strip():
+        return None
+    caption = b" Synthetic History Display Name V" + str(revision).encode()
+    return body[:match.end()] + caption + body[line_end:]
+
+
 MUTATIONS = {
     "metadata_only": _metadata, "comment_only": _comment,
     "literal_change": _literal, "numeric_assignment": _assignment,
     "if_guard": _if, "case_branch": _case,
     "procedure_added": _procedure, "table_field_added": _field,
+    "procedure_renamed": _procedure_rename, "object_display_name": _object_caption,
 }
 
 
@@ -229,6 +254,8 @@ def build(original_zip: bytes, *, permit_unpinned: bool = False) -> tuple[dict[s
             if role == "procedure_added" and not key.startswith("Codeunit"):
                 continue
             body = members[objects[key]]
+            if len(body) > 120_000:
+                continue
             mutated = mutation(body, 1)
             if mutated is None or mutated == body:
                 continue

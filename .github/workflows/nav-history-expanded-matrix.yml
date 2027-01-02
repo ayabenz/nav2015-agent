@@ -11,6 +11,8 @@ permissions:
 jobs:
   matrix:
     runs-on: ubuntu-24.04
+    outputs:
+      scope: ${{ steps.scope.outputs.scope }}
     timeout-minutes: 30
     env:
       PYTHONPATH: src:.
@@ -29,7 +31,7 @@ jobs:
           set -euo pipefail
           scope="$(head -n 1 .github/manual-triggers/nav-history-expanded-matrix.trigger)"
           case "$scope" in
-            scope=unit|scope=original) ;;
+            scope=unit|scope=original|scope=upload) ;;
             *) echo "::error::Invalid scope"; exit 1 ;;
           esac
           echo "scope=${scope#scope=}" >> "$GITHUB_OUTPUT"
@@ -40,6 +42,7 @@ jobs:
           set -euo pipefail
           python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10'
           python -m pytest -q tests/test_nav_history_expanded_matrix.py
+          python -m pytest -q tests/test_nav_history_expanded_questions.py
       - name: Validate four real-source snapshots with expanded synthetic overlays
         if: steps.scope.outputs.scope == 'original'
         shell: bash
@@ -50,3 +53,55 @@ jobs:
           python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10'
           python scripts/nav_history/build_expanded_matrix.py --source data/input/datascrip/datascrip.zip --out "$NAV_HISTORY_EXPANDED_FIXTURE_DIR"
           python -m pytest -q -s tests/test_nav_history_expanded_original_e2e.py
+  private_qa_upload:
+    needs: matrix
+    if: needs.matrix.outputs.scope == 'upload'
+    runs-on: ubuntu-24.04
+    environment: staging
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: src:.
+      QA_DIR: /tmp/nav-history-expanded-private
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          lfs: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Rebuild deterministic QA ZIPs and validate independent matrix
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10' boto3
+          python -m pytest -q tests/test_nav_history_expanded_matrix.py
+          python -m pytest -q tests/test_nav_history_expanded_questions.py
+          python scripts/nav_history/build_expanded_matrix.py --source data/input/datascrip/datascrip.zip --out "$QA_DIR"
+      - name: Acquire ephemeral staging credentials (no production activation)
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_STAGING_TOKEN }}
+          RAILWAY_ENVIRONMENT_ID: 8ed95478-c85a-4a7e-8665-2538d72eda3b
+        run: |
+          set -euo pipefail
+          test -n "$RAILWAY_TOKEN" || { echo "::error::Missing staging Railway token"; exit 1; }
+          npm install -g @railway/cli
+          umask 077
+          railway bucket credentials --bucket 5ca5bdf0-5a5e-40e1-9c63-910140379457 --environment "$RAILWAY_ENVIRONMENT_ID" --json > "$RUNNER_TEMP/nav-expanded-creds.json"
+      - name: Verify SHA and upload immutable private QA ZIPs only
+        run: |
+          set -euo pipefail
+          trap 'rm -f "$RUNNER_TEMP/nav-expanded-creds.json"' EXIT
+          python scripts/nav_history/upload_synthetic_fixture.py --mode expanded --credentials "$RUNNER_TEMP/nav-expanded-creds.json" --dir "$QA_DIR" --run-id "$GITHUB_RUN_ID"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          receipt = json.loads((Path(os.environ["QA_DIR"]) / "private-upload-receipt.json").read_text())
+          assert receipt["status"] == "verified_private_qa_only"
+          assert receipt["mode"] == "expanded"
+          assert len(receipt["files"]) == 4
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as out:
+              out.write("## NAV2015 40-case source history matrix (private QA)\n\n")
+              out.write("Not deployed or activated. Original Datascrip ZIP unchanged.\n\n")
+              for name, item in receipt["files"].items():
+                  out.write(f"- \`{name}\` / \`{item['key']}\` / SHA-256 \`{item['sha256']}\`\n")
+          PY

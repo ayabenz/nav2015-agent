@@ -143,3 +143,44 @@ def evaluate_historical_answers(
         "external_review_attestation_verified": external_attestation_valid,
         "candidate_commit": candidate_commit,
     }
+
+
+
+def evaluate_history_answers_with_original_source(
+    history_database, gold: list[dict], model_answers: list[dict],
+    reviews: list[dict], *, expected_gold_sha256: str,
+    candidate_commit: str, review_attestation_hmac: str = "",
+    cohort: str = "untouched_holdout",
+) -> dict:
+    """Acceptance combines a genuinely external answer review and BLOB audit.
+
+    This API cannot create a reviewer receipt or AI answers. It rejects the
+    absence of a real database, original snapshot lineage or real model traces.
+    """
+    from .independent_history_source_audit import audit_historical_model_sources
+
+    result = evaluate_historical_answers(
+        gold, model_answers, reviews,
+        expected_gold_sha256=expected_gold_sha256,
+        candidate_commit=candidate_commit, cohort=cohort,
+        review_attestation_hmac=review_attestation_hmac,
+    )
+    if result.get("status") != "ACCEPTED":
+        return {**result, "independent_original_source_audit": "NOT_ACCEPTED"}
+    try:
+        source = audit_historical_model_sources(
+            history_database, gold, model_answers,
+        )
+    except (ValueError, OSError, TypeError, KeyError):
+        return {**result, "status": "NOT_ACCEPTED",
+                "reason": "original_source_audit_failed",
+                "independent_original_source_audit": "NOT_ACCEPTED"}
+    return {
+        **result,
+        "status": "ACCEPTED" if source["status"] == "verified" else "NOT_ACCEPTED",
+        "reason": (result["reason"] if source["status"] == "verified"
+                   else "independent_historical_source_citations_unverified"),
+        "independent_original_source_audit": source["status"],
+        "source_provenance_check_count": source["total_answer_count"],
+        "source_provenance_verified_count": source["verified_answer_count"],
+    }

@@ -1,3 +1,11 @@
+## 2027-01-02 — Tahap A/P0 Historical Semantic Reasoning; source evidence tests pass, semantic answer gate OPEN
+
+Branch `feature/nav-history-reasoning-20270102`. Implemented generic `src/nav_history/historical_reasoning.py`, integrated source-attested `semantic_change_evidence` into existing comparison MCP response. Independent eight-domain static evidence checks: [#53241023956](https://github.com/ayabenz/nav2015-agent/actions/runs/53241023956) SUCCESS 32/32; original 4,696-object two-version simulation integration [#53241179117](https://github.com/ayabenz/nav2015-agent/actions/runs/53241179117) SUCCESS. Existing 24 targeted tests pass. Complete rationale and constraints in `reports/history_reasoning_p0_20270102.md`.
+
+**Current stage: P0 PARTIAL / NOT ACCEPTED.** Cannot promote until real actual AI agent end-to-end answers across 40 independent new source-history questions meet the predefined semantic correctness, abstention and zero unsupported claims thresholds, with independent source/provenance and reviewer attestation. Source-statements and classifications are not model-generated answer proofs. In keeping with sequential-ACCEPTED request, P1–P3 current reasoning priority and subsequent B/C stages have not started. No paid Vertex, automatic workflow, protected datascrip changes, official ZIP uploads, or staging/prod deployments.
+
+---
+
 ## 2027-01-02 — P5 Source History selesai ACCEPTED; P4/P6 terpisah
 
 P5 acceptance report: `reports/datascrip/history/NAV_HISTORY_P5_STORAGE_ACCEPTANCE_20270102.md`. Final focused CI [#53173975382](https://github.com/ayabenz/nav2015-agent/actions/runs/53173975382) SUCCESS 69 cases, original NAV 4.696 object [#53174107228](https://github.com/ayabenz/nav2015-agent/actions/runs/53174107228) SUCCESS. Shared verifier `src/nav_history/history_integrity.py` verifies source/code SHA, FTS and snapshot/journal integrity on publish, restore/startup and unchanged Git replay. S3 generation key cannot be overwritten if pre-existing; history activation always requires VERIFIED current NAV source match. No new official Datascrip ZIP; synthetic changes never published. Railway staging active pointer unchanged and remote binary current-image verification is P6, not P5. **P4 remains NOT ACCEPTED** due missing real independent AI history answer evaluation; P5 independently ACCEPTED; do not treat it as P4 completion.

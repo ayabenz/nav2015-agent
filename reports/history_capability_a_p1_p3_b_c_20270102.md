@@ -38,6 +38,10 @@ Root cause: event IF/CASE sebelumnya tidak menjelaskan statement pasti tak terja
 
 **Tahap C PARTIAL / NOT ACCEPTED:** belum ada minimal 40 *actual model-generated NAV history answers*, independent gold/reviewer attestation pada pertanyaan history baru. Framework yang berhasil menolak jawaban tanpa bukti bukan pengganti pengukuran akurasi.
 
+## Integrasi asli dan protokol MCP
+
+- [GitHub Actions #53245486086](https://github.com/ayabenz/nav2015-agent/actions/runs/53245486086) **SUCCESS**: audit baseline Datascrip asli 4.696 object, V1 4.698, V2 4.697, 12 perubahan pada setiap transisi, 4.717 versi source unik; baru P1 symbolic assignment, P3 CFG, Stage B evidence_sufficiency diuji bersama tool history yang sudah ada; original-source e2e **1 passed**, MCP stdio asli **1 passed**. Tidak ada source simulasi yang diaktifkan di Railway. Hasil ini tidak menghitung 40 jawaban AI.
+
 ## Integrasi dan pembatasan keamanan
 
 - Integrasi menyertakan `historical_dataflow`, `historical_cfg_paths`, `semantic_change_evidence` di tool comparison; `trace_nav_historical_call_impact` menyertakan binding dan perubahan retained edge; `search_nav_source_history` menyertakan coverage dan evidence_sufficiency.

@@ -32,3 +32,8 @@ jobs:
           python -m unittest discover -s tests -p test_nav_history_semantic_reasoning.py -v
           python -m unittest discover -s tests -p test_nav_history_logic_deltas.py -v
           python -m unittest discover -s tests -p test_nav_history_mcp_compare.py -v
+      - name: Independently verify frozen eight-domain semantic claim holdout
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m pytest -q tests/test_nav_history_semantic_holdout_p0.py

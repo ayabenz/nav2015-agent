@@ -1,0 +1,70 @@
+name: NAV History Capability P1-P3 / Stage B-C Focused Manual
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feature/nav-history-reasoning-20270102]
+    paths: ['.github/manual-triggers/nav-history-capability.trigger']
+
+permissions:
+  contents: read
+
+jobs:
+  focused:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      PYTHONPATH: src:.
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Select precise stage
+        id: stage
+        shell: bash
+        run: |
+          set -euo pipefail
+          scope="$(head -n 1 .github/manual-triggers/nav-history-capability.trigger)"
+          case "$scope" in
+            'scope=p1'|'scope=p2'|'scope=p3'|'scope=b'|'scope=c') ;;
+            *) echo "::error::Invalid manual capability stage"; exit 1 ;;
+          esac
+          echo "scope=${scope#scope=}" >> "$GITHUB_OUTPUT"
+      - name: Focused P1 dataflow + prior history comparison
+        if: steps.stage.outputs.scope == 'p1'
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10'
+          python -m pytest -q tests/test_nav_history_dataflow_p1.py
+          python -m unittest discover -s tests -p test_nav_history_mcp_compare.py -v
+      - name: Focused P2 call graph
+        if: steps.stage.outputs.scope == 'p2'
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10'
+          python -m pytest -q tests/test_nav_history_interprocedural_p2.py
+          python -m unittest discover -s tests -p test_nav_history_call_impact.py -v
+      - name: Focused P3 CFG
+        if: steps.stage.outputs.scope == 'p3'
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10'
+          python -m pytest -q tests/test_nav_history_cfg_p3.py
+          python -m unittest discover -s tests -p test_nav_history_logic_deltas.py -v
+      - name: Stage B discovery and sufficiency
+        if: steps.stage.outputs.scope == 'b'
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10'
+          python -m pytest -q tests/test_nav_history_evidence_b.py
+          python -m unittest discover -s tests -p test_nav_history_mcp_compare.py -v
+      - name: Stage C independent QA gate and audit
+        if: steps.stage.outputs.scope == 'c'
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10'
+          python -m pytest -q tests/test_nav_history_independent_c.py
+          python -m unittest discover -s tests -p test_nav_history_independent_qa_gate.py -v

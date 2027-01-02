@@ -1,2 +1,2 @@
-scope=diff
-# manual-source-unified-patch-20270102
+scope=diff_integration
+# real-source-four-snapshot-patch-e2e

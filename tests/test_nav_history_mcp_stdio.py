@@ -45,6 +45,7 @@ async def test_historical_comparison_is_available_to_real_mcp_client(tmp_path):
             await session.initialize()
             listed = await session.list_tools()
             assert "compare_nav_historical_object_versions" in {t.name for t in listed.tools}
+            assert {"get_nav_source_diff", "get_nav_change_log"}.issubset({t.name for t in listed.tools})
             result = await session.call_tool("compare_nav_historical_object_versions", {
                 "before_commit": "1" * 40,
                 "after_commit": "2" * 40,
@@ -56,6 +57,25 @@ async def test_historical_comparison_is_available_to_real_mcp_client(tmp_path):
             assert payload["change_kind"] == "modified"
             assert payload["procedure_changes"]["code_token_modified"] == ["procedure:process"]
             assert payload["runtime_verified"] is False
+            patch = await session.call_tool("get_nav_source_diff", {
+                "before_commit": "1" * 40, "after_commit": "2" * 40,
+                "object_key": "Codeunit731", "procedure": "Process",
+            })
+            assert not patch.is_error
+            assert patch.structured_content["status"] == "success"
+            assert "- MESSAGE('old')" in patch.structured_content["unified_diff"]
+            assert "+ ERROR('new')" in patch.structured_content["unified_diff"]
+            assert patch.structured_content["before"]["source_sha256"]
+            assert patch.structured_content["after"]["source_sha256"]
+            history = await session.call_tool("get_nav_change_log", {
+                "object_key": "Codeunit731", "limit": 2,
+                "include_diff": True,
+            })
+            assert not history.is_error
+            assert history.structured_content["status"] == "success"
+            assert len(history.structured_content["entries"]) == 1
+            assert history.structured_content["entries"][0]["diff"]["source_verified"] is True
+
             bad = await session.call_tool("compare_nav_historical_object_versions", {
                 "before_commit": "3" * 40,
                 "after_commit": "2" * 40,

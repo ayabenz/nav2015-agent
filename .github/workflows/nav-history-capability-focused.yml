@@ -3,7 +3,7 @@ name: NAV History Capability P1-P3 / Stage B-C Focused Manual
 on:
   workflow_dispatch:
   push:
-    branches: [feature/nav-history-reasoning-20270102]
+    branches: [feature/nav-history-reasoning-20270102, feature/nav-history-git-diff-20270102]
     paths: ['.github/manual-triggers/nav-history-capability.trigger']
 
 permissions:

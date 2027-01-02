@@ -71,6 +71,13 @@ def compare_historical_versions(before_commit: str, after_commit: str,
             after_source_sha256=after["source_sha256"] if after else None,
             symbols=changed, max_symbols=max_symbols,
         )
+        from .historical_cfg import compare_historical_cfg
+        cfg_paths = compare_historical_cfg(
+            previous, current,
+            before_source_sha256=before["source_sha256"] if before else None,
+            after_source_sha256=after["source_sha256"] if after else None,
+            symbols=changed, max_symbols=max_symbols,
+        )
         semantic = summarize_historical_changes(
             procedures, fields, flow,
             before_source_sha256=before["source_sha256"] if before else None,
@@ -89,7 +96,8 @@ def compare_historical_versions(before_commit: str, after_commit: str,
             "procedure_changes": procedures, "field_changes": fields,
             "control_and_dataflow": flow,
             "semantic_change_evidence": semantic,
-            "historical_dataflow": dataflow, "runtime_verified": False,
+            "historical_dataflow": dataflow,
+            "historical_cfg_paths": cfg_paths, "runtime_verified": False,
             "deployment_verified": False,
             "evidence_class": "source_verified_static_comparison",
             "note": "Static differences are possible effects, not proven runtime causes.",

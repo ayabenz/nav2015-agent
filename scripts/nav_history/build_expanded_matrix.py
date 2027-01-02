@@ -268,8 +268,13 @@ def build_expanded_matrix(original_zip: bytes, *, pin_source: bool = True):
             raise ValueError("Duplicate matrix scenario")
         seen.add(scenario.key)
         used = identities.setdefault(scenario.object_kind, set())
+        # The authentic NAV corpus may already contain near-limit object IDs.
+        # Locate an actually unused identity rather than assuming max+N fits.
+        # This is fixture allocation only, never a production object mapping.
         candidate = max(used, default=0) + 100
-        while candidate in used:
+        if candidate > 2_000_000_000:
+            candidate = 1
+        while candidate in used and candidate <= 2_000_000_000:
             candidate += 1
         if candidate > 2_000_000_000:
             raise ValueError("No safe synthetic NAV object ID")

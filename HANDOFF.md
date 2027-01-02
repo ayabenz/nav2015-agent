@@ -1,3 +1,11 @@
+## 2027-01-02 — Tahap A P1–P3 selesai implementasi, Tahap B source sufficiency, Tahap C independent audit gate
+
+Sesuai instruksi terbaru, P1→P2→P3→B→C dikerjakan berurutan pada branch `feature/nav-history-reasoning-20270102` meskipun P0 end-to-end AI QA tetap PARTIAL. Source-backed evidence capabilities implemented; selected CI [P1 #53244669723](https://github.com/ayabenz/nav2015-agent/actions/runs/53244669723), [P2 #53244821945](https://github.com/ayabenz/nav2015-agent/actions/runs/53244821945), [P3 #53244976948](https://github.com/ayabenz/nav2015-agent/actions/runs/53244976948), [B #53245154450](https://github.com/ayabenz/nav2015-agent/actions/runs/53245154450), [C #53245314326](https://github.com/ayabenz/nav2015-agent/actions/runs/53245314326) all SUCCESS with exact scripts; full original Datascrip+synthetic two revision and MCP stdio [#53245486086](https://github.com/ayabenz/nav2015-agent/actions/runs/53245486086) SUCCESS. Report: `reports/history_capability_a_p1_p3_b_c_20270102.md`.
+
+**Do not call Stage C or overall answer-quality ACCEPTED**: genuine 40 new unseen historical NAV questions, real AI-generated tool traces, independent expected answers/reviews/attested original source and thresholds missing. No paid AI API was called; P4 old semantic accuracy work remains open. Stage B explicit lexical relevance and sufficiency, not independently validated multilingual semantic retrieval. No deployments, source ZIP official writes, protected branch changes, or legacy test configuration modifications.
+
+---
+
 ## 2027-01-02 — Tahap A/P0 Historical Semantic Reasoning; source evidence tests pass, semantic answer gate OPEN
 
 Branch `feature/nav-history-reasoning-20270102`. Implemented generic `src/nav_history/historical_reasoning.py`, integrated source-attested `semantic_change_evidence` into existing comparison MCP response. Independent eight-domain static evidence checks: [#53241023956](https://github.com/ayabenz/nav2015-agent/actions/runs/53241023956) SUCCESS 32/32; original 4,696-object two-version simulation integration [#53241179117](https://github.com/ayabenz/nav2015-agent/actions/runs/53241179117) SUCCESS. Existing 24 targeted tests pass. Complete rationale and constraints in `reports/history_reasoning_p0_20270102.md`.

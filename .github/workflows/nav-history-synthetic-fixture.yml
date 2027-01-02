@@ -38,7 +38,7 @@ jobs:
       - name: Verify source pinned, generate detached synthetic ZIPs
         run: |
           set -euo pipefail
-          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10'
+          python -m pip install --disable-pip-version-check -q 'PyYAML>=6,<7' 'pytest>=8,<10' 'pytest-asyncio>=0.23,<2' 'mcp==2.3.0'
           python scripts/nav_history/build_synthetic_datascrip.py \
             --source data/input/datascrip/datascrip.zip \
             --out "$NAV_HISTORY_TEST_FIXTURE_DIR"

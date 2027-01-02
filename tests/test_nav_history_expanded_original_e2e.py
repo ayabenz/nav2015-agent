@@ -18,6 +18,7 @@ from src.nav_history.zip_history import init_db, ingest_snapshot
 from src.nav_history.history_integrity import verify_history_database
 from src.nav_history.mcp_compare import compare_historical_versions
 from src.nav_history.mcp_readonly import search_history
+from src.nav_history.source_diff import get_nav_source_diff, get_nav_change_log
 from scripts.nav_history.build_expanded_matrix import HEADING, EXPECTED_BASELINE_SHA
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -136,6 +137,35 @@ def test_original_source_four_snapshots_incremental_and_history(tmp_path):
         reverted = compare_historical_versions(
             COMMITS[1], COMMITS[3], cases["history_rollback"]["object_key"])
         assert reverted["change_kind"] == "unchanged"
+        # Source-backed Git-style diffs, not model-generated patches.
+        procedure_key = cases["procedure_added"]["object_key"]
+        procedure_diff = get_nav_source_diff(
+            COMMITS[1], COMMITS[2], procedure_key,
+            procedure="AddedHistoryProcedure", context_lines=1,
+        )
+        assert procedure_diff["status"] == "success", procedure_diff
+        assert procedure_diff["before"]["present"]
+        assert procedure_diff["after"]["present"]
+        assert procedure_diff["unified_diff"].startswith("--- a/")
+        assert "+    PROCEDURE AddedHistoryProcedure();" in procedure_diff["unified_diff"]
+        assert procedure_diff["source_verified"]
+        assert not procedure_diff["runtime_verified"]
+        field_key = cases["table_field_add"]["object_key"]
+        field_diff = get_nav_source_diff(COMMITS[1], COMMITS[2], field_key)
+        assert field_diff["status"] == "success", field_diff
+        assert "+    { 3; ; HistoryFlag; Boolean }" in field_diff["unified_diff"]
+        removed_key = cases["history_delete_recreate"]["object_key"]
+        removed_diff = get_nav_source_diff(COMMITS[1], COMMITS[2], removed_key)
+        readded_diff = get_nav_source_diff(COMMITS[2], COMMITS[3], removed_key)
+        assert removed_diff["change_kind"] == "removed"
+        assert readded_diff["change_kind"] == "added"
+        rolled_key = cases["history_rollback"]["object_key"]
+        rolled = get_nav_source_diff(COMMITS[1], COMMITS[3], rolled_key)
+        assert rolled["status"] == "success" and rolled["unified_diff"] == ""
+        logs = get_nav_change_log(object_key=removed_key, include_diff=True, limit=3)
+        assert logs["status"] == "success", logs
+        assert {x["change_kind"] for x in logs["entries"]} == {"added", "removed"}
+        assert all(x["diff"]["source_verified"] for x in logs["entries"])
         search = search_history(query="SyntheticQA", limit=10)
         assert search["status"] == "success"
         assert search["source_hits"]

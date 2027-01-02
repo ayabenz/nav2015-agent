@@ -1,1 +1,1 @@
-scope=c
+scope=integration

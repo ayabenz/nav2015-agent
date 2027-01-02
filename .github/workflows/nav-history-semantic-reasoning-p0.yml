@@ -21,6 +21,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 1
+          lfs: true
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -37,3 +38,11 @@ jobs:
         run: |
           set -euo pipefail
           python -m pytest -q tests/test_nav_history_semantic_holdout_p0.py
+      - name: Verify P0 on original NAV objects with two simulated history ZIP revisions
+        shell: bash
+        env:
+          NAV_HISTORY_TEST_FIXTURE_DIR: /tmp/nav-history-p0-evidence
+        run: |
+          set -euo pipefail
+          python scripts/nav_history/build_synthetic_datascrip.py --source data/input/datascrip/datascrip.zip --out "$NAV_HISTORY_TEST_FIXTURE_DIR"
+          python -m pytest -q -s tests/test_nav_history_synthetic_e2e.py
